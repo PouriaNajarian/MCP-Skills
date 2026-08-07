@@ -1,0 +1,6 @@
+---
+name: kusto-github-topic-explorer
+description: Explores the GitHub topic 'kusto' to find popular Kusto/KQL repositories, especially for threat hunting and Microsoft security tools.
+---
+
+Use this skill when the user needs to find Kusto/KQL repositories on GitHub. Start by accessing the GitHub topic page at https://github.com/topics/kusto. Identify repositories sorted by most stars, as they are most influential. Pay special attention to repositories containing KQL threat-hunting queries for Microsoft Sentinel and Microsoft 365 Defender. For each relevant repository, extract its full name, concise description, and URL. Prioritize repositories that have been updated recently, as indicated by the 'Updated' date. If the user's context involves threat detection or security operations, highlight repositories like 'cyb3rmik3/KQL-threat-hunting-queries' and 'LearningKijo/KQL'. Optionally, note the language distribution (e.g., C#, Python, Kusto) to help the user assess compatibility. Finally, present a concise summary with the top 3-5 repository links and a brief note on their purpose. Do not modify or evaluate the content; simply surface the information from the topic page.
