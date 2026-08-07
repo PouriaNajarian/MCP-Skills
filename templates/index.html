@@ -200,6 +200,34 @@
         <select id="categoryFilter" onchange="loadSkills()"><option value="">All categories</option></select>
         <button class="btn ghost" onclick="loadSkills()">Refresh</button>
       </div>
+      <details style="margin:12px 0; border:1px solid var(--border); border-radius:10px; padding:10px 14px; background:var(--panel2)">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px;font-weight:600">＋ Add Skill (form / paste / upload)</summary>
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <h2 style="font-size:13px">Manual Form</h2>
+            <label>Skill name (slug)</label>
+            <input id="fName" placeholder="e.g. async-error-handling">
+            <label>Description</label>
+            <textarea id="fDesc" rows="3" placeholder="One sentence: what it does and when to use it"></textarea>
+            <label>Category</label>
+            <input id="fCat" placeholder="e.g. engineering (optional)">
+            <div style="margin-top:16px"><button class="btn" onclick="addManual()">Add Skill</button></div>
+          </div>
+          <div>
+            <h2 style="font-size:13px">Paste Markdown</h2>
+            <label>Paste a full SKILL.md (with frontmatter)</label>
+            <textarea id="pContent" rows="5" placeholder="---&#10;name: my-skill&#10;description: What it does and when to use it&#10;---&#10;&#10;Instructions..."></textarea>
+            <div style="margin-top:16px"><button class="btn" onclick="addPaste()">Add from Paste</button></div>
+            <h2 style="font-size:13px;margin-top:14px">Upload File</h2>
+            <div class="drop" id="dropzone">
+              Drop a <b>.md / .markdown</b> file or a <b>.zip</b> of SKILL.md files here,
+              or <u>click to browse</u>
+            </div>
+            <input type="file" id="fileInput" accept=".md,.markdown,.txt,.zip" style="display:none">
+            <div id="uploadResult" style="margin-top:12px; font-size:13px"></div>
+          </div>
+        </div>
+      </details>
       <div style="overflow:auto; max-height:62vh">
         <table id="skillsTable">
           <thead><tr>
@@ -212,36 +240,6 @@
           <tbody><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
-      <details style="margin-top:14px">
-        <summary style="cursor:pointer;color:var(--accent);font-size:13px">Add Skill (form / paste / upload)</summary>
-        <div class="grid2" style="margin-top:12px">
-          <div class="panel">
-            <h2>Manual Form</h2>
-            <label>Skill name (slug)</label>
-            <input id="fName" placeholder="e.g. async-error-handling">
-            <label>Description</label>
-            <textarea id="fDesc" rows="3" placeholder="One sentence: what it does and when to use it"></textarea>
-            <label>Category</label>
-            <input id="fCat" placeholder="e.g. engineering (optional)">
-            <div style="margin-top:16px"><button class="btn" onclick="addManual()">Add Skill</button></div>
-          </div>
-          <div class="panel">
-            <h2>Paste Markdown</h2>
-            <label>Paste a full SKILL.md (with frontmatter)</label>
-            <textarea id="pContent" rows="10" placeholder="---&#10;name: my-skill&#10;description: What it does and when to use it&#10;---&#10;&#10;Instructions..."></textarea>
-            <div style="margin-top:16px"><button class="btn" onclick="addPaste()">Add from Paste</button></div>
-          </div>
-        </div>
-        <div class="panel">
-          <h2>Upload File</h2>
-          <div class="drop" id="dropzone">
-            Drop a <b>.md / .markdown</b> file or a <b>.zip</b> of SKILL.md files here,
-            or <u>click to browse</u>
-          </div>
-          <input type="file" id="fileInput" accept=".md,.markdown,.txt,.zip" style="display:none">
-          <div id="uploadResult" style="margin-top:12px; font-size:13px"></div>
-        </div>
-      </details>
     </div>
   </section>
 
@@ -254,30 +252,18 @@
         <button class="btn ghost" onclick="loadCatalog('workflows')">Refresh</button>
         <span id="wfCount" style="color:var(--muted);font-size:12px"></span>
       </div>
-      <div style="overflow:auto; max-height:50vh">
-        <table id="wfTable">
-          <thead><tr>
-            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
-            <th class="sortable" data-key="category" style="width:120px">Category <span class="caret"></span></th>
-            <th class="sortable" data-key="steps" style="width:70px">Steps <span class="caret"></span></th>
-            <th>Description</th>
-            <th style="width:80px"></th>
-          </tr></thead>
-          <tbody><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
-        </table>
-      </div>
-      <p style="color:var(--muted);font-size:12px;margin-top:10px">
-        Workflows are reusable skill+LLM plans. Use the MCP tool
-        <code>create_workflow(task)</code> (or the box below) to compose a tailored
-        workflow for any requirement - it is saved and vector-indexed automatically.
-      </p>
-      <div class="row" style="margin-top:10px">
-        <div><textarea id="wfTask" rows="2" placeholder="e.g. fix a slow checkout page - compose a workflow for this"></textarea></div>
-        <div style="flex:0 0 auto;padding-bottom:2px"><button class="btn" onclick="composeWorkflow()">Compose Workflow</button></div>
-      </div>
-      <div id="wfComposeResult" style="margin-top:10px"></div>
-      <details style="margin-top:10px">
-        <summary style="cursor:pointer;color:var(--accent);font-size:13px">Add Workflow (manual)</summary>
+      <details style="margin:12px 0; border:1px solid var(--border); border-radius:10px; padding:10px 14px; background:var(--panel2)">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px;font-weight:600">＋ Compose / Add Workflow</summary>
+        <p style="color:var(--muted);font-size:12px;margin-top:8px">
+          Workflows are reusable skill+LLM plans. Compose a tailored workflow with the
+          LLM (grounded on your skills) or add one manually - both are saved and
+          vector-indexed automatically.
+        </p>
+        <div class="row" style="margin-top:10px">
+          <div><textarea id="wfTask" rows="2" placeholder="e.g. fix a slow checkout page - compose a workflow for this"></textarea></div>
+          <div style="flex:0 0 auto;padding-bottom:2px"><button class="btn" onclick="composeWorkflow()">Compose Workflow</button></div>
+        </div>
+        <div id="wfComposeResult" style="margin-top:10px"></div>
         <div class="grid2" style="margin-top:12px">
           <div>
             <label>Name (slug)</label>
@@ -294,6 +280,18 @@
           </div>
         </div>
       </details>
+      <div style="overflow:auto; max-height:50vh">
+        <table id="wfTable">
+          <thead><tr>
+            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="category" style="width:120px">Category <span class="caret"></span></th>
+            <th class="sortable" data-key="steps" style="width:70px">Steps <span class="caret"></span></th>
+            <th>Description</th>
+            <th style="width:80px"></th>
+          </tr></thead>
+          <tbody><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -308,21 +306,8 @@
         <button class="btn ghost" onclick="loadCatalog('mcpservers')">Refresh</button>
         <span id="mcpCount" style="color:var(--muted);font-size:12px"></span>
       </div>
-      <div style="overflow:auto; max-height:52vh">
-        <table id="mcpTable">
-          <thead><tr>
-            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
-            <th class="sortable" data-key="category" style="width:110px">Category <span class="caret"></span></th>
-            <th class="sortable" data-key="platforms" style="width:130px">Platforms <span class="caret"></span></th>
-            <th class="sortable" data-key="ides" style="width:160px">IDEs <span class="caret"></span></th>
-            <th>Description</th>
-            <th style="width:90px">Source</th>
-          </tr></thead>
-          <tbody><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
-        </table>
-      </div>
-      <details style="margin-top:14px">
-        <summary style="cursor:pointer;color:var(--accent);font-size:13px">Add MCP Server</summary>
+      <details style="margin:12px 0; border:1px solid var(--border); border-radius:10px; padding:10px 14px; background:var(--panel2)">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px;font-weight:600">＋ Add MCP Server</summary>
         <div class="grid2" style="margin-top:12px">
           <div>
             <label>Name (slug)</label>
@@ -345,6 +330,19 @@
           </div>
         </div>
       </details>
+      <div style="overflow:auto; max-height:52vh">
+        <table id="mcpTable">
+          <thead><tr>
+            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="category" style="width:110px">Category <span class="caret"></span></th>
+            <th class="sortable" data-key="platforms" style="width:130px">Platforms <span class="caret"></span></th>
+            <th class="sortable" data-key="ides" style="width:160px">IDEs <span class="caret"></span></th>
+            <th>Description</th>
+            <th style="width:90px">Source</th>
+          </tr></thead>
+          <tbody><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -359,21 +357,8 @@
         <button class="btn ghost" onclick="loadCatalog('agents')">Refresh</button>
         <span id="agCount" style="color:var(--muted);font-size:12px"></span>
       </div>
-      <div style="overflow:auto; max-height:52vh">
-        <table id="agTable">
-          <thead><tr>
-            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
-            <th class="sortable" data-key="category" style="width:110px">Category <span class="caret"></span></th>
-            <th class="sortable" data-key="usage_areas" style="width:170px">Usage Areas <span class="caret"></span></th>
-            <th class="sortable" data-key="platforms" style="width:120px">Platforms <span class="caret"></span></th>
-            <th>Description</th>
-            <th style="width:90px">Links</th>
-          </tr></thead>
-          <tbody><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
-        </table>
-      </div>
-      <details style="margin-top:14px">
-        <summary style="cursor:pointer;color:var(--accent);font-size:13px">Add Agent / Platform</summary>
+      <details style="margin:12px 0; border:1px solid var(--border); border-radius:10px; padding:10px 14px; background:var(--panel2)">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px;font-weight:600">＋ Add Agent / Platform</summary>
         <div class="grid2" style="margin-top:12px">
           <div>
             <label>Name (slug)</label>
@@ -398,6 +383,19 @@
           </div>
         </div>
       </details>
+      <div style="overflow:auto; max-height:52vh">
+        <table id="agTable">
+          <thead><tr>
+            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="category" style="width:110px">Category <span class="caret"></span></th>
+            <th class="sortable" data-key="usage_areas" style="width:170px">Usage Areas <span class="caret"></span></th>
+            <th class="sortable" data-key="platforms" style="width:120px">Platforms <span class="caret"></span></th>
+            <th>Description</th>
+            <th style="width:90px">Links</th>
+          </tr></thead>
+          <tbody><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
