@@ -800,7 +800,11 @@ def _rank_kind_llm(
         picks = json.loads(content[start : end + 1])
     except Exception as exc:  # noqa: BLE001
         print(f"{kind} LLM ranking failed ({exc}); returning vector-only", file=sys.stderr)
-        return []
+        return [
+            {**item, "relevance": round(score, 3), "ranking": "vector",
+             "engines": ["vector"], "fallback": f"llm unavailable: {str(exc)[:80]}"}
+            for item, score in _search_kind(kind, task, limit)
+        ]
     by_name = {i["name"].lower(): i for i in items}
     reasons = {str(p.get("name", "")).lower(): str(p.get("reason", "")) for p in picks if isinstance(p, dict)}
     ranked = []
