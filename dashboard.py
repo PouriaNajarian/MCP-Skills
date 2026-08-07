@@ -110,6 +110,21 @@ def status():
 def sync_now():
     with _sync_lock:
         stats = srv._sync_db()
+    srv.emit_event("sync", **{k: v for k, v in stats.items() if isinstance(v, (int, float, str))})
+    return jsonify(stats)
+
+
+@app.post("/api/sync/<kind>")
+def sync_kind_now(kind: str):
+    """Re-index one catalog kind only (workflows / mcpservers / agents / skills)."""
+    if kind not in ("skills", "workflows", "mcpservers", "agents"):
+        return jsonify({"error": f"unknown kind '{kind}'"}), 400
+    with _sync_lock:
+        if kind == "skills":
+            stats = srv._sync_db()
+        else:
+            stats = srv._sync_kind(kind)
+    srv.emit_event("sync_kind", **{k: v for k, v in stats.items() if k != "kind" and isinstance(v, (int, float, str))})
     return jsonify(stats)
 
 
@@ -291,6 +306,11 @@ def run_query():
             ]
         return jsonify({"results": results, "elapsed_ms": round((time.time() - t0) * 1000),
                         "catalog": catalog, "mode": mode, "used_llm": mode in ("llm", "combined")})
+
+    if catalog == "advice":
+        advice = srv.get_full_advice(task, limit=limit)
+        return jsonify({"results": advice, "elapsed_ms": round((time.time() - t0) * 1000),
+                        "catalog": "advice", "used_llm": True})
 
     if catalog == "all":
         out = {}

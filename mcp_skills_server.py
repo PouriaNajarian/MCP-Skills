@@ -497,16 +497,31 @@ _bm25_index: Bm25Index | None = None
 # ---------------------------------------------------------------------------
 
 
+_chroma_client: Any = None
+_client_lock = threading.Lock()
+
+
+def _get_client() -> Any:
+    """Single shared chroma PersistentClient (chroma is NOT safe for
+    concurrent client construction - two clients racing startup hang or
+    crash with RustBindingsAPI errors)."""
+    global _chroma_client
+    if _chroma_client is None:
+        with _client_lock:
+            if _chroma_client is None:
+                from chromadb import PersistentClient  # lazy: fast startup
+
+                _chroma_client = PersistentClient(path=str(CHROMA_DIR))
+    return _chroma_client
+
+
 def _get_collection(name: str = "skills") -> Any:
     global _collection
     if name == "skills" and _collection is not None:
         return _collection
     if name != "skills" and name in _collections:
         return _collections[name]
-    from chromadb import PersistentClient  # lazy: fast startup
-
-    client = PersistentClient(path=str(CHROMA_DIR))
-    col = client.get_or_create_collection(name, metadata={"hnsw:space": "cosine"})
+    col = _get_client().get_or_create_collection(name, metadata={"hnsw:space": "cosine"})
     if name == "skills":
         _collection = col
     else:
@@ -622,6 +637,8 @@ def _ensure_synced() -> None:
 
 
 def _load_kind(kind: str) -> list[dict[str, Any]]:
+    if kind == "skills":
+        return _load_catalog()
     try:
         data = json.loads(CATALOG_FILES[kind].read_text(encoding="utf-8"))
         return data.get(CATALOG_KEY[kind], [])
@@ -659,7 +676,14 @@ def _kind_idf_file(kind: str) -> Path:
 
 
 def _sync_kind(kind: str) -> dict[str, Any]:
-    """Index one catalog kind (workflows/mcpservers/agents) into chroma."""
+    """Index one catalog kind (workflows/mcpservers/agents) into chroma
+    (serialized against search via _collection_lock - chroma is not
+    thread-safe for concurrent PersistentClient creation)."""
+    with _collection_lock:
+        return _sync_kind_locked(kind)
+
+
+def _sync_kind_locked(kind: str) -> dict[str, Any]:
     items = _load_kind(kind)
     col = _get_collection(kind)
     hashes = {i["name"]: _content_hash(i) for i in items}
@@ -932,6 +956,10 @@ def _register_catalog_tool_family(kind: str) -> None:
         (for_task, "for_task", f"Rank the {kind} catalog for a task (wrapper: use_llm=False -> vector, True -> llm)."),
         (batch, "batch", f"Rank the {kind} catalog for MANY tasks in one batched DeepSeek call."),
     ]
+    # workflows already ships its own get_workflows_for_task decorator tool;
+    # registering a duplicate corrupts the FastMCP component registry.
+    if kind == "workflows":
+        specs = [s for s in specs if s[1] != "for_task"]
     for fn, suffix, description in specs:
         mcp.add_tool(Tool.from_function(fn, name=f"get_{kind}_{suffix}", description=description))
 
@@ -2116,6 +2144,147 @@ def add_skill(
     }
 
 
+def _advice_preprocess(requirement: str) -> dict[str, Any]:
+    """LLM pre-processing: requirement -> intent + per-catalog search queries."""
+    fallback = {
+        "intent": requirement,
+        "queries": {k: [requirement] for k in ("skills", "workflows", "mcpservers", "agents")},
+    }
+    prompt = (
+        "You are a task-intent analyst for an AI coding agent.\n"
+        "REQUIREMENT: " + requirement + "\n\n"
+        'Return ONLY JSON: {"intent": "<one line: what the user wants>", '
+        '"queries": {"skills": ["<1-2 short search phrases>"], '
+        '"workflows": ["<1-2 phrases>"], "mcpservers": ["<1-2 phrases>"], '
+        '"agents": ["<1-2 phrases>"]}}. Each phrase is 5-12 words, optimized '
+        "for semantic catalog search (skills = how-to knowledge, workflows = "
+        "reusable step plans, mcpservers = tools/servers to connect, agents = "
+        "AI agents/IDEs/platforms)."
+    )
+    try:
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=1500)
+        obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
+        out = {"intent": str(obj.get("intent") or requirement), "queries": {}}
+        for kind in ("skills", "workflows", "mcpservers", "agents"):
+            raw = (obj.get("queries", {}) or {}).get(kind, []) or []
+            qs = [str(q).strip() for q in raw if str(q).strip()]
+            out["queries"][kind] = qs[:2] or [requirement]
+        return out
+    except Exception as exc:  # noqa: BLE001
+        print(f"advice preprocess failed ({exc}); using raw requirement", file=sys.stderr)
+        return fallback
+
+
+def _advice_postprocess(
+    requirement: str, intent: str, categories: dict[str, list[dict[str, Any]]]
+) -> dict[str, Any]:
+    """LLM post-processing: catalog hits -> concrete advice for the agent."""
+    compact = {
+        kind: [{"name": i["name"], "description": i["description"][:90]} for i in items]
+        for kind, items in categories.items()
+    }
+    prompt = (
+        "You give implementation advice to an AI coding agent.\n"
+        "REQUIREMENT: " + requirement + "\nINTENT: " + intent + "\n\n"
+        "TOP MATCHES PER CATALOG (JSON): " + json.dumps(compact, ensure_ascii=False) + "\n\n"
+        'Return ONLY JSON: {"summary": "<2-3 sentence plan>", '
+        '"recommended": {"skills": ["<EXACT names>"], "workflow": "<name or null>", '
+        '"mcpserver": "<name or null>", "agent": "<name or null>"}, '
+        '"steps": ["<step>", ...3-6], "cautions": ["<caution>", ...0-3]}. '
+        "Use EXACT catalog names; use null when a category adds nothing."
+    )
+
+    def fallback() -> dict[str, Any]:
+        top = {}
+        for kind, items in categories.items():
+            top[kind] = [i["name"] for i in items[:2]]
+        steps = []
+        if top["skills"]:
+            steps.append("Load the top skills: " + ", ".join(top["skills"][:3]))
+        if top["workflow"]:
+            steps.append("Follow the workflow: " + top["workflow"][0])
+        if top["mcpserver"]:
+            steps.append("Connect / install the MCP server: " + top["mcpserver"][0])
+        if top["agent"]:
+            steps.append("Use the agent/platform: " + top["agent"][0])
+        steps.append("Implement, then verify before completing.")
+        return {
+            "summary": f"Apply the recommended skills, workflow and tools for: {requirement}",
+            "recommended": {
+                "skills": top["skills"], "workflow": (top["workflow"] or [None])[0],
+                "mcpserver": (top["mcpserver"] or [None])[0], "agent": (top["agent"] or [None])[0],
+            },
+            "steps": steps, "cautions": [],
+        }
+
+    try:
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=2000)
+        obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
+        rec = obj.get("recommended", {}) or {}
+        steps = [str(s) for s in obj.get("steps", []) if str(s).strip()]
+        cautions = [str(c) for c in obj.get("cautions", []) if str(c).strip()]
+        if not steps:
+            raise RuntimeError("no steps")
+        return {
+            "summary": str(obj.get("summary") or requirement),
+            "recommended": {
+                "skills": [str(s) for s in rec.get("skills", []) if str(s).strip()],
+                "workflow": rec.get("workflow") or None,
+                "mcpserver": rec.get("mcpserver") or None,
+                "agent": rec.get("agent") or None,
+            },
+            "steps": steps,
+            "cautions": cautions,
+        }
+    except Exception as exc:  # noqa: BLE001
+        print(f"advice postprocess failed ({exc}); using generic advice", file=sys.stderr)
+        return fallback()
+
+
+@mcp.tool()
+def get_full_advice(requirement: str, *, limit: int = 3) -> dict[str, Any]:
+    """FULL-CATALOG advisor for any requirement (skills + workflows + MCP servers + agents).
+
+    USE THIS FIRST for any new task. Preprocesses the requirement with DeepSeek
+    (intent + per-catalog search queries), runs COMBINED ranking (vector + LLM)
+    across every catalog, then post-processes the hits into concrete advice:
+    which skills to load, which workflow to follow, which MCP server/agent to
+    use, in what order, and what to watch out for. One call = full guidance.
+    """
+    requirement = (requirement or "").strip()
+    if not requirement:
+        return {"error": "requirement is required"}
+    t0 = time.time()
+    intent_obj = _advice_preprocess(requirement)
+    categories: dict[str, list[dict[str, Any]]] = {}
+    for kind in ("skills", "workflows", "mcpservers", "agents"):
+        queries = intent_obj.get("queries", {}).get(kind) or [requirement]
+        merged: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for q in queries[:2]:
+            try:
+                for item in _rank_kind_combined(kind, q, limit):
+                    if item["name"] not in seen:
+                        seen.add(item["name"])
+                        item["query_used"] = q
+                        merged.append(item)
+            except Exception as exc:  # noqa: BLE001
+                print(f"advice combined {kind} failed ({exc})", file=sys.stderr)
+        categories[kind] = merged[:limit]
+    advice = _advice_postprocess(requirement, intent_obj.get("intent", ""), categories)
+    emit_event(
+        "full_advice", requirement=requirement[:80], intent=intent_obj.get("intent", "")[:80],
+        **{f"{k}_hits": len(v) for k, v in categories.items()},
+    )
+    return {
+        "requirement": requirement,
+        "intent": intent_obj.get("intent", ""),
+        "categories": categories,
+        "advice": advice,
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+
+
 @mcp.tool()
 def sync_skills() -> dict[str, Any]:
     """Re-index everything: skills + workflows + MCP servers + agents.
@@ -2129,6 +2298,33 @@ def sync_skills() -> dict[str, Any]:
         stats[f"{kind_result['kind']}:updated"] = kind_result["updated"]
         stats[f"{kind_result['kind']}:removed"] = kind_result["removed"]
     emit_event("sync_all", **{k: v for k, v in stats.items() if isinstance(v, (int, float, str))})
+    return stats
+
+
+@mcp.tool()
+def sync_workflows() -> dict[str, Any]:
+    """Re-index ONLY the workflows catalog into the vector DB (add/update/remove by content hash)."""
+    stats = _sync_kind("workflows")
+    emit_event("sync_kind",
+               **{k: v for k, v in stats.items() if k != "kind" and isinstance(v, (int, float, str))})
+    return stats
+
+
+@mcp.tool()
+def sync_mcpservers() -> dict[str, Any]:
+    """Re-index ONLY the MCP servers catalog into the vector DB (add/update/remove by content hash)."""
+    stats = _sync_kind("mcpservers")
+    emit_event("sync_kind",
+               **{k: v for k, v in stats.items() if k != "kind" and isinstance(v, (int, float, str))})
+    return stats
+
+
+@mcp.tool()
+def sync_agents() -> dict[str, Any]:
+    """Re-index ONLY the agents catalog into the vector DB (add/update/remove by content hash)."""
+    stats = _sync_kind("agents")
+    emit_event("sync_kind",
+               **{k: v for k, v in stats.items() if k != "kind" and isinstance(v, (int, float, str))})
     return stats
 
 

@@ -1076,6 +1076,8 @@ def research_task(
         "sources_checked": sources_checked,
         "candidates_found": len(candidates),
         "added": added,
+        "mcp_found": mcp_found,
+        "agent_found": agent_found,
         "errors": errors[:5],
     }
     srv.emit_event("research_done", **{k: v for k, v in result.items() if k != "task"})

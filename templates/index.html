@@ -130,9 +130,17 @@
   <!-- OVERVIEW -->
   <section class="tab active" id="tab-overview">
     <div class="panel" style="border-color: rgba(110,231,183,.35)">
-      <h2>Discover New Skills <span style="font-weight:400;font-size:12px;color:var(--muted)">- search GitHub / GitLab / web, convert pages, add + index new skills</span></h2>
+      <h2>Discover Anything <span style="font-weight:400;font-size:12px;color:var(--muted)">- research GitHub / GitLab / web, then add + index new skills, MCP servers & agents for future use</span></h2>
       <div class="row">
-        <div><textarea id="discTask" rows="2" placeholder="e.g. kusto database skill, red team prompt injection skill..."></textarea></div>
+        <div><textarea id="discTask" rows="2" placeholder="e.g. kusto database skill, red team prompt injection skill, a browser automation mcp server..."></textarea></div>
+        <div style="flex:0 0 150px"><label style="margin:0 0 4px">Purpose</label>
+          <select id="discPurpose">
+            <option value="all">All categories</option>
+            <option value="skills">Skills</option>
+            <option value="mcp">MCP Servers</option>
+            <option value="agents">Agents</option>
+          </select>
+        </div>
         <div style="flex:0 0 auto; padding-bottom:2px">
           <button class="btn" id="discBtn" onclick="runDiscover()">Discover</button>
         </div>
@@ -140,16 +148,17 @@
       <div id="discResults" style="margin-top:12px; font-size:13px"></div>
     </div>
     <div class="panel" style="border-color: rgba(79,140,255,.35)">
-      <h2>Test a Task <span style="font-weight:400;font-size:12px;color:var(--muted)">- search Skills / Workflows / MCP Servers / Agents with vector, LLM or combined ranking</span></h2>
+      <h2>Get Recommendations <span style="font-weight:400;font-size:12px;color:var(--muted)">- type one prompt, get skills + workflows + MCP servers + agents ranked for it (combined = index + DeepSeek)</span></h2>
       <div class="row">
         <div><textarea id="ovTask" rows="2" placeholder="e.g. implement a next.js checkout page with stripe payments"></textarea></div>
-        <div style="flex:0 0 180px"><label style="margin:0 0 4px">Catalog</label>
+        <div style="flex:0 0 190px"><label style="margin:0 0 4px">Catalog</label>
           <select id="ovCatalog" onchange="ovCatalogChanged()">
             <option value="skills">Skills</option>
             <option value="workflows">Workflows</option>
             <option value="mcpservers">MCP Servers</option>
             <option value="agents">Agents</option>
             <option value="all">All catalogs</option>
+            <option value="advice">Full advice (all + guidance)</option>
           </select>
         </div>
         <div style="flex:0 0 230px" id="ovModeBox"><label style="margin:0 0 4px">Ranking</label>
@@ -166,10 +175,10 @@
       <div class="results" id="ovResults" style="margin-top:12px"></div>
     </div>
     <div class="cards">
-      <div class="card accent"><div class="label">Skills</div><div class="value" id="ovTotal">-</div><div class="sub">catalog</div></div>
-      <div class="card green"><div class="label">Workflows</div><div class="value" id="ovWorkflows">-</div><div class="sub">skill+LLM plans</div></div>
-      <div class="card violet"><div class="label">MCP Servers</div><div class="value" id="ovMcp">-</div><div class="sub">install guides</div></div>
-      <div class="card"><div class="label">Agents / IDEs</div><div class="value" id="ovAgents">-</div><div class="sub">usage areas</div></div>
+      <div class="card accent"><div class="label">Skills</div><div class="value" id="ovTotal">-</div><div class="sub">how-to knowledge</div></div>
+      <div class="card green"><div class="label">Workflows</div><div class="value" id="ovWorkflows">-</div><div class="sub">reusable step plans</div></div>
+      <div class="card violet"><div class="label">MCP Servers</div><div class="value" id="ovMcp">-</div><div class="sub">tools to connect</div></div>
+      <div class="card"><div class="label">Agents / IDEs</div><div class="value" id="ovAgents">-</div><div class="sub">AI tools to run</div></div>
       <div class="card"><div class="label">Sources</div><div class="value" id="ovSources">-</div><div class="sub">tracked for discovery</div></div>
       <div class="card"><div class="label">Last Sync</div><div class="value" id="ovLastSync">-</div><div class="sub" id="ovLastSyncSub"></div></div>
     </div>
@@ -177,7 +186,10 @@
       <div class="panel">
         <h2>Quick Actions</h2>
         <div class="mini-form">
-          <button class="btn ghost" onclick="runSync()">Sync Now</button>
+          <button class="btn ghost" onclick="runSync()">Sync All</button>
+          <button class="btn ghost sm" onclick="runSyncKind('workflows')">Sync Workflows</button>
+          <button class="btn ghost sm" onclick="runSyncKind('mcpservers')">Sync MCP</button>
+          <button class="btn ghost sm" onclick="runSyncKind('agents')">Sync Agents</button>
           <button class="btn ghost" onclick="runDiscovery()">Run Discovery</button>
           <button class="btn ghost" onclick="switchTab('skills')">Add Skill</button>
           <button class="btn ghost" onclick="switchTab('query')">Test a Query</button>
@@ -475,7 +487,7 @@
   <!-- QUERY -->
   <section class="tab" id="tab-query">
     <div class="panel">
-      <h2>Test Discovery & Search <span style="font-weight:400;font-size:12px;color:var(--muted)">- search any catalog with any ranker</span></h2>
+      <h2>Test Discovery & Search <span style="font-weight:400;font-size:12px;color:var(--muted)">- search any catalog with any ranker, or get Full advice (all catalogs + LLM guidance)</span></h2>
       <label>Task description</label>
       <textarea id="qTask" rows="2" placeholder="e.g. implement a next.js checkout page with stripe payments"></textarea>
       <div class="row">
@@ -487,6 +499,7 @@
             <option value="mcpservers">MCP Servers</option>
             <option value="agents">Agents</option>
             <option value="all">All catalogs</option>
+            <option value="advice">Full advice (all + guidance)</option>
           </select>
         </div>
         <div style="flex:0 0 230px" id="qModeBox"><label>Ranking</label>
@@ -702,7 +715,7 @@ async function loadStatus() {
     $("ovAgents").textContent = st.agents ?? "-";
     const src = await api("/api/sources").catch(() => []);
     $("ovSources").textContent = src.length ?? "-";
-    $("countBadge").textContent = (st.catalog_size ?? 0) + " skills";
+    $("countBadge").textContent = (st.catalog_size ?? 0) + " skills · " + (st.workflows ?? 0) + " wf · " + (st.mcp_servers ?? 0) + " mcp · " + (st.agents ?? 0) + " agents";
     $("embedderBadge").textContent = "embedder: " + (st.embedder || "?");
     const html = `mode: <b>${esc(st.embedder)}</b><br>model: <code>${esc(st.embedder_model || "n/a")}</code><br>api url: <code>${esc(st.embedder_api_url || "offline hashing")}</code><br>chroma dir: <code>${esc(st.chroma_dir || "")}</code>`;
     $("ovEmbedder").innerHTML = html;
@@ -728,6 +741,15 @@ async function runSync() {
     toast(`Sync done: +${s.added} new, ${s.updated} updated, ${s.removed} removed (${s.total} total)`);
     loadStatus(); loadSkills();
   } catch (e) { toast("Sync failed: " + e.message, "error"); }
+}
+async function runSyncKind(kind) {
+  const labels = { workflows: "workflows", mcpservers: "MCP servers", agents: "agents" };
+  toast(`Syncing ${labels[kind]}...`);
+  try {
+    const s = await api(`/api/sync/${kind}`, { method: "POST" });
+    toast(`${labels[kind]} sync: +${s.added ?? 0} new, ${s.updated ?? 0} updated, ${s.removed ?? 0} removed`);
+    loadStatus();
+  } catch (e) { toast(`Sync ${kind} failed: ` + e.message, "error"); }
 }
 async function runDiscovery() {
   if (!confirm("Run the skill discovery pipeline now? (searches GitHub/marketplaces, adds new skills + sources)")) return;
@@ -913,11 +935,12 @@ $("discTask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shi
 async function runDiscover() {
   const task = $("discTask").value.trim();
   if (!task) { toast("enter a task first", "error"); return; }
+  const purpose = $("discPurpose").value;
   const btn = $("discBtn");
   btn.disabled = true; btn.textContent = "Queueing...";
   $("discResults").innerHTML = '<div class="empty">Queueing discovery task...</div>';
   try {
-    const q = await api("/api/discover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, budget_s: 60, max_new: 5 }) });
+    const q = await api("/api/discover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, budget_s: 60, max_new: 5, purpose }) });
     const started = Date.now();
     btn.textContent = "Researching...";
     while (true) {
@@ -938,9 +961,12 @@ async function runDiscover() {
 function renderDiscoverResult(r) {
   if (r.error) { $("discResults").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(r.error) + "</div>"; return; }
   const added = r.added || [];
+  const mcpFound = r.mcp_found || [], agentFound = r.agent_found || [];
   let html = `<div style="color:var(--muted)">sources checked: <b>${r.sources_checked ?? 0}</b> · candidates: <b>${r.candidates_found ?? 0}</b> · elapsed: <b>${Math.round((r.elapsed_ms || 0) / 1000)}s</b></div>`;
-  if (added.length) {
-    html += "<div style='margin-top:8px'><b style='color:var(--accent2)'>Added " + added.length + " new skill(s):</b></div>" +
+  const total = added.length + mcpFound.length + agentFound.length;
+  if (total) {
+    html += "<div style='margin-top:8px'><b style='color:var(--accent2)'>Added " + total + " new item(s):</b></div>";
+    if (added.length) html += "<div style='margin-top:6px;color:var(--accent)'><b>skills:</b></div>" +
       added.map(a => `<div class="result" style="margin-top:6px">
         <div style="flex:1">
           <span class="rname">${esc(a.name)}</span>
@@ -948,8 +974,10 @@ function renderDiscoverResult(r) {
           <div class="rdesc" style="color:var(--muted)">${esc((a.description || "").slice(0, 110))}<br><span style="font-size:11px">${esc(a.source || "")}</span></div>
         </div>
       </div>`).join("");
+    if (mcpFound.length) html += "<div style='margin-top:8px;color:var(--violet)'><b>MCP servers:</b> " + mcpFound.map(esc).join(", ") + "</div>";
+    if (agentFound.length) html += "<div style='margin-top:6px;color:var(--warn)'><b>agents / IDEs:</b> " + agentFound.map(esc).join(", ") + "</div>";
   } else {
-    html += "<div style='margin-top:8px;color:var(--warn)'>No new skills found - everything relevant is already in the catalog (dedupe active).</div>";
+    html += "<div style='margin-top:8px;color:var(--warn)'>Nothing new found for this purpose - everything relevant is already in the catalog (dedupe active).</div>";
   }
   if (r.errors && r.errors.length) html += `<div style="margin-top:8px;color:var(--danger);font-size:12px">warnings: ${r.errors.map(esc).join(" · ")}</div>`;
   $("discResults").innerHTML = html;
@@ -957,8 +985,9 @@ function renderDiscoverResult(r) {
 
 /* ---------- overview test box ---------- */
 function ovCatalogChanged() {
-  // all catalogs support vector / LLM / combined now - keep the ranker visible
-  $("ovModeBox").style.display = "";
+  // all catalogs support vector / LLM / combined - keep the ranker visible;
+  // full advice is LLM-only by design
+  $("ovModeBox").style.display = $("ovCatalog").value === "advice" ? "none" : "";
 }
 $("ovTask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runOverviewQuery(); } });
 async function runOverviewQuery() {
@@ -968,7 +997,7 @@ async function runOverviewQuery() {
   const mode = $("ovMode").value;
   const btn = $("ovRunBtn");
   btn.disabled = true; btn.textContent = "Running...";
-  $("ovResults").innerHTML = '<div class="empty">' + (catalog === "skills" && mode !== "vector" ? "Asking DeepSeek (10-30s)..." : "Searching...") + "</div>";
+  $("ovResults").innerHTML = '<div class="empty">' + (catalog === "advice" ? "Preprocessing + combined search on all catalogs (30-90s)..." : (catalog === "skills" && mode !== "vector" ? "Asking DeepSeek (10-30s)..." : "Searching...")) + "</div>";
   try {
     const r = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit: 5, mode, catalog }) });
     const render = (s, i, color) => `
@@ -984,7 +1013,29 @@ async function runOverviewQuery() {
           ${s.install ? `<div class="rdesc" style="color:var(--muted);font-size:11px">install: ${esc(s.install.slice(0, 80))}</div>` : ""}
         </div>
       </div>`;
-    if (catalog === "all") {
+    if (catalog === "advice") {
+      const a = r.results || {};
+      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
+      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
+      const adv = a.advice || {};
+      const rec = adv.recommended || {};
+      let html = `<div style="color:var(--muted)">full advice · ${Math.round(r.elapsed_ms / 1000)}s · intent: <b>${esc(a.intent || "")}</b></div>`;
+      if (adv.summary) html += `<div style="margin-top:8px;padding:10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06)"><b style="color:var(--accent2)">Advice:</b> ${esc(adv.summary)}</div>`;
+      const pickLine = [];
+      if ((rec.skills || []).length) pickLine.push("skills: " + rec.skills.map(esc).join(", "));
+      if (rec.workflow) pickLine.push("workflow: <b>" + esc(rec.workflow) + "</b>");
+      if (rec.mcpserver) pickLine.push("mcp server: <b>" + esc(rec.mcpserver) + "</b>");
+      if (rec.agent) pickLine.push("agent: <b>" + esc(rec.agent) + "</b>");
+      if (pickLine.length) html += `<div style="margin-top:6px;font-size:13px">recommended → ${pickLine.join(" · ")}</div>`;
+      if ((adv.steps || []).length) html += "<div style='margin-top:8px'><b>steps:</b><ol style='margin:4px 0 0 18px;font-size:12px;line-height:1.7'>" + adv.steps.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol></div>";
+      if ((adv.cautions || []).length) html += "<div style='margin-top:6px;color:var(--warn);font-size:12px'>cautions: " + adv.cautions.map(esc).join(" · ") + "</div>";
+      for (const kind of ["skills", "workflows", "mcpservers", "agents"]) {
+        const items = (a.categories && a.categories[kind]) || [];
+        html += `<h3 style="margin:14px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
+          (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
+      }
+      $("ovResults").innerHTML = html;
+    } else if (catalog === "all") {
       const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
       const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
       let html = `<div style="color:var(--muted)">all catalogs · ${Math.round(r.elapsed_ms / 1000)}s</div>`;
@@ -1006,8 +1057,9 @@ async function runOverviewQuery() {
 
 /* ---------- query ---------- */
 function qCatalogChanged() {
-  // all catalogs support vector / LLM / combined now - keep the ranker visible
-  $("qModeBox").style.display = "";
+  // all catalogs support vector / LLM / combined now - keep the ranker visible;
+  // full advice is LLM-only by design
+  $("qModeBox").style.display = $("qCatalog").value === "advice" ? "none" : "";
 }
 const TOOL_EXAMPLES = {
   "get_skills_for_task": '{"task": "deploy a fastapi app to azure", "limit": 3}',
@@ -1017,6 +1069,13 @@ const TOOL_EXAMPLES = {
   "get_skills_batch": '{"tasks": ["build a dockerfile", "write jest tests", "terraform aws"], "limit": 2}',
   "get_workflows_for_task": '{"task": "debug a production outage", "limit": 3}',
   "get_workflow": '{"name": "debug-production-issue"}',
+  "get_agents_combined": '{"task": "video editing and color grading", "limit": 3}',
+  "get_agents_batch": '{"tasks": ["video editing", "email automation"], "limit": 2}',
+  "get_mcpservers_combined": '{"task": "web scraping", "limit": 3}',
+  "get_full_advice": '{"requirement": "build a stripe checkout page with analytics dashboard", "limit": 3}',
+  "sync_workflows": "{}",
+  "sync_mcpservers": "{}",
+  "sync_agents": "{}",
   "list_workflows": '{"category": "security"}',
   "create_workflow": '{"task": "fix a slow checkout page"}',
   "search_mcp_servers": '{"query": "vector database for rag", "platform": "linux", "limit": 4}',
@@ -1069,7 +1128,7 @@ async function runQuery() {
   const mode = $("qMode").value;
   const btn = $("qBtn");
   btn.disabled = true; btn.textContent = "Running...";
-  $("qResults").innerHTML = '<div class="empty">' + (catalog === "skills" && mode !== "vector" ? "Asking DeepSeek (10-30s)..." : "Searching...") + "</div>";
+  $("qResults").innerHTML = '<div class="empty">' + (catalog === "advice" ? "Preprocessing + combined search on all catalogs (30-90s)..." : (catalog === "skills" && mode !== "vector" ? "Asking DeepSeek (10-30s)..." : "Searching...")) + "</div>";
   try {
     const r = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit, mode, catalog }) });
     const meta = catalog === "all" ? `· all catalogs · ${Math.round(r.elapsed_ms / 1000)}s` : (catalog === "skills" ? `· ${r.mode} · ${r.elapsed_ms / 1000}s` : `· ${catalog} · ${r.elapsed_ms}ms`);
@@ -1087,7 +1146,29 @@ async function runQuery() {
           ${s.install ? `<div class="rdesc" style="color:var(--muted);font-size:11px">install: ${esc(s.install.slice(0, 80))}</div>` : ""}
         </div>
       </div>`;
-    if (catalog === "all") {
+    if (catalog === "advice") {
+      const a = r.results || {};
+      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
+      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
+      const adv = a.advice || {};
+      const rec = adv.recommended || {};
+      let html = `<div style="color:var(--muted)">full advice · intent: <b>${esc(a.intent || "")}</b></div>`;
+      if (adv.summary) html += `<div style="margin-top:8px;padding:10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06)"><b style="color:var(--accent2)">Advice:</b> ${esc(adv.summary)}</div>`;
+      const pickLine = [];
+      if ((rec.skills || []).length) pickLine.push("skills: " + rec.skills.map(esc).join(", "));
+      if (rec.workflow) pickLine.push("workflow: <b>" + esc(rec.workflow) + "</b>");
+      if (rec.mcpserver) pickLine.push("mcp server: <b>" + esc(rec.mcpserver) + "</b>");
+      if (rec.agent) pickLine.push("agent: <b>" + esc(rec.agent) + "</b>");
+      if (pickLine.length) html += `<div style="margin-top:6px;font-size:13px">recommended → ${pickLine.join(" · ")}</div>`;
+      if ((adv.steps || []).length) html += "<div style='margin-top:8px'><b>steps:</b><ol style='margin:4px 0 0 18px;font-size:12px;line-height:1.7'>" + adv.steps.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol></div>";
+      if ((adv.cautions || []).length) html += "<div style='margin-top:6px;color:var(--warn);font-size:12px'>cautions: " + adv.cautions.map(esc).join(" · ") + "</div>";
+      for (const kind of ["skills", "workflows", "mcpservers", "agents"]) {
+        const items = (a.categories && a.categories[kind]) || [];
+        html += `<h3 style="margin:14px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
+          (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
+      }
+      $("qResults").innerHTML = html;
+    } else if (catalog === "all") {
       const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
       const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
       let html = "";
