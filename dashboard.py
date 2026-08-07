@@ -1281,13 +1281,15 @@ def events():
                     with srv.EVENTS_FILE.open("r", encoding="utf-8", errors="replace") as fh:
                         fh.seek(offset)
                         lines = fh.readlines()
-                    offset = fh.tell()
+                        offset = fh.tell()
                     for line in lines:
                         line = line.strip()
                         if line:
                             yield f"data: {line}\n\n"
             except OSError:
                 pass
+            except Exception as exc:  # noqa: BLE001 - keep the feed alive
+                print(f"events stream error: {exc}", file=sys.stderr)
             yield ": keep-alive\n\n"
             time.sleep(1)
 

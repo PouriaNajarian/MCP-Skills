@@ -1202,12 +1202,47 @@ function fillToolArgs() {
   }
   $("trArgs").value = JSON.stringify(skeleton, null, 2);
 }
+function validateArgs(t, args) {
+  const p = (t && t.parameters) || {};
+  const props = p.properties || {};
+  const req = new Set(p.required || []);
+  const problems = [];
+  const known = Object.keys(props);
+  for (const k of Object.keys(args)) {
+    if (k === "_comment") continue;
+    if (!known.includes(k)) problems.push(`unknown key '${esc(k)}' (expected: ${known.join(", ") || "none"})`);
+  }
+  for (const k of req) {
+    if (!(k in args) || args[k] === "") problems.push(`missing required '${esc(k)}'`);
+  }
+  for (const [k, v] of Object.entries(props)) {
+    if (!(k in args) || args[k] == null) continue;
+    const want = v.type;
+    const got = Array.isArray(args[k]) ? "array" : typeof args[k];
+    if (want === "integer" && !Number.isInteger(args[k])) problems.push(`'${esc(k)}' must be an integer (got ${got})`);
+    else if (want === "number" && typeof args[k] !== "number") problems.push(`'${esc(k)}' must be a number (got ${got})`);
+    else if (want === "string" && got !== "string") problems.push(`'${esc(k)}' must be a string (got ${got})`);
+    else if (want === "boolean" && got !== "boolean") problems.push(`'${esc(k)}' must be a boolean (got ${got})`);
+    else if (want === "array" && got !== "array") problems.push(`'${esc(k)}' must be an array (got ${got})`);
+  }
+  return problems;
+}
 async function runTool() {
   const tool = trSel ? trSel.name : "";
   if (!tool) { toast("pick a tool first", "error"); return; }
   let args;
   try { args = JSON.parse($("trArgs").value || "{}"); }
   catch (e) { toast("invalid JSON args: " + e.message, "error"); return; }
+  const problems = validateArgs(trSel, args);
+  if (problems.length) {
+    const example = TOOL_EXAMPLES[tool] ? ` Example: <code>${esc(TOOL_EXAMPLES[tool])}</code>` : "";
+    $("trResult").innerHTML =
+      `<div class="empty" style="color:var(--warn); text-align:left">Invalid arguments for <b>${esc(tool)}</b>:<br>` +
+      problems.map(x => "• " + x).join("<br>") +
+      example +
+      `<br><span style="font-size:12px">Fix the args above, or click <b>Reset args</b> for a valid template.</span></div>`;
+    return;
+  }
   $("trResult").innerHTML = '<div class="empty">running ' + esc(tool) + '...</div>';
   try {
     const r = await api("/api/mcp/call", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool, args }) });
