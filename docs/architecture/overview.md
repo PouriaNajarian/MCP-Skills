@@ -1,9 +1,10 @@
 # Architecture Overview
 
 The MCP Skills system is a **skill-discovery platform**: any AI agent (opencode,
-Claude Code, Cascade/Devin, Cursor, ...) asks it "which skills apply to my task?"
-and receives ranked, justified answers backed by a live research pipeline and a
-local vector index.
+Claude Code, Cascade/Devin, Cursor, ...) asks it "what should I use for my
+task?" and receives ranked, justified answers across **four catalogs** (skills,
+workflows, MCP servers, agents) backed by a live research pipeline and a local
+vector index - or one `get_full_advice()` call for full-catalog guidance.
 
 ```mermaid
 flowchart TB
@@ -14,14 +15,14 @@ flowchart TB
         A4[Cursor / Cline]
     end
 
-    subgraph MCP["mcp-skills server (FastMCP)"]
-        T1[get_skills_combined / vector / llm]
-        T2[get_workflows_for_task / create_workflow]
-        T3[search_mcp_servers / search_agents]
-        T4[get_help / status / sync_skills / add_*]
+    subgraph MCP["mcp-skills server (FastMCP, 43 tools)"]
+        T1[get_full_advice / get_*_combined]
+        T2[get_{kind}_{vector,llm,combined,for_task,batch}]
+        T3[search_mcp_servers / search_agents / create_workflow]
+        T4[sync_* / add_* / get_help / status]
     end
 
-    subgraph Index["Vector DB (chromadb)"]
+    subgraph Index["Vector DB (chromadb, one shared client)"]
         C1[(skills)]
         C2[(workflows)]
         C3[(mcpservers)]
@@ -32,7 +33,8 @@ flowchart TB
         R1[DeepSeek: enrich task + plan search]
         R2[GitHub / GitLab / DuckDuckGo]
         R3[web page -> standard skill]
-        R4[dedupe + write + sync]
+        R4[auto-discover MCP servers & agents]
+        R5[dedupe + write + sync]
     end
 
     subgraph Catalog["Catalog files"]
@@ -40,7 +42,7 @@ flowchart TB
         S2[workflows.json]
         S3[mcpservers.json]
         S4[agents.json]
-        S5[sources.json]
+        S5[sources.json - 215 tracked, purpose-tagged]
     end
 
     A1 -->|MCP stdio| MCP
@@ -54,7 +56,7 @@ flowchart TB
     Catalog --> Index
 
     subgraph Web["Web dashboard (Flask, port 8787)"]
-        D1[9 tabs: skills/workflows/mcp/agents/sources/query/stats/mcp/health/events]
+        D1[11 tabs: overview/skills/workflows/mcp/agents/sources/query/stats/mcp/health/events]
         D2[SSE live log over events.jsonl]
     end
 
@@ -66,11 +68,11 @@ flowchart TB
 
 | Component | File(s) | Role |
 |---|---|---|
-| MCP server | `mcp_skills_server.py` | 25 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking |
-| Research pipeline | `discover.py` | on-demand + daily discovery, multi-backend web search, source tracking |
+| MCP server | `mcp_skills_server.py` | 43 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking, full-catalog advice |
+| Research pipeline | `discover.py` | on-demand + daily discovery, multi-backend web search, purpose-aware source tracking |
 | Dashboard | `dashboard.py`, `templates/index.html` | web UI + REST API + SSE event stream |
 | Catalogs | `skills/`, `workflows.json`, `mcpservers.json`, `agents.json` | the four indexed catalogs |
-| Benchmarks | `benchmark.py`, `evals.py`, `evals1000.py`, `evals_catalog.py`, `gen1000.py` | 50 / 1000 / 100-sample evaluation loops |
+| Evaluation | `benchmark.py`, `evals.py`, `evals1000.py`, `evals_catalog.py`, `evals_all.py`, `gen1000.py` | reinforcement-style eval loops |
 
 ## Ranking pipeline (combined)
 
@@ -82,26 +84,41 @@ sequenceDiagram
     participant Vector as chroma + BM25
     participant LLM as DeepSeek API
 
-    Agent->>Server: get_skills_combined(task)
-    Server->>Research: research_task(task)  [always runs]
-    Research->>Research: search GitHub/GitLab/DDG, convert pages
+    Agent->>Server: get_*_combined(task) / get_full_advice(requirement)
+    Server->>Research: research_task(task)  [on-demand, cooldown-gated]
+    Research->>Research: search GitHub/GitLab/DDG, convert pages, auto-add MCP/agents
     Research->>Vector: write new skills + sync index
     Server->>Vector: vector candidates (top pool, with scores)
-    Server->>LLM: inject candidates + full catalog (corrective prompt)
-    LLM-->>Server: validation (related/noise) + final picks + reasons
-    Server-->>Agent: ranked skills (engines, corrected, llm_reason)
+    Server->>LLM: inject candidates + catalog (corrective / advice prompts)
+    LLM-->>Server: validation + final picks + reasons / full advice plan
+    Server-->>Agent: ranked items (engines, fallback, llm_reason) or advice
 ```
 
 ## Key design decisions
 
 - **Hashing embedder** (no external model): character n-grams + phrase features,
-  IDF-weighted, capped — fast and deterministic; pluggable OpenAI-compatible
+  IDF-weighted, capped - fast and deterministic; pluggable OpenAI-compatible
   embeddings via `EMBED_*` env vars.
-- **BM25 hybrid**: chroma cosine top-50 pool re-ranked with word-level BM25 +
-  name boost + phrase weighting.
-- **Corrective combined**: the LLM validates vector hits (corrective phase) and
-  adds its own catalog picks — vector is a *proposal*, the LLM is the *judge*.
+- **BM25 hybrid**: chroma cosine top-pool re-ranked with word-level BM25 +
+  name boost + phrase weighting; query expansion (`_QUERY_SYNONYMS`) applied
+  for every catalog before embedding.
+- **Corrective combined**: the LLM validates vector hits and adds its own
+  catalog picks - vector is a *proposal*, the LLM is the *judge*. LLM paths
+  fall back to vector results instead of returning empty.
+- **Full-catalog advice**: `get_full_advice` = LLM preprocess (intent + 4
+  search intents) -> combined ranking x4 -> LLM postprocess (summary,
+  recommended combo, steps, cautions).
+- **Thread safety**: one shared chroma client, `_collection_lock` around sync
+  and search, per-kind sync tools (`sync_workflows`, `sync_mcpservers`,
+  `sync_agents`) mirroring `sync_skills`; the dashboard exposes
+  `POST /api/sync/<kind>` and per-kind buttons.
 - **Multi-catalog**: workflows / MCP servers / agents share the same
-  hash-based sync, per-kind IDF + BM25, hybrid search.
-- **Events**: every query/research/sync writes to `events.jsonl` (SSE-fed
-  dashboard Live Log).
+  hash-based sync, per-kind IDF + BM25, hybrid search and tool families.
+- **Events**: every query/research/sync/advice writes to `events.jsonl`
+  (SSE-fed dashboard Live Log).
+- **Proxy sanitization**: startup strips `socks4://` proxies that break
+  httpx/chroma; server banner disabled to keep stdio clean.
+
+See [tools.md](tools.md), [advice-and-ranking.md](advice-and-ranking.md),
+[research-pipeline.md](research-pipeline.md), [evals.md](evals.md).
+

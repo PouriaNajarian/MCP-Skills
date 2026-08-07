@@ -1,21 +1,32 @@
 # Global agent rules (load via opencode.json "instructions")
 
-## MANDATORY: discover skills before every development task
+## MANDATORY: discover skills & guidance before every development task
 
 This machine runs the **mcp-skills** MCP server (registered as `mcp-skills`).
 Before starting ANY development task - planning, coding, fixing, refactoring,
 or packaging - you MUST:
 
-1. Call `get_skills_combined` with the task description (fuses the local vector
-   index with DeepSeek semantic ranking and runs live research for new skills).
-   If the task is urgent, `get_skills_vector` (~10ms) is the fast path.
-2. Inspect the returned skills (name, category, description, engines, reason).
+1. Call `get_full_advice(requirement)` with the task description. It returns
+   one complete plan: recommended **skills**, **workflow**, **MCP server** and
+   **agent** per catalog (combined ranking = local vector index fused with
+   DeepSeek), plus ordered steps and cautions.
+   - If you only need one catalog, use `get_skills_combined` (or
+     `get_workflows_combined`, `get_mcpservers_combined`, `get_agents_combined`).
+   - If the task is urgent, `get_skills_vector` (~10ms) is the fast path.
+   - For many tasks at once, `get_skills_batch`/`get_agents_batch`/... rank up
+     to 15 tasks in one call.
+2. Inspect the returned items (name, category, description, engines, reason).
 3. Call `get_skill(name)` for each skill you intend to use to read its full
-   instructions.
-4. Apply the skills' guidance to the task.
+   instructions; follow the recommended workflow and install/use the
+   recommended MCP server/agent if applicable.
+4. Apply the guidance to the task, then verify before completion.
 
 If unsure how to use the server, call `get_help()` first.
 
-The MCP server also exposes: `get_workflows_for_task`, `create_workflow`,
-`search_mcp_servers`, `search_agents`, `list_all_skills`, `list_categories`,
-`add_skill`, `sync_skills`, `status`, `similar_skills`, `skill_health`.
+Full tool list (43): `get_full_advice`, the four `get_{skills,workflows,
+mcpservers,agents}_{vector,llm,combined,for_task,batch}` families,
+`get_skill/get_workflow/get_mcp_server/get_agent`, `search_mcp_servers`,
+`search_agents`, `similar_skills`, `skill_health`, `list_all_skills`,
+`list_categories`, `list_workflows`, `list_workflow_categories`, `add_skill`,
+`create_workflow`, `add_mcp_server`, `add_agent`, `sync_skills`,
+`sync_workflows`, `sync_mcpservers`, `sync_agents`, `status`, `get_help`.

@@ -2374,46 +2374,61 @@ def status() -> dict[str, Any]:
 _USAGE_GUIDE = """# MCP Skills Server - Usage Guide
 
 ## What it does
-Before an agent starts any task, it asks this server which skills apply. The
-server ranks the catalog (597+ skills) and returns the best matches with
+Before an agent starts any task, it asks this server which skills, workflows,
+MCP servers or AI agents apply. The server ranks four catalogs (635+ skills,
+19 workflows, 33 MCP servers, 33 agents) and returns the best matches with
 descriptions, engines used, and (for LLM) reasons.
 
+## Best entry point
+get_full_advice(requirement) - ONE call returns intent + combined-ranked hits
+from ALL catalogs + an LLM-written plan: recommended skills/workflow/MCP
+server/agent, ordered steps and cautions.
+
 ## Live research
-Every skill request (get_skills_vector / get_skills_llm / get_skills_combined)
+Every skills request (get_skills_vector / get_skills_llm / get_skills_combined)
 FIRST runs a live research pass (unless disabled or within the cooldown):
 - DeepSeek plans the search (GitHub queries, candidate repos, web URLs)
 - GitHub search API + web fetches gather candidate SKILL.md files
 - DeepSeek selects the most relevant candidates
 - New skills are written to skills/ + ~/.claude/skills, synced, vectorized
   and indexed, THEN the requested ranking runs - so fresh discoveries
-  participate in the results.
+  participate in the results. MCP servers and AI agents are auto-discovered
+  from the same web pass.
 Settings: RESEARCH_ENABLED, RESEARCH_COOLDOWN (s, default 300),
 RESEARCH_BUDGET (s, default 25), RESEARCH_MAX_NEW (default 4).
 
-## Core tools
-- get_skills_combined(task, limit=5)  - BEST DEFAULT: runs the local index AND
-  DeepSeek and fuses both rankings (reciprocal-rank fusion). ~10-30s.
-- get_skills_vector(task, limit=5)   - fast local ranking (chroma + BM25), ~10ms.
-- get_skills_llm(task, limit=5)      - DeepSeek semantic ranking with reasons, ~10-30s.
-- get_skill(name)                    - full SKILL.md content for one skill.
-- list_all_skills(category)          - browse the whole catalog.
-- list_categories()                  - category list (claude, ms, stripe, google, ...).
-- add_skill(name, description, category) - register a new skill.
-- sync_skills()                      - re-index the vector DB.
-- status()                           - index health, embedder info.
-- get_help(topic)                    - this guide (topics: overview, workflow, rankers).
+## Core tools (43)
+- get_full_advice(requirement, limit=3) - FULL-CATALOG advisor (best first call)
+- get_skills_combined(task, limit=5)  - BEST DEFAULT for one catalog: vector
+  index AND DeepSeek fused (reciprocal-rank fusion). ~10-30s.
+- get_skills_vector(task, limit=5)    - fast local ranking (chroma + BM25), ~10ms.
+- get_skills_llm(task, limit=5)       - DeepSeek semantic ranking with reasons.
+- get_skills_batch(tasks, limit=2)    - one call ranks up to 15 tasks.
+- get_workflows_* / get_mcpservers_* / get_agents_* - same five variations
+  (vector/llm/combined/for_task/batch) for the other catalogs.
+- get_skill(name) / get_workflow(name) / get_mcp_server(name) / get_agent(name)
+- search_mcp_servers(...), search_agents(...) - filterable catalog search.
+- list_all_skills(category), list_workflows(), list_categories(),
+  similar_skills(name), skill_health(name).
+- add_skill(...), create_workflow(task, ...), add_mcp_server(...),
+  add_agent(...) - grow the catalogs (auto-indexed).
+- sync_skills() (all) / sync_workflows() / sync_mcpservers() / sync_agents()
+  (one catalog) - re-index the vector DBs.
+- status() - index health, embedder info, per-catalog counts.
+- get_help(topic) - this guide (topics: overview, workflow, rankers).
 
 ## Recommended agent workflow
 1. Receive a task from the user.
-2. Call get_skills_combined(task) - integrated ranking from index + DeepSeek.
-3. Read the top 3-5 results; prefer skills with engines: ["vector","llm"].
+2. Call get_full_advice(task) - full-catalog guidance in one call.
+3. Read the recommended skills/workflow/MCP server/agent + steps.
 4. For each chosen skill call get_skill(name) to read its full instructions.
-5. Apply the skill's guidance to the task, then verify before completion.
+5. Apply the guidance to the task, then verify before completion.
 
 ## When to use which ranker
-- Default / best quality: get_skills_combined
-- Speed-critical or many queries: get_skills_vector
-- Ambiguous / semantic tasks (e.g. brand names, vague wording): get_skills_llm
+- New task / full picture: get_full_advice
+- Default / best quality per catalog: get_*_combined
+- Speed-critical or many queries: get_*_vector / get_*_batch
+- Ambiguous / semantic tasks (e.g. brand names, vague wording): get_*_llm
 """
 
 

@@ -6,64 +6,87 @@
 [![License](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 > **Skill-discovery MCP server for AI agents.** Before starting any task, an
-> agent asks this server which skills, workflows, MCP servers or AI tools apply -
-> and gets ranked, LLM-validated answers backed by a **live research pipeline**
-> that finds, converts and indexes new skills from the web.
+> agent asks this server **which skills, workflows, MCP servers or AI agents
+> apply** - and gets ranked, LLM-validated answers backed by a **live research
+> pipeline** that finds, converts and indexes new knowledge from the web.
+> `get_full_advice()` gives one-call, full-catalog guidance for any requirement.
 
 ```mermaid
 flowchart LR
-    A[Agent] -->|"get_skills_combined(task)"| M[MCP Server]
+    A[Agent] -->|"get_full_advice / get_*_combined(task)"| M[MCP Server]
     M -->|research + discover| W[GitHub / GitLab / Web]
     M --> V[(chroma vector DB: skills, workflows, mcpservers, agents)]
-    M -->|corrective validation| L[DeepSeek]
+    M -->|preprocess / rank / advice| L[DeepSeek]
     M --> E[events.jsonl]
     E --> D[Web Dashboard :8787]
 ```
 
 ## Features
 
-- **25 MCP tools**: `get_skills_combined` (research → vector → DeepSeek corrective
-  ranking), `get_skills_vector`, `get_skills_llm`, `get_skills_batch`,
-  workflow tools (`get_workflows_for_task`, `create_workflow`...), MCP-server &
-  agent catalogs (`search_mcp_servers`, `search_agents`...), admin/help tools.
-- **Four vector-indexed catalogs**: 600+ skills, workflows (LLM-composed
-  skill+prompt plans), 33 MCP servers (install/platform/IDE guides), 33 AI
-  agents/IDEs (usage-area filterable: coding, video, audio, design...).
+- **43 MCP tools** across 4 catalog families, each with the full ranker set:
+  `get_{skills,workflows,mcpservers,agents}_{vector,llm,combined,for_task,batch}`
+  plus `get_full_advice` (LLM preprocess -> combined search on ALL catalogs ->
+  LLM post-processed guidance), per-kind `sync_*`, catalog admin
+  (`add_skill`, `create_workflow`, `add_mcp_server`, `add_agent`, deletes),
+  browsing (`list_*`, `get_*`, `similar_skills`, `skill_health`) and
+  `get_help` / `status`.
+- **Four vector-indexed catalogs**: 635+ skills, 19 workflows (reusable
+  skill+LLM plans), 33 MCP servers (install/platform/IDE guides), 33 AI
+  agents/IDEs - each indexed in chroma with per-kind IDF + BM25.
+- **Three ranking engines** per catalog: **vector** (chroma cosine + BM25,
+  ~10ms), **LLM** (DeepSeek semantic with reasons, ~10-30s), **combined**
+  (vector candidates fused with LLM picks via reciprocal-rank fusion - the
+  default). LLM calls never return empty: automatic vector-only fallback.
+- **`get_full_advice(requirement)`**: preprocesses intent + per-catalog search
+  queries with DeepSeek, runs combined ranking on every catalog, then
+  post-processes into a concrete plan: summary, recommended skills/workflow/
+  MCP server/agent, ordered steps, cautions.
 - **Live research on every request**: DeepSeek enriches the task, searches
-  GitHub + GitLab + DuckDuckGo, converts web pages into standard skills, dedupes,
-  writes, syncs, indexes - then ranks.
-- **Corrective combined ranking**: vector candidates are injected into the LLM
-  which validates each (related vs noise) and adds its own picks with reasons.
-- **Daily auto-discovery** (Windows Task Scheduler) + source tracking with
-  purpose filters (skills / mcp / agents).
-- **Web dashboard**: 9 tabs (Skills, Workflows, MCP Servers, Agents, Sources,
-  Query test-bench + tool runner, Stats, MCP info, Health, Live Log via SSE).
-- **Reinforcement-style eval loop**: 50 / 1000 / 100-sample suites that drive
-  catalog and ranking optimizations.
+  GitHub + GitLab + DuckDuckGo, converts web pages into standard skills,
+  auto-detects MCP servers & AI agents, dedupes, writes, syncs, indexes -
+  then ranks.
+- **Daily auto-discovery** (Windows Task Scheduler) + **215 tracked sources**
+  with purpose filters (skills / mcp / agents); manual "Add Source" from the
+  dashboard for future discovery runs.
+- **Web dashboard** (:8787): Overview with all-catalog recommendation box
+  (vector / LLM / combined / **Full advice**), "Discover Anything" with
+  purpose selector, per-category sync buttons, catalog CRUD tabs, Sources
+  (purpose-tagged), Query test-bench + MCP Tool Runner, Stats, MCP info,
+  Health, Live Log (SSE).
+- **Reinforcement-style eval loop**: `evals.py` (50), `evals1000.py` (1000),
+  `evals_catalog.py` (recall@3), `evals_all.py` (100 wide-domain tasks x 4
+  catalogs + LLM-judged relevance + advice end-to-end) - drives catalog and
+  ranking optimizations (results below).
 
 ## Quick start
 
 ```bash
 git clone <your-private-clone> && cd MCP-Skills
-python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
+python -m venv .venv && . .venv\Scripts\Activate.ps1   # Windows
 pip install -r requirements.txt
-cp .env.example .env                              # add DEEPSEEK_API_KEY
-python mcp_skills_server.py                       # MCP stdio server
-python dashboard.py                               # http://127.0.0.1:8787
+cp .env.example .env                                    # add DEEPSEEK_API_KEY
+python mcp_skills_server.py                             # MCP stdio server
+python dashboard.py                                     # http://127.0.0.1:8787
 ```
 
 Register the MCP in opencode (`opencode.example.json`), Claude Code,
-Cascade/Devin (`.cascade/mcp.json`), Cursor, etc.
+Cascade/Devin (`.cascade/mcp.json`), Cursor, etc. All config is env-driven
+(`.env`, git-ignored) - see [security](docs/architecture/security.md).
 
 ## Agent usage
 
 ```text
 1. Agent receives a task.
-2. Calls get_skills_combined(task)  -> research runs, then corrective ranking.
-3. Reads top skills (engines, corrected flags, llm reasons).
-4. Calls get_skill(name) for full instructions; applies them.
-5. Optionally create_workflow(task) to save a reusable plan.
+2. Call get_full_advice(task) once -> skills + workflow + MCP server + agent
+   recommendations, steps and cautions.
+3. Read the top items (engines: ["vector","llm"], llm_reason fields).
+4. Call get_skill(name) for full instructions; apply them.
+5. Optionally create_workflow(task) to save a reusable plan for later.
 ```
+
+Prefer `get_*_combined` for a single catalog, `get_*_batch` for many tasks in
+one call, `get_*_vector` when speed matters, `get_*_llm` for ambiguous
+semantic tasks.
 
 ## Benchmarks
 
@@ -73,11 +96,17 @@ Cascade/Devin (`.cascade/mcp.json`), Cursor, etc.
 | `evals1000.py` (1000 tasks) | batched corrective | LLM-ranked avg 0.83-0.84, ~2% fails |
 | `evals_catalog.py` (100 samples) | workflows/mcp/agents/cross | **100% recall@3** across all catalogs |
 | `benchmark.py` (200/1000) | vector+BM25 hybrid | recall@1 0.935 / 0.645 |
+| `evals_all.py --fast` (100 tasks) | vector coverage x 4 catalogs | **100% non-empty** on all catalogs |
+| `evals_all.py` (25 judged) | LLM-judged best-of-3 relevance | skills 0.58 / workflows 0.22 / mcp 0.32 / agents 0.38 (vector-only; combined/advice higher) |
+| `evals_all.py` (10 advice) | `get_full_advice` end-to-end | **10/10 OK**, 0 empty catalogs, avg 5.8 steps |
 
 ## Documentation
 
 - [Architecture](docs/architecture/overview.md) (mermaid diagrams)
-- [Research pipeline](docs/architecture/research-pipeline.md)
+- [MCP tools reference (all 43)](docs/architecture/tools.md)
+- [Ranking engines & get_full_advice](docs/architecture/advice-and-ranking.md)
+- [Research & discovery pipeline](docs/architecture/research-pipeline.md)
+- [Evaluation loop & results](docs/architecture/evals.md)
 - [Security & configuration](docs/architecture/security.md)
 - [Development guide](docs/architecture/development.md)
 

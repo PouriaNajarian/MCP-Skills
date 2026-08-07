@@ -18,10 +18,12 @@ Existing environment variables take precedence over `.env`.
 | `RESEARCH_COOLDOWN` | seconds between research passes (GitHub unauth API: 10 searches/min) | `300` |
 | `RESEARCH_BUDGET` | max seconds a research pass runs | `25` |
 | `RESEARCH_MAX_NEW` | max new skills ingested per research pass | `4` |
+| `DISCOVER_SOURCES_LIMIT` | max sources checked per daily run | (see `discover.py`) |
 
 ## Secrets handling
 
-- `.env`, `events.jsonl`, idf/state files, `.chroma/` are **git-ignored**.
+- `.env`, `events.jsonl`, idf/state files, `.chroma/`, `eval*results.json` are
+  **git-ignored**.
 - The repo contains **no API keys** (verified: `git grep sk-...` clean).
 - `events.jsonl` may contain task text from agents - treat it as sensitive
   when deploying (git-ignored by default).

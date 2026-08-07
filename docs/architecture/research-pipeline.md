@@ -26,9 +26,17 @@ flowchart TD
     WRITE --> SYNC[_sync_db: chroma + BM25 + IDF]
     SYNC --> RANK[requested ranking runs on the updated index]
 
-    URLS --> TOOLS[discover MCP servers / agents from web repos]
-    TOOLS --> CATS[add to mcpservers.json / agents.json + sources]
+    URLS --> TOOLS[auto-discover MCP servers / agents from web repos]
+    TOOLS --> CATS[add to mcpservers.json / agents.json + purpose sources]
 ```
+
+## On-demand discovery (dashboard "Discover Anything")
+
+`POST /api/discover {task, budget_s, max_new, purpose}` queues a research task
+(FIFO worker, poll `/api/discover/status`). The result reports
+`added` (skills) **and** `mcp_found` / `agent_found` (from auto-discovery), so
+one prompt can grow all three catalogs. The home page Discover box carries a
+**purpose selector** (All / Skills / MCP Servers / Agents).
 
 ## Daily scheduled pipeline
 
@@ -43,10 +51,12 @@ batches across days. Skips itself if already run today (idempotent).
 `sources.json` entries: `{name, url, type (github/gitlab/marketplace), purpose
 (skills/mcp/agents), enabled, last_checked, skills_found, last_offset}`.
 
-- New repos found by research/discovery are **auto-added**.
-- The dashboard **Sources** tab filters by type, purpose, status and searches;
-  sources can be enabled/disabled/removed.
-- `add_mcp_server` / `add_agent` register their source with `purpose: mcp|agents`.
+- New repos found by research/discovery are **auto-added** (purpose-tagged).
+- **Manual registration**: `POST /api/sources {name, url, type, purpose}` from
+  the Sources tab "＋ Add Source" panel - registers a source for future
+  discovery runs.
+- The dashboard **Sources** tab filters by type, **purpose** (colored tags),
+  status and searches; sources can be enabled/disabled/removed.
 
 ## Deduplication guarantees
 
@@ -55,3 +65,4 @@ batches across days. Skips itself if already run today (idempotent).
    variants (e.g. `ms-azure-cosmos-py` vs `-ts`) while dropping vendor copies.
 3. Placeholder/junk rejection (template markers, HTML soup, desc==name).
 4. Per-kind content hashes for incremental sync (new/changed/removed).
+
