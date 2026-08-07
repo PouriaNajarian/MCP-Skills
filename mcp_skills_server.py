@@ -771,6 +771,64 @@ def _item_matches(item: dict[str, Any], **filters: str) -> bool:
     return True
 
 
+def _rank_kind_llm(
+    kind: str, task: str, items: list[dict[str, Any]], limit: int
+) -> list[dict[str, Any]]:
+    """DeepSeek semantic ranking over one catalog kind (workflows/mcpservers/agents)."""
+    if not items:
+        return []
+    compact = [
+        {"name": i["name"], "description": i["description"][:60]} for i in items[:80]
+    ]
+    prompt = (
+        "TASK: " + task
+        + "\n\nCATALOG (" + kind + "): "
+        + json.dumps(compact, ensure_ascii=False)
+        + f"\n\nReturn the {limit} most relevant items as a JSON array of "
+        '{"name": "...", "reason": "..."} - use EXACT names from the catalog. '
+        "ONLY the JSON array, no markdown."
+    )
+    try:
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=4000)
+        content = data["choices"][0]["message"].get("content", "")
+        fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL)
+        if fenced:
+            content = fenced.group(1)
+        start, end = content.find("["), content.rfind("]")
+        if start == -1 or end == -1:
+            raise RuntimeError("no array")
+        picks = json.loads(content[start : end + 1])
+    except Exception as exc:  # noqa: BLE001
+        print(f"{kind} LLM ranking failed ({exc}); returning vector-only", file=sys.stderr)
+        return []
+    by_name = {i["name"].lower(): i for i in items}
+    reasons = {str(p.get("name", "")).lower(): str(p.get("reason", "")) for p in picks if isinstance(p, dict)}
+    ranked = []
+    for p in picks:
+        if not isinstance(p, dict) or not p.get("name"):
+            continue
+        item = by_name.get(str(p["name"]).lower())
+        if item:
+            ranked.append({**item, "relevance": 1.0, "ranking": "llm",
+                           "engines": ["llm"], "llm_reason": reasons.get(str(p["name"]).lower(), "")})
+        if len(ranked) >= limit:
+            break
+    return ranked
+
+
+def _rank_kind_combined(
+    kind: str, task: str, limit: int
+) -> list[dict[str, Any]]:
+    """Combined ranking over one catalog kind: vector candidates + LLM picks fused."""
+    items = _load_kind(kind)
+    vector = _search_kind(kind, task, limit=max(limit * 4, 12))
+    llm = _rank_kind_llm(kind, task, items, max(limit * 2, 6))
+    fused = _fuse(vector, llm, limit)
+    for entry in fused:
+        entry["ranking"] = "combined"
+    return fused
+
+
 # ---------------------------------------------------------------------------
 # Query expansion (brand/abbreviation synonyms)
 # ---------------------------------------------------------------------------
@@ -1491,17 +1549,22 @@ def get_workflows_for_task(
     task: str,
     *,
     limit: int = 5,
+    use_llm: bool = False,
 ) -> list[dict[str, Any]]:
     """Find the most relevant skill-usage WORKFLOWS for a task.
 
     Workflows are reusable plans that combine skills with LLM instructions
     step by step. Use when the agent wants a guided multi-skill procedure
-    rather than a flat list of skills.
+    rather than a flat list of skills. use_llm=True adds DeepSeek semantic
+    ranking (with reasons); combined = vector + LLM fused.
 
     Args:
         task: Natural-language description of the requirement.
         limit: Maximum workflows to return (default 5).
+        use_llm: Use DeepSeek semantic ranking (True) or vector only (False).
     """
+    if use_llm:
+        return _rank_kind_combined("workflows", task, limit)
     return [
         {**item, "relevance": score, "ranking": "vector"}
         for item, score in _search_kind("workflows", task, limit)
@@ -1629,12 +1692,14 @@ def search_mcp_servers(
     ide: str | None = None,
     category: str | None = None,
     limit: int = 10,
+    use_llm: bool = False,
 ) -> list[dict[str, Any]]:
     """Search the MCP server catalog (install guides, platforms, IDEs).
 
     Includes well-known MCP servers with their install command, source URL,
     supported platforms (windows/linux/mac) and IDEs (opencode, claude,
     cursor, devin, cline...). Filter by platform, IDE, or category.
+    use_llm=True adds DeepSeek semantic ranking (combined = vector + LLM).
 
     Args:
         query: Free-text search (vector similarity over the catalog).
@@ -1642,11 +1707,14 @@ def search_mcp_servers(
         ide: Filter by IDE/agent, e.g. 'opencode'.
         category: Filter by category, e.g. 'database'.
         limit: Maximum results (default 10).
+        use_llm: Use DeepSeek semantic ranking (True) or vector only (False).
     """
-    items = _load_kind("mcpservers")
-    if query:
-        ranked = _search_kind("mcpservers", query, max(limit * 3, 10))
-        items = [item for item, _ in ranked]
+    if use_llm and query:
+        items = _rank_kind_combined("mcpservers", query, max(limit * 3, 10))
+    else:
+        items = _load_kind("mcpservers")
+        if query:
+            items = [item for item, _ in _search_kind("mcpservers", query, max(limit * 3, 10))]
     filtered = [
         item for item in items
         if _item_matches(item, platform=platform or "", ide=ide or "", category=category or "")
@@ -1726,6 +1794,7 @@ def search_agents(
     platform: str | None = None,
     category: str | None = None,
     limit: int = 10,
+    use_llm: bool = False,
 ) -> list[dict[str, Any]]:
     """Search the AI agent / IDE catalog (coding, video, audio, design...).
 
@@ -1733,7 +1802,7 @@ def search_agents(
     (e.g. ComfyUI for video/image/audio) with install commands, tutorials,
     and related skills. Filter by usage area (coding, video, audio, image,
     design, automation, agents, chat, local-llm, rag...), platform, or
-    category.
+    category. use_llm=True adds DeepSeek semantic ranking (combined).
 
     Args:
         query: Free-text search.
@@ -1741,11 +1810,14 @@ def search_agents(
         platform: Filter by platform, e.g. 'windows'.
         category: Filter by category, e.g. 'cli-agent' or 'visual-tool'.
         limit: Maximum results (default 10).
+        use_llm: Use DeepSeek semantic ranking (True) or vector only (False).
     """
-    items = _load_kind("agents")
-    if query:
-        ranked = _search_kind("agents", query, max(limit * 3, 10))
-        items = [item for item, _ in ranked]
+    if use_llm and query:
+        items = _rank_kind_combined("agents", query, max(limit * 3, 10))
+    else:
+        items = _load_kind("agents")
+        if query:
+            items = [item for item, _ in _search_kind("agents", query, max(limit * 3, 10))]
     filtered = [
         item for item in items
         if _item_matches(item, platform=platform or "", category=category or "")

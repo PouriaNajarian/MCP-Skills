@@ -279,12 +279,18 @@ def run_query():
     t0 = time.time()
 
     if catalog in ("workflows", "mcpservers", "agents"):
-        results = [
-            {**item, "relevance": round(score, 3), "ranking": "vector", "catalog": catalog}
-            for item, score in srv._search_kind(catalog, task, limit)
-        ]
+        mode = str(data.get("mode") or "vector")
+        if mode == "llm":
+            results = srv._rank_kind_llm(catalog, task, srv._load_kind(catalog), limit)
+        elif mode == "combined":
+            results = srv._rank_kind_combined(catalog, task, limit)
+        else:
+            results = [
+                {**item, "relevance": round(score, 3), "ranking": "vector", "catalog": catalog}
+                for item, score in srv._search_kind(catalog, task, limit)
+            ]
         return jsonify({"results": results, "elapsed_ms": round((time.time() - t0) * 1000),
-                        "catalog": catalog, "used_llm": False})
+                        "catalog": catalog, "mode": mode, "used_llm": mode in ("llm", "combined")})
 
     if catalog == "all":
         out = {}

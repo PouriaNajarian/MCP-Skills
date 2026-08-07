@@ -911,7 +911,8 @@ function renderDiscoverResult(r) {
 
 /* ---------- overview test box ---------- */
 function ovCatalogChanged() {
-  $("ovModeBox").style.display = $("ovCatalog").value === "skills" ? "" : "none";
+  // all catalogs support vector / LLM / combined now - keep the ranker visible
+  $("ovModeBox").style.display = "";
 }
 $("ovTask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runOverviewQuery(); } });
 async function runOverviewQuery() {
@@ -959,7 +960,8 @@ async function runOverviewQuery() {
 
 /* ---------- query ---------- */
 function qCatalogChanged() {
-  $("qModeBox").style.display = $("qCatalog").value === "skills" ? "" : "none";
+  // all catalogs support vector / LLM / combined now - keep the ranker visible
+  $("qModeBox").style.display = "";
 }
 const TOOL_EXAMPLES = {
   "get_skills_for_task": '{"task": "deploy a fastapi app to azure", "limit": 3}',
