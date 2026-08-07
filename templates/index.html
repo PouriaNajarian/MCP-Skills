@@ -140,7 +140,7 @@
       <div id="discResults" style="margin-top:12px; font-size:13px"></div>
     </div>
     <div class="panel" style="border-color: rgba(79,140,255,.35)">
-      <h2>Test a Task <span style="font-weight:400;font-size:12px;color:var(--muted)">- describe what you need, get matching skills</span></h2>
+      <h2>Test a Task <span style="font-weight:400;font-size:12px;color:var(--muted)">- search Skills / Workflows / MCP Servers / Agents with vector, LLM or combined ranking</span></h2>
       <div class="row">
         <div><textarea id="ovTask" rows="2" placeholder="e.g. implement a next.js checkout page with stripe payments"></textarea></div>
         <div style="flex:0 0 180px"><label style="margin:0 0 4px">Catalog</label>
@@ -166,9 +166,11 @@
       <div class="results" id="ovResults" style="margin-top:12px"></div>
     </div>
     <div class="cards">
-      <div class="card accent"><div class="label">Catalog Skills</div><div class="value" id="ovTotal">-</div><div class="sub">from skills/ folder + skills.json</div></div>
-      <div class="card green"><div class="label">Indexed in Vector DB</div><div class="value" id="ovIndexed">-</div><div class="sub">chromadb</div></div>
-      <div class="card violet"><div class="label">Categories</div><div class="value" id="ovCats">-</div><div class="sub">distinct groups</div></div>
+      <div class="card accent"><div class="label">Skills</div><div class="value" id="ovTotal">-</div><div class="sub">catalog</div></div>
+      <div class="card green"><div class="label">Workflows</div><div class="value" id="ovWorkflows">-</div><div class="sub">skill+LLM plans</div></div>
+      <div class="card violet"><div class="label">MCP Servers</div><div class="value" id="ovMcp">-</div><div class="sub">install guides</div></div>
+      <div class="card"><div class="label">Agents / IDEs</div><div class="value" id="ovAgents">-</div><div class="sub">usage areas</div></div>
+      <div class="card"><div class="label">Sources</div><div class="value" id="ovSources">-</div><div class="sub">tracked for discovery</div></div>
       <div class="card"><div class="label">Last Sync</div><div class="value" id="ovLastSync">-</div><div class="sub" id="ovLastSyncSub"></div></div>
     </div>
     <div class="grid2">
@@ -177,7 +179,7 @@
         <div class="mini-form">
           <button class="btn ghost" onclick="runSync()">Sync Now</button>
           <button class="btn ghost" onclick="runDiscovery()">Run Discovery</button>
-          <button class="btn ghost" onclick="switchTab('add')">Add Skill</button>
+          <button class="btn ghost" onclick="switchTab('skills')">Add Skill</button>
           <button class="btn ghost" onclick="switchTab('query')">Test a Query</button>
         </div>
         <h2 style="margin-top:20px">Embedding</h2>
@@ -666,14 +668,29 @@ async function loadStatus() {
   try {
     const st = await api("/api/status");
     $("ovTotal").textContent = st.catalog_size ?? "-";
-    $("ovIndexed").textContent = st.indexed_skills ?? "-";
+    $("ovWorkflows").textContent = st.workflows ?? "-";
+    $("ovMcp").textContent = st.mcp_servers ?? "-";
+    $("ovAgents").textContent = st.agents ?? "-";
+    const src = await api("/api/sources").catch(() => []);
+    $("ovSources").textContent = src.length ?? "-";
     $("countBadge").textContent = (st.catalog_size ?? 0) + " skills";
     $("embedderBadge").textContent = "embedder: " + (st.embedder || "?");
-    const c = await api("/api/categories");
-    $("ovCats").textContent = c.length;
     const html = `mode: <b>${esc(st.embedder)}</b><br>model: <code>${esc(st.embedder_model || "n/a")}</code><br>api url: <code>${esc(st.embedder_api_url || "offline hashing")}</code><br>chroma dir: <code>${esc(st.chroma_dir || "")}</code>`;
     $("ovEmbedder").innerHTML = html;
   } catch (e) { $("ovEmbedder").textContent = "status error: " + e.message; }
+}
+async function loadLastSync() {
+  try {
+    const recs = await api("/api/events/latest?n=60");
+    const sync = recs.filter(e => e.kind === "sync").slice(-1)[0];
+    if (sync) {
+      $("ovLastSync").textContent = "+" + (sync.added || 0) + " / -" + (sync.removed || 0);
+      $("ovLastSyncSub").textContent = fmtTime(sync.t);
+    } else {
+      $("ovLastSync").textContent = "never";
+      $("ovLastSyncSub").textContent = "run Sync Now";
+    }
+  } catch (e) { /* ignore */ }
 }
 async function runSync() {
   toast("Syncing skills into vector DB...");
@@ -1683,6 +1700,7 @@ function clearView() { $("events").innerHTML = ""; eventCount = 0; }
 /* ---------- boot ---------- */
 switchTab("overview");
 loadStatus();
+loadLastSync();
 loadDiscoveryStatus();
 initEvents();
 setInterval(loadStatus, 15000);
