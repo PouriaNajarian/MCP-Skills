@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mcp-skills": {
+      "command": "python",
+      "args": ["D:\\Projects\\MCP Skills\\mcp_skills_server.py"],
+      "env": {}
+    }
+  }
+}
