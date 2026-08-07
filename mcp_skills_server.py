@@ -829,6 +829,113 @@ def _rank_kind_combined(
     return fused
 
 
+def _rank_kind_llm_batch(
+    kind: str, task_list: list[str], limit: int
+) -> dict[str, list[dict[str, Any]]]:
+    """One LLM call ranking MANY tasks against one catalog kind."""
+    items = _load_kind(kind)
+    compact_items = [
+        {"name": i["name"], "description": i["description"][:40]} for i in items[:60]
+    ]
+    tasks_compact = [
+        {"index": i, "task": task_list[i][:120]} for i in range(len(task_list))
+    ]
+    prompt = (
+        f"You rank items from the {kind} catalog for multiple tasks.\n"
+        "CATALOG (JSON): " + json.dumps(compact_items, ensure_ascii=False) + "\n\n"
+        "TASKS:\n" + json.dumps(tasks_compact, ensure_ascii=False) + "\n\n"
+        f"For EACH task return the {limit} most relevant items "
+        "(EXACT catalog names).\n"
+        'Return ONLY JSON: {"results": [{"index": 0, "final": [{"name": "...", '
+        '"reason": "..."}]}]}'
+    )
+    try:
+        data = _chat_completions(
+            [{"role": "user", "content": prompt}], timeout=90, max_tokens=8000
+        )
+        obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
+        results_raw = obj.get("results", [])
+    except Exception as exc:  # noqa: BLE001
+        print(f"{kind} batch LLM failed ({exc}); returning vector-only", file=sys.stderr)
+        results_raw = []
+
+    by_name = {i["name"].lower(): i for i in items}
+    out: dict[str, list[dict[str, Any]]] = {}
+    for task in task_list:
+        out[task] = [
+            {**by_name[item["name"].lower()], "relevance": round(score, 3),
+             "ranking": "vector", "engines": ["vector"]}
+            for item, score in _search_kind(kind, task, limit)
+            if item["name"].lower() in by_name
+        ]
+    for raw in results_raw:
+        if not isinstance(raw, dict) or "index" not in raw:
+            continue
+        idx = int(raw.get("index", -1))
+        if not (0 <= idx < len(task_list)):
+            continue
+        task = task_list[idx]
+        reasons = {}
+        picks = []
+        for f in raw.get("final", []):
+            if not isinstance(f, dict) or not f.get("name"):
+                continue
+            item = by_name.get(str(f["name"]).lower())
+            if item:
+                picks.append(item)
+                reasons[item["name"].lower()] = str(f.get("reason", ""))
+        if picks:
+            out[task] = [
+                {**item, "relevance": 1.0, "ranking": "llm", "engines": ["llm"],
+                 "llm_reason": reasons.get(item["name"].lower(), "")}
+                for item in picks[:limit]
+            ]
+    return out
+
+
+def _register_catalog_tool_family(kind: str) -> None:
+    """Add the full vector / llm / combined / for_task / batch tool family
+    for one catalog kind (workflows, mcpservers, agents) - parity with skills."""
+    from fastmcp.tools import Tool  # noqa: PLC0415
+
+    def vector(task: str, *, limit: int = 5):
+        return [
+            {**item, "relevance": round(score, 3), "ranking": "vector",
+             "engines": ["vector"], "catalog": kind}
+            for item, score in _search_kind(kind, task, limit)
+        ]
+
+    def llm(task: str, *, limit: int = 5):
+        return _rank_kind_llm(kind, task, _load_kind(kind), limit)
+
+    def combined(task: str, *, limit: int = 5):
+        return _rank_kind_combined(kind, task, limit)
+
+    def for_task(task: str, *, limit: int = 5, use_llm: bool = False):
+        return llm(task, limit=limit) if use_llm else vector(task, limit=limit)
+
+    def batch(tasks: list[str], *, limit: int = 2):
+        tasks = [t for t in (tasks or []) if (t or "").strip()][:15]
+        if not tasks:
+            return []
+        ranked = _rank_kind_llm_batch(kind, tasks, limit)
+        return [{"task": t, "skills": ranked.get(t, [])} for t in tasks]
+
+    specs = [
+        (vector, "vector", f"Vector-only ranking over the {kind} catalog (fast, ~10ms)."),
+        (llm, "llm", f"DeepSeek semantic ranking over the {kind} catalog (~10-30s, with reasons)."),
+        (combined, "combined", f"Combined ranking over the {kind} catalog: vector candidates + DeepSeek picks fused (best default)."),
+        (for_task, "for_task", f"Rank the {kind} catalog for a task (wrapper: use_llm=False -> vector, True -> llm)."),
+        (batch, "batch", f"Rank the {kind} catalog for MANY tasks in one batched DeepSeek call."),
+    ]
+    for fn, suffix, description in specs:
+        mcp.add_tool(Tool.from_function(fn, name=f"get_{kind}_{suffix}", description=description))
+
+
+for _kind in ("workflows", "mcpservers", "agents"):
+    _register_catalog_tool_family(_kind)
+
+
 # ---------------------------------------------------------------------------
 # Query expansion (brand/abbreviation synonyms)
 # ---------------------------------------------------------------------------
