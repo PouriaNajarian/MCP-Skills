@@ -453,10 +453,11 @@ def mcp_info():
             },
             "agent_flow": [
                 "1. Agent receives a task from the user.",
-                "2. Agent calls get_skills_vector(task) for fast local ranking (~10ms), or get_skills_llm(task) for DeepSeek semantic ranking (~10-30s).",
-                "3. For the best result the agent calls get_skills_combined(task): both engines run and the results are fused with reciprocal-rank fusion.",
-                "4. Server returns ranked skills with name, category, description, relevance, engines used and LLM reasons.",
-                "5. Agent applies the returned skills, then calls get_skill(name) for the full SKILL.md.",
+                "2. Call get_skills_combined(task) - live research runs first (DeepSeek plans the search, GitHub/GitLab/web finds candidates, new skills are written+indexed), then vector candidates are injected into DeepSeek for corrective validation (related vs noise) plus its own picks - all with reasons.",
+                "3. For a reusable plan, call create_workflow(task): the LLM composes an ordered skill+instruction workflow, saved + vector-indexed. Or get_workflows_for_task(task) to reuse an existing one.",
+                "4. To extend the toolchain, search_mcp_servers(query, platform, ide) returns installable MCP servers with install commands; search_agents(query, usage_area) returns AI agents/IDEs with install + tutorial links.",
+                "5. For every chosen skill/workflow call get_skill(name) / get_workflow(name) to read the full instructions, then apply them.",
+                "6. Verify before completion (skills include verification workflows for this).",
             ],
             "engines": [
                 {
