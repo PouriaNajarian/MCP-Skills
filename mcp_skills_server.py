@@ -757,7 +757,8 @@ def _search_kind_once(kind: str, task: str, limit: int) -> list[tuple[dict[str, 
         col = _get_collection(kind)
         embedder = HashEmbedder()
         embedder.load_idf(_kind_idf_file(kind))
-        query_vec = embedder.embed_batch([_clean_task(task)])[0]
+        task = _expand_query(_clean_task(task))
+        query_vec = embedder.embed_batch([task])[0]
         pool = max(_BM25_POOL, limit)
         res = col.query(query_embeddings=[query_vec], n_results=pool) or {}
         ids = (res.get("ids") or [[]])[0]
@@ -981,21 +982,37 @@ _QUERY_SYNONYMS = {
     "e2e": "end to end testing",
     "rest": "api rest",
     "k8s": "kubernetes",
+    "shopping cart": "ecommerce commerce shop checkout cart",
+    "webhook": "webhook api events callbacks integration",
+    "idempotent": "idempotent payments api retries",
+    "optimistic": "optimistic ui updates state",
+    "debounce": "debouncing input search throttle",
+    "landing page": "landing page marketing hero conversion",
+    "kanban": "kanban board drag drop tasks",
+    "multi tenant": "multi tenant saas schema isolation",
+    "rate limit": "rate limiting throttling middleware",
+    "rag": "retrieval augmented generation embeddings vector",
+    "llm": "llm language model prompt",
+    "deep learning": "deep learning neural network training",
+    "ci cd": "ci cd pipeline github actions",
+    "infra": "infrastructure terraform iac cloud",
+    "monitoring": "monitoring observability metrics alerting",
+    "docker": "docker container containerize",
+    "mobile app": "mobile app react native expo ios android",
+    "cross platform": "cross platform mobile desktop",
 }
 
 
 def _expand_query(task: str) -> str:
-    """Expand brand/abbreviation terms in a query to corpus vocabulary."""
-    words = re.findall(r"[a-z0-9]+", task.lower())
-    replaced: dict[str, str] = {}
-    for word in words:
-        if word in _QUERY_SYNONYMS and word not in replaced:
-            replaced[word] = _QUERY_SYNONYMS[word]
-    if not replaced:
-        return task
+    """Expand brand/abbreviation/phrase terms in a query to corpus vocabulary."""
+    low = task.lower()
     expanded = task
-    for word, syn in replaced.items():
-        expanded = re.sub(rf"\b{word}\b", syn, expanded, flags=re.IGNORECASE)
+    for key, syn in _QUERY_SYNONYMS.items():
+        if " " in key:
+            if key in low:
+                expanded = expanded.replace(key, syn)
+        else:
+            expanded = re.sub(rf"\b{key}\b", syn, expanded, flags=re.IGNORECASE)
     return expanded
 
 
@@ -1384,14 +1401,16 @@ def get_skills_llm(
 
 
 def _parse_json_object(content: str) -> dict:
-    """Extract the first JSON object from an LLM answer (fence-tolerant)."""
+    """Extract the first JSON object from an LLM answer (fence/trailing-comma tolerant)."""
     fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", content, re.DOTALL)
     if fenced:
         content = fenced.group(1)
     start, end = content.find("{"), content.rfind("}")
     if start == -1 or end == -1:
         raise RuntimeError(f"no JSON object in answer: {content[:150]}")
-    return json.loads(content[start : end + 1])
+    body = content[start : end + 1]
+    body = re.sub(r",\s*([}\]])", r"\1", body)  # strip trailing commas
+    return json.loads(body)
 
 
 def _rank_llm_corrective(
@@ -2199,20 +2218,22 @@ def _advice_postprocess(
         for kind, items in categories.items():
             top[kind] = [i["name"] for i in items[:2]]
         steps = []
-        if top["skills"]:
+        if top.get("skills"):
             steps.append("Load the top skills: " + ", ".join(top["skills"][:3]))
-        if top["workflow"]:
-            steps.append("Follow the workflow: " + top["workflow"][0])
-        if top["mcpserver"]:
-            steps.append("Connect / install the MCP server: " + top["mcpserver"][0])
-        if top["agent"]:
-            steps.append("Use the agent/platform: " + top["agent"][0])
+        if top.get("workflows"):
+            steps.append("Follow the workflow: " + top["workflows"][0])
+        if top.get("mcpservers"):
+            steps.append("Connect / install the MCP server: " + top["mcpservers"][0])
+        if top.get("agents"):
+            steps.append("Use the agent/platform: " + top["agents"][0])
         steps.append("Implement, then verify before completing.")
         return {
             "summary": f"Apply the recommended skills, workflow and tools for: {requirement}",
             "recommended": {
-                "skills": top["skills"], "workflow": (top["workflow"] or [None])[0],
-                "mcpserver": (top["mcpserver"] or [None])[0], "agent": (top["agent"] or [None])[0],
+                "skills": top.get("skills", []),
+                "workflow": (top.get("workflows") or [None])[0],
+                "mcpserver": (top.get("mcpservers") or [None])[0],
+                "agent": (top.get("agents") or [None])[0],
             },
             "steps": steps, "cautions": [],
         }
