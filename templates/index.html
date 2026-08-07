@@ -596,6 +596,7 @@
           <input id="mcpToolSearch" placeholder="Search tools..." oninput="debouncedMcpTools()">
           <select id="mcpToolCat" onchange="renderMcpTools()">
             <option value="">All groups</option>
+            <option value="advice">Full advice</option>
             <option value="skills">Skills</option>
             <option value="workflows">Workflows</option>
             <option value="mcpservers">MCP Servers</option>
@@ -1700,12 +1701,13 @@ let mcpToolsData = [], mcpToolSort = { key: "name", dir: "asc" };
 let mcpToolTimer;
 function debouncedMcpTools() { clearTimeout(mcpToolTimer); mcpToolTimer = setTimeout(renderMcpTools, 250); }
 function toolGroup(name) {
+  if (name === "get_full_advice") return "advice";
+  if (name.startsWith("get_skills_")) return "skills";
   if (name.includes("workflow")) return "workflows";
-  if (name.includes("mcp_server")) return "mcpservers";
+  if (name.includes("mcp_server") || name.includes("mcpservers")) return "mcpservers";
   if (name.includes("agent")) return "agents";
   if (name === "get_help") return "help";
-  if (["status", "sync_skills", "skill_health", "add_skill", "add_mcp_server", "add_agent", "list_all_skills", "list_categories", "get_skill", "similar_skills"].includes(name)) return "admin";
-  return "skills";
+  return "admin";
 }
 function renderMcpTools() {
   const q = $("mcpToolSearch").value.trim().toLowerCase();
