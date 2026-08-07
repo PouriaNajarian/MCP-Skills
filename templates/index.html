@@ -618,7 +618,7 @@
   <h3 id="modalTitle"></h3>
   <div id="modalBody"></div>
   <div class="actions">
-    <button class="btn danger" onclick="deleteCurrent()">Delete Skill</button>
+    <button class="btn danger" id="modalDeleteBtn" onclick="deleteCurrent()">Delete</button>
     <button class="btn ghost" onclick="closeModal()">Close</button>
   </div>
 </div>
@@ -627,7 +627,8 @@
 
 <script>
 const $ = id => document.getElementById(id);
-let allSkills = [], categories = [], paused = false, eventCount = 0, currentSkill = null;
+let allSkills = [], categories = [], paused = false, eventCount = 0, currentSkill = null, currentKind = null;
+const KIND_LABELS = { skill: "Skill", workflow: "Workflow", mcpserver: "MCP Server", agent: "Agent" };
 let sortState = { key: "added_at", dir: "desc" };
 
 function toast(msg, type) {
@@ -773,7 +774,9 @@ document.querySelectorAll("th.sortable").forEach(th => {
 async function openSkill(name) {
   try {
     const s = await api("/api/skills/" + encodeURIComponent(name));
-    currentSkill = s.name;
+    currentSkill = s.name; currentKind = "skill";
+    $("modalDeleteBtn").textContent = "Delete Skill";
+    $("modalDeleteBtn").style.display = "";
     $("modalTitle").textContent = s.name + "  <span style='color:var(--violet);font-size:12px'>" + esc(s.category) + "</span>";
     $("modalBody").innerHTML = `
       <p style="color:var(--muted)">${esc(s.description)}</p>
@@ -795,7 +798,7 @@ async function loadSimilar(name) {
       `<span class="cat" style="cursor:pointer;margin:2px 4px 2px 0;display:inline-block" onclick="openSkill('${esc(x.name)}')">${esc(x.name)}</span>`).join("");
   } catch (e) { box.innerHTML = '<span style="color:var(--danger);font-size:12px">' + esc(e.message) + "</span>"; }
 }
-function closeModal() { $("modal").style.display = "none"; $("modalBg").style.display = "none"; currentSkill = null; }
+function closeModal() { $("modal").style.display = "none"; $("modalBg").style.display = "none"; currentSkill = null; currentKind = null; }
 async function delSkill(name) {
   if (!confirm("Delete skill '" + name + "' from skills/ and ~/.claude/skills?")) return;
   try {
@@ -804,7 +807,21 @@ async function delSkill(name) {
     closeModal(); loadSkills(); loadStatus();
   } catch (e) { toast(e.message, "error"); }
 }
-async function deleteCurrent() { if (currentSkill) await delSkill(currentSkill); }
+async function delCatalogItem(kind, name) {
+  const label = KIND_LABELS[kind] || "Item";
+  const apiKind = kind === "mcpserver" ? "mcpservers" : kind === "workflow" ? "workflows" : "agents";
+  if (!confirm(`Delete ${label} '${name}' from the catalog?`)) return;
+  try {
+    const r = await api(`/api/${apiKind}/` + encodeURIComponent(name), { method: "DELETE" });
+    toast(`${label} deleted (${r.remaining} left)`);
+    closeModal(); loadCatalog(kind === "mcpserver" ? "mcpservers" : kind === "workflow" ? "workflows" : "agents");
+  } catch (e) { toast(e.message, "error"); }
+}
+async function deleteCurrent() {
+  if (!currentSkill) return;
+  if (currentKind === "skill") await delSkill(currentSkill);
+  else if (currentKind) await delCatalogItem(currentKind, currentSkill);
+}
 
 /* ---------- add skill ---------- */
 async function addManual() {
@@ -1267,6 +1284,9 @@ async function openCatalogDetail(kind, name) {
     const spec = CATALOG_SPEC[kind];
     const item = await api(spec.detail + encodeURIComponent(name));
     currentSkill = item.name;
+    currentKind = kind === "mcpservers" ? "mcpserver" : kind === "workflows" ? "workflow" : "agent";
+    $("modalDeleteBtn").textContent = "Delete " + KIND_LABELS[currentKind];
+    $("modalDeleteBtn").style.display = "";
     $("modalTitle").textContent = item.name + (item.category ? "  <span style='color:var(--violet);font-size:12px'>" + esc(item.category) + "</span>" : "");
     let body = `<p style="color:var(--muted)">${esc(item.description || "")}</p>`;
     for (const [label, key, fn] of [
@@ -1439,7 +1459,8 @@ document.querySelectorAll("#mcpToolTable th.sortable").forEach(th => {
   };
 });
 function showToolHelp(name) {
-  currentSkill = name;
+  currentSkill = name; currentKind = null;
+  $("modalDeleteBtn").style.display = "none";
   $("modalTitle").textContent = name;
   $("modalBody").innerHTML = '<div class="empty">loading...</div>';
   $("modal").style.display = "block";

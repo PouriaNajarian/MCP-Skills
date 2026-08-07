@@ -1046,6 +1046,42 @@ def add_agent_api():
     return jsonify(result)
 
 
+@app.delete("/api/workflows/<name>")
+def delete_workflow_api(name: str):
+    items = srv._load_kind("workflows")
+    remaining = [i for i in items if i.get("name", "").lower() != name.lower()]
+    if len(remaining) == len(items):
+        return jsonify({"error": "workflow not found"}), 404
+    srv._save_kind("workflows", remaining)
+    srv._sync_kind("workflows")
+    srv.emit_event("workflow_deleted", name=name)
+    return jsonify({"deleted": name, "remaining": len(remaining)})
+
+
+@app.delete("/api/mcpservers/<name>")
+def delete_mcp_server_api(name: str):
+    items = srv._load_kind("mcpservers")
+    remaining = [i for i in items if i.get("name", "").lower() != name.lower()]
+    if len(remaining) == len(items):
+        return jsonify({"error": "mcp server not found"}), 404
+    srv._save_kind("mcpservers", remaining)
+    srv._sync_kind("mcpservers")
+    srv.emit_event("mcpserver_deleted", name=name)
+    return jsonify({"deleted": name, "remaining": len(remaining)})
+
+
+@app.delete("/api/agents/<name>")
+def delete_agent_api(name: str):
+    items = srv._load_kind("agents")
+    remaining = [i for i in items if i.get("name", "").lower() != name.lower()]
+    if len(remaining) == len(items):
+        return jsonify({"error": "agent not found"}), 404
+    srv._save_kind("agents", remaining)
+    srv._sync_kind("agents")
+    srv.emit_event("agent_deleted", name=name)
+    return jsonify({"deleted": name, "remaining": len(remaining)})
+
+
 @app.get("/api/agents/usage-areas")
 def agent_usage_areas():
     areas = sorted({
