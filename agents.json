@@ -1,0 +1,742 @@
+{
+ "agents": [
+  {
+   "name": "opencode",
+   "category": "cli-agent",
+   "usage_areas": [
+    "coding",
+    "agents"
+   ],
+   "description": "Open-source AI coding agent (terminal + TUI) with skills and MCP support.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "npm i -g opencode-ai  |  curl -fsSL https://opencode.ai/install | bash",
+   "source_url": "https://opencode.ai",
+   "tutorial": "https://opencode.ai/docs",
+   "keywords": [
+    "cli",
+    "coding",
+    "terminal"
+   ]
+  },
+  {
+   "name": "claude-code",
+   "category": "cli-agent",
+   "usage_areas": [
+    "coding",
+    "agents"
+   ],
+   "description": "Anthropic's CLI agent with skills, MCP, and subagents.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "npm i -g @anthropic-ai/claude-code",
+   "source_url": "https://docs.anthropic.com/en/docs/claude-code",
+   "tutorial": "https://docs.anthropic.com/en/docs/claude-code",
+   "keywords": [
+    "claude",
+    "cli",
+    "coding"
+   ]
+  },
+  {
+   "name": "codex-cli",
+   "category": "cli-agent",
+   "usage_areas": [
+    "coding",
+    "agents"
+   ],
+   "description": "OpenAI's terminal coding agent (Codex CLI).",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "npm i -g @openai/codex",
+   "source_url": "https://developers.openai.com/codex/cli/",
+   "tutorial": "https://developers.openai.com/codex/cli/",
+   "keywords": [
+    "openai",
+    "cli",
+    "coding"
+   ]
+  },
+  {
+   "name": "devin",
+   "category": "cloud-agent",
+   "usage_areas": [
+    "coding",
+    "automation",
+    "agents"
+   ],
+   "description": "Autonomous cloud software engineer with Cascade IDE.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac",
+    "web"
+   ],
+   "install": "Sign up at devin.ai; Cascade is an IDE extension",
+   "source_url": "https://devin.ai",
+   "tutorial": "https://docs.devin.ai",
+   "keywords": [
+    "devin",
+    "cascade",
+    "autonomous"
+   ]
+  },
+  {
+   "name": "cursor",
+   "category": "ide",
+   "usage_areas": [
+    "coding",
+    "design"
+   ],
+   "description": "AI-first code editor with agents, composer, and MCP support.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from cursor.com",
+   "source_url": "https://cursor.com",
+   "tutorial": "https://cursor.com/docs",
+   "keywords": [
+    "editor",
+    "ide",
+    "coding"
+   ]
+  },
+  {
+   "name": "windsurf",
+   "category": "ide",
+   "usage_areas": [
+    "coding"
+   ],
+   "description": "AI code editor by Codeium with Cascade flows.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from codeium.com/windsurf",
+   "source_url": "https://codeium.com/windsurf",
+   "tutorial": "https://docs.codeium.com",
+   "keywords": [
+    "editor",
+    "ide",
+    "coding"
+   ]
+  },
+  {
+   "name": "aider",
+   "category": "cli-agent",
+   "usage_areas": [
+    "coding"
+   ],
+   "description": "AI pair-programming in your terminal with git integration.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "pip install aider-chat",
+   "source_url": "https://aider.chat",
+   "tutorial": "https://aider.chat/docs",
+   "keywords": [
+    "cli",
+    "pair programming",
+    "git"
+   ]
+  },
+  {
+   "name": "cline",
+   "category": "ide-extension",
+   "usage_areas": [
+    "coding",
+    "agents"
+   ],
+   "description": "VS Code extension: autonomous coding agent with MCP support.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "VS Code marketplace: Cline",
+   "source_url": "https://cline.bot",
+   "tutorial": "https://docs.cline.bot",
+   "keywords": [
+    "vscode",
+    "extension",
+    "agent"
+   ]
+  },
+  {
+   "name": "roo-code",
+   "category": "ide-extension",
+   "usage_areas": [
+    "coding",
+    "agents"
+   ],
+   "description": "VS Code extension with custom modes and tasks (Cline fork).",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "VS Code marketplace: Roo Code",
+   "source_url": "https://roocode.com",
+   "tutorial": "https://docs.roocode.com",
+   "keywords": [
+    "vscode",
+    "extension",
+    "modes"
+   ]
+  },
+  {
+   "name": "continue",
+   "category": "ide-extension",
+   "usage_areas": [
+    "coding"
+   ],
+   "description": "Open-source AI assistant for VS Code and JetBrains.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "VS Code / JetBrains marketplace: Continue",
+   "source_url": "https://continue.dev",
+   "tutorial": "https://docs.continue.dev",
+   "keywords": [
+    "vscode",
+    "jetbrains",
+    "assistant"
+   ]
+  },
+  {
+   "name": "github-copilot",
+   "category": "ide-extension",
+   "usage_areas": [
+    "coding"
+   ],
+   "description": "GitHub Copilot completions, chat, and agent across editors.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "VS Code / JetBrains / Neovim extension + subscription",
+   "source_url": "https://github.com/features/copilot",
+   "tutorial": "https://docs.github.com/en/copilot",
+   "keywords": [
+    "copilot",
+    "completions",
+    "coding"
+   ]
+  },
+  {
+   "name": "gemini-cli",
+   "category": "cli-agent",
+   "usage_areas": [
+    "coding",
+    "agents"
+   ],
+   "description": "Google's terminal coding agent (Gemini CLI).",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "npm i -g @google/gemini-cli",
+   "source_url": "https://github.com/google-gemini/gemini-cli",
+   "tutorial": "https://google-gemini.github.io/gemini-cli/",
+   "keywords": [
+    "gemini",
+    "cli",
+    "coding"
+   ]
+  },
+  {
+   "name": "goose",
+   "category": "cli-agent",
+   "usage_areas": [
+    "coding",
+    "agents"
+   ],
+   "description": "Open-source local AI agent by Block (formerly Codename Goose).",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "curl -fsSL https://github.com/block/goose/releases | sh  (see docs)",
+   "source_url": "https://block.github.io/goose/",
+   "tutorial": "https://block.github.io/goose/docs",
+   "keywords": [
+    "goose",
+    "cli",
+    "agent"
+   ]
+  },
+  {
+   "name": "openhands",
+   "category": "cloud-agent",
+   "usage_areas": [
+    "coding",
+    "automation"
+   ],
+   "description": "Open-source autonomous software development agent (formerly OpenDevin).",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac",
+    "web"
+   ],
+   "install": "docker run -it --pull=always ghcr.io/all-hands-ai/openhands",
+   "source_url": "https://docs.all-hands.dev",
+   "tutorial": "https://docs.all-hands.dev",
+   "keywords": [
+    "openhands",
+    "devin",
+    "autonomous"
+   ]
+  },
+  {
+   "name": "comfyui",
+   "category": "visual-tool",
+   "usage_areas": [
+    "video",
+    "image",
+    "audio",
+    "design"
+   ],
+   "description": "Node-based workflow UI for stable diffusion image/video/audio generation.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "git clone https://github.com/comfyanonymous/ComfyUI && cd ComfyUI && pip install -r requirements.txt",
+   "source_url": "https://github.com/comfyanonymous/ComfyUI",
+   "tutorial": "https://docs.comfy.org",
+   "keywords": [
+    "stable diffusion",
+    "workflow",
+    "generation"
+   ]
+  },
+  {
+   "name": "dify",
+   "category": "platform",
+   "usage_areas": [
+    "agents",
+    "workflows",
+    "chat",
+    "automation"
+   ],
+   "description": "LLMOps platform for building agents, RAG apps, and workflows visually.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac",
+    "cloud"
+   ],
+   "install": "docker compose up -d (dify/docker)",
+   "source_url": "https://dify.ai",
+   "tutorial": "https://docs.dify.ai",
+   "keywords": [
+    "llmops",
+    "rag",
+    "workflow"
+   ]
+  },
+  {
+   "name": "flowise",
+   "category": "platform",
+   "usage_areas": [
+    "agents",
+    "workflows",
+    "chat"
+   ],
+   "description": "Drag-and-drop LLM workflow builder.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac",
+    "cloud"
+   ],
+   "install": "npm i -g flowise && flowise start",
+   "source_url": "https://flowiseai.com",
+   "tutorial": "https://docs.flowiseai.com",
+   "keywords": [
+    "flowise",
+    "workflow",
+    "llm"
+   ]
+  },
+  {
+   "name": "n8n",
+   "category": "platform",
+   "usage_areas": [
+    "automation",
+    "workflows",
+    "agents"
+   ],
+   "description": "Workflow automation platform with AI agent nodes.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac",
+    "cloud"
+   ],
+   "install": "npx n8n (or docker run -it --rm n8nio/n8n)",
+   "source_url": "https://n8n.io",
+   "tutorial": "https://docs.n8n.io",
+   "keywords": [
+    "automation",
+    "workflow",
+    "nodes"
+   ]
+  },
+  {
+   "name": "langflow",
+   "category": "platform",
+   "usage_areas": [
+    "agents",
+    "workflows"
+   ],
+   "description": "Visual framework for multi-agent and RAG apps.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "pip install langflow && langflow run",
+   "source_url": "https://langflow.org",
+   "tutorial": "https://docs.langflow.org",
+   "keywords": [
+    "langflow",
+    "agents",
+    "rag"
+   ]
+  },
+  {
+   "name": "crewai",
+   "category": "framework",
+   "usage_areas": [
+    "agents",
+    "automation"
+   ],
+   "description": "Multi-agent orchestration framework for Python.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "pip install crewai crewai-tools",
+   "source_url": "https://crewai.com",
+   "tutorial": "https://docs.crewai.com",
+   "keywords": [
+    "crew",
+    "agents",
+    "orchestration"
+   ]
+  },
+  {
+   "name": "autogen",
+   "category": "framework",
+   "usage_areas": [
+    "agents",
+    "automation"
+   ],
+   "description": "Microsoft's multi-agent conversation framework.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "pip install autogen-agentchat",
+   "source_url": "https://microsoft.github.io/autogen/",
+   "tutorial": "https://microsoft.github.io/autogen/stable/",
+   "keywords": [
+    "autogen",
+    "multi-agent"
+   ]
+  },
+  {
+   "name": "open-webui",
+   "category": "chat-ui",
+   "usage_areas": [
+    "chat",
+    "rag"
+   ],
+   "description": "Self-hosted AI chat UI with RAG and tool support.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac",
+    "cloud"
+   ],
+   "install": "docker run -d -p 3000:8080 ghcr.io/open-webui/open-webui",
+   "source_url": "https://openwebui.com",
+   "tutorial": "https://docs.openwebui.com",
+   "keywords": [
+    "chat",
+    "rag",
+    "ollama"
+   ]
+  },
+  {
+   "name": "lm-studio",
+   "category": "desktop",
+   "usage_areas": [
+    "chat",
+    "local-llm"
+   ],
+   "description": "Run local LLMs with a GUI (download models, chat, server).",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from lmstudio.ai",
+   "source_url": "https://lmstudio.ai",
+   "tutorial": "https://lmstudio.ai/docs",
+   "keywords": [
+    "local llm",
+    "chat",
+    "models"
+   ]
+  },
+  {
+   "name": "ollama",
+   "category": "runtime",
+   "usage_areas": [
+    "local-llm",
+    "chat"
+   ],
+   "description": "Run LLMs locally with one command (llama, qwen, deepseek...).",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Windows installer / curl -fsSL https://ollama.com/install.sh | sh",
+   "source_url": "https://ollama.com",
+   "tutorial": "https://github.com/ollama/ollama",
+   "keywords": [
+    "ollama",
+    "local llm",
+    "models"
+   ]
+  },
+  {
+   "name": "jan",
+   "category": "desktop",
+   "usage_areas": [
+    "chat",
+    "local-llm"
+   ],
+   "description": "Offline-first open-source chat app for local LLMs.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from jan.ai",
+   "source_url": "https://jan.ai",
+   "tutorial": "https://jan.ai/docs",
+   "keywords": [
+    "jan",
+    "local llm",
+    "chat"
+   ]
+  },
+  {
+   "name": "anythingllm",
+   "category": "desktop",
+   "usage_areas": [
+    "rag",
+    "chat",
+    "docs"
+   ],
+   "description": "All-in-one RAG desktop app (documents + chat).",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from anythingllm.com",
+   "source_url": "https://anythingllm.com",
+   "tutorial": "https://docs.anythingllm.com",
+   "keywords": [
+    "rag",
+    "documents",
+    "chat"
+   ]
+  },
+  {
+   "name": "whisper",
+   "category": "audio-tool",
+   "usage_areas": [
+    "audio",
+    "transcription"
+   ],
+   "description": "OpenAI Whisper speech-to-text transcription.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "pip install openai-whisper",
+   "source_url": "https://github.com/openai/whisper",
+   "tutorial": "https://github.com/openai/whisper",
+   "keywords": [
+    "audio",
+    "transcription",
+    "speech"
+   ]
+  },
+  {
+   "name": "stable-diffusion-webui",
+   "category": "visual-tool",
+   "usage_areas": [
+    "image",
+    "design"
+   ],
+   "description": "AUTOMATIC1111 web UI for Stable Diffusion image generation.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "git clone https://github.com/AUTOMATIC1111/stable-diffusion-webui && ./webui.bat (or .sh)",
+   "source_url": "https://github.com/AUTOMATIC1111/stable-diffusion-webui",
+   "tutorial": "https://github.com/AUTOMATIC1111/stable-diffusion-webui",
+   "keywords": [
+    "image",
+    "stable diffusion",
+    "generation"
+   ]
+  },
+  {
+   "name": "davinci-resolve",
+   "category": "video-editor",
+   "usage_areas": [
+    "video"
+   ],
+   "description": "Professional video editing and color grading (AI features).",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from blackmagicdesign.com",
+   "source_url": "https://www.blackmagicdesign.com/products/davinciresolve",
+   "tutorial": "https://docs.blackmagicdesign.com",
+   "keywords": [
+    "video",
+    "editing",
+    "color"
+   ]
+  },
+  {
+   "name": "blender",
+   "category": "3d-tool",
+   "usage_areas": [
+    "video",
+    "design",
+    "3d"
+   ],
+   "description": "Open-source 3D creation: modeling, animation, rendering.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from blender.org",
+   "source_url": "https://www.blender.org",
+   "tutorial": "https://docs.blender.org",
+   "keywords": [
+    "3d",
+    "animation",
+    "rendering"
+   ]
+  },
+  {
+   "name": "figma",
+   "category": "design-tool",
+   "usage_areas": [
+    "design",
+    "ui"
+   ],
+   "description": "Collaborative interface design tool.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac",
+    "web"
+   ],
+   "install": "figma.com (desktop app or web)",
+   "source_url": "https://www.figma.com",
+   "tutorial": "https://help.figma.com",
+   "keywords": [
+    "design",
+    "ui",
+    "prototype"
+   ]
+  },
+  {
+   "name": "obs-studio",
+   "category": "video-tool",
+   "usage_areas": [
+    "video",
+    "streaming"
+   ],
+   "description": "Open-source screen recording and live streaming.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from obsproject.com",
+   "source_url": "https://obsproject.com",
+   "tutorial": "https://obsproject.com/wiki",
+   "keywords": [
+    "streaming",
+    "recording",
+    "video"
+   ]
+  },
+  {
+   "name": "dify-comfyui",
+   "category": "workflow-bridge",
+   "usage_areas": [
+    "video",
+    "image",
+    "automation"
+   ],
+   "description": "Connect ComfyUI to Dify for AI image/video workflows.",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "npx -y dify-comfyui-workflow",
+   "source_url": "https://github.com/zhangzeyu2006/dify-comfyui-workflow",
+   "tutorial": "https://github.com/zhangzeyu2006/dify-comfyui-workflow",
+   "keywords": [
+    "dify",
+    "comfyui",
+    "image",
+    "video"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1135 @@
+"""Skill Discovery Pipeline for MCP Skills.
+
+Searches the web (GitHub repos, skill marketplaces, GitHub search API) for
+agent skills, adds newly found sources to the website list (sources.json),
+normalizes new skills to the project's SKILL.md standard, writes them to
+skills/ and ~/.claude/skills (opencode registration), then re-indexes the
+vector DB and BM25 index.
+
+Runs once per day: skipped if already executed today unless --force.
+
+Usage:
+    python discover.py                    # run (daily check)
+    python discover.py --force            # run regardless of today
+    python discover.py --dry-run          # report candidates, write nothing
+    python discover.py --status           # last run + sources
+    python discover.py --install-scheduler  # Windows daily task (09:00)
+    python discover.py --uninstall-scheduler
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+BASE_DIR = Path(__file__).parent
+sys.path.insert(0, str(BASE_DIR))
+
+import mcp_skills_server as srv  # noqa: E402
+
+SOURCES_FILE = BASE_DIR / "sources.json"
+STATE_FILE = BASE_DIR / "discovery_state.json"
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 skill-discoverer"
+GITHUB_API = "https://api.github.com"
+RAW_BASE = "https://raw.githubusercontent.com"
+MAX_NEW_PER_RUN = 25
+MAX_SKILLS_PER_REPO = 12
+SEARCH_QUERIES = ["claude skills", "agent skills", "claude code skills", "ai agent skills repository"]
+
+DEFAULT_SOURCES = [
+    {
+        "name": "anthropics/skills",
+        "url": "https://github.com/anthropics/skills",
+        "type": "github",
+        "enabled": True,
+        "last_checked": None,
+        "skills_found": 0,
+    },
+    {
+        "name": "obra/superpowers",
+        "url": "https://github.com/obra/superpowers",
+        "type": "github",
+        "enabled": True,
+        "last_checked": None,
+        "skills_found": 0,
+    },
+    {
+        "name": "skillsmp.com",
+        "url": "https://skillsmp.com/",
+        "type": "marketplace",
+        "enabled": True,
+        "last_checked": None,
+        "skills_found": 0,
+    },
+]
+
+
+# ---------------------------------------------------------------------------
+# State / sources persistence
+# ---------------------------------------------------------------------------
+
+
+def load_sources() -> list[dict]:
+    try:
+        data = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
+        sources = data.get("sources", [])
+    except (OSError, json.JSONDecodeError):
+        sources = []
+    known = {s["name"] for s in sources}
+    for default in DEFAULT_SOURCES:
+        if default["name"] not in known:
+            sources.append(default)
+    return sources
+
+
+def save_sources(sources: list[dict]) -> None:
+    SOURCES_FILE.write_text(
+        json.dumps({"sources": sources}, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def add_source(
+    sources: list[dict],
+    name: str,
+    url: str,
+    source_type: str,
+    purpose: str = "skills",
+) -> bool:
+    if any(s["name"].lower() == name.lower() for s in sources):
+        return False
+    sources.append(
+        {
+            "name": name,
+            "url": url,
+            "type": source_type,
+            "purpose": purpose,
+            "enabled": True,
+            "last_checked": None,
+            "skills_found": 0,
+        }
+    )
+    save_sources(sources)
+    srv.emit_event("discovery_source_added", name=name, url=url, type=source_type, purpose=purpose)
+    return True
+
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_state(state: dict) -> None:
+    STATE_FILE.write_text(
+        json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+
+def already_ran_today() -> bool:
+    state = load_state()
+    return state.get("last_run_date") == dt.date.today().isoformat()
+
+
+# ---------------------------------------------------------------------------
+# HTTP helpers
+# ---------------------------------------------------------------------------
+
+
+def http_get(url: str, timeout: int = 40) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def http_get_json(url: str, timeout: int = 40) -> dict:
+    req = urllib.request.Request(
+        url, headers={"User-Agent": USER_AGENT, "Accept": "application/vnd.github+json"}
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", "replace"))
+
+
+# ---------------------------------------------------------------------------
+# Skill normalization (project standard: frontmatter name + description)
+# ---------------------------------------------------------------------------
+
+
+def _first_paragraph(markdown: str) -> str:
+    text = markdown.strip()
+    for para in re.split(r"\n\s*\n", text):
+        cleaned = re.sub(r"[#>*`_\-\[\]()!|]", " ", para).strip()
+        cleaned = re.sub(r"\s+", " ", cleaned)
+        if len(cleaned) >= 20 and sum(c.isalpha() for c in cleaned) >= 10:
+            return cleaned[:300]
+    return ""
+
+
+def _parse_yaml_folded(text: str) -> dict[str, str]:
+    """Parse simple frontmatter, handling folded/block descriptions (>-, |, >)."""
+    meta: dict[str, str] = {}
+    match = re.match(r"^---\s*\n(.*?)\n---\s*\n?", text, re.DOTALL)
+    if not match:
+        return meta
+    lines = match.group(1).splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if ":" not in line:
+            i += 1
+            continue
+        key, _, rest = line.partition(":")
+        key = key.strip().lower()
+        value = rest.strip().strip("\"'")
+        if value in (">", ">-", "|", "|-") or (value == "" and key in ("description", "metadata")):
+            # folded block: consume following indented lines
+            parts: list[str] = []
+            i += 1
+            while i < len(lines) and (lines[i].startswith(" ") or lines[i].startswith("\t")):
+                parts.append(lines[i].strip())
+                i += 1
+            if key == "description":
+                meta[key] = " ".join(p for p in parts if p)
+            elif parts:
+                meta[key] = parts[0]
+            continue
+        if key == "description":
+            meta[key] = value
+        i += 1
+    return meta
+
+
+def normalize_skill(content: str, name_hint: str) -> dict | None:
+    """Convert raw content to {name, description, license, body} or None."""
+    meta = srv._parse_frontmatter(content)
+    if not meta.get("description") or meta["description"] in ("|", "|-", ">", ">-"):
+        folded = _parse_yaml_folded(content)
+        if folded.get("description"):
+            meta.update(folded)
+    name = (meta.get("name") or "").strip()
+    if not name:
+        name = name_hint
+    name = re.sub(r"[^a-z0-9-]+", "-", name.strip().lower()).strip("-")
+    if not name:
+        return None
+
+    body = content
+    front = re.match(r"^---\s*\n.*?\n---\s*\n?", content, re.DOTALL)
+    if front:
+        body = content[front.end():].strip()
+    if not body:
+        body = content.strip()
+
+    description = (meta.get("description") or "").strip()
+    if not description:
+        description = _first_paragraph(body)
+    if not description:
+        return None
+
+    license_ = (meta.get("license") or "").strip() or None
+    return {
+        "name": name,
+        "description": description[:500],
+        "license": license_,
+        "body": body,
+    }
+
+
+def write_skill(entry: dict, dry_run: bool = False) -> list[str]:
+    frontmatter = (
+        "---\n"
+        f"name: {entry['name']}\n"
+        f"description: {entry['description']}\n"
+        + (f"category: {entry['category']}\n" if entry.get("category") else "")
+        + (f"license: {entry['license']}\n" if entry.get("license") else "")
+        + "---\n\n"
+    )
+    text = frontmatter + entry["body"]
+    written = []
+    for target in (srv.SKILLS_DIR, srv.CLAUDE_SKILLS_DIR):
+        folder = target / entry["name"]
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "SKILL.md").write_text(text, encoding="utf-8")
+        written.append(str(folder))
+    return written
+
+
+def _token_overlap(a: str, b: str) -> float:
+    ta = set(re.findall(r"[a-z0-9]{4,}", a.lower()))
+    tb = set(re.findall(r"[a-z0-9]{4,}", b.lower()))
+    if not ta or not tb:
+        return 0.0
+    return len(ta & tb) / min(len(ta), len(tb))
+
+
+def is_duplicate(entry: dict, existing: list[dict]) -> bool:
+    """True if a skill with the same name or a near-identical description exists.
+
+    Description threshold is high (0.9) so genuine variants (e.g.
+    ms-azure-cosmos-py vs ms-azure-cosmos-ts) are kept while vendor copies
+    with identical descriptions are dropped.
+    """
+    name = entry["name"].lower()
+    if any(name == s["name"].lower() for s in existing):
+        return True
+    if any(
+        _token_overlap(entry["description"], s.get("description", "")) >= 0.9
+        for s in existing
+    ):
+        return True
+    return False
+
+
+def is_junk(entry: dict) -> bool:
+    """Skip placeholder templates and HTML-soup scrapes."""
+    if entry["name"].startswith("template-"):
+        return True
+    if "replace with description" in entry["description"].lower():
+        return True
+    # description that is basically just the name (placeholder)
+    if _token_overlap(entry["description"], entry["name"]) >= 0.8:
+        return True
+    body = entry.get("body", "").lstrip()
+    if body.startswith(("<", "<?xml", "{%", "{{")):
+        return True
+    if "<html" in body[:200].lower():
+        return True
+    return False
+
+
+# ---------------------------------------------------------------------------
+# Source scrapers
+# ---------------------------------------------------------------------------
+
+
+def _github_branch(owner: str, repo: str) -> str | None:
+    for branch in ("main", "master"):
+        try:
+            http_get_json(f"{GITHUB_API}/repos/{owner}/{repo}/branches/{branch}")
+            return branch
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
+def scrape_github(source: dict, dry_run: bool) -> list[dict]:
+    """Fetch the next batch of SKILL.md files from a GitHub repo.
+
+    Repos can contain hundreds of skills (e.g. affaan-m/ECC has ~900), so each
+    run ingests MAX_SKILLS_PER_REPO files starting from the source's stored
+    offset, and the offset advances so later runs pick up the rest.
+    """
+    name = source["name"]
+    if "/" not in name:
+        return []
+    owner, repo = name.split("/", 1)
+    branch = _github_branch(owner, repo)
+    if not branch:
+        return []
+    tree = http_get_json(f"{GITHUB_API}/repos/{owner}/{repo}/git/trees/{branch}?recursive=1")
+    skill_paths = sorted(
+        p for p in (x.get("path", "") for x in tree.get("tree", []))
+        if p.lower().endswith("skill.md")
+    )
+    total = len(skill_paths)
+    offset = int(source.get("last_offset") or 0)
+    if offset >= total:
+        offset = 0  # cycled through the repo; start over (dedupe skips known skills)
+    batch = skill_paths[offset : offset + MAX_SKILLS_PER_REPO]
+    entries = []
+    for path in batch:
+        try:
+            raw = http_get(f"{RAW_BASE}/{owner}/{repo}/{branch}/{path}", timeout=30)
+        except Exception:  # noqa: BLE001
+            continue
+        hint = Path(path).parent.name
+        entry = normalize_skill(raw, hint)
+        if entry:
+            entry["source"] = f"{source['url']}/blob/{branch}/{path}"
+            entries.append(entry)
+        time.sleep(0.15)
+    source["last_offset"] = min(offset + len(batch), total)
+    return entries
+
+
+def scrape_marketplace(source: dict, dry_run: bool) -> list[dict]:
+    """Best-effort scraping of a skill marketplace page."""
+    try:
+        html = http_get(source["url"], timeout=45)
+    except Exception:  # noqa: BLE001
+        return []
+    links = re.findall(r'href="([^"]*skill[^"]*)"', html, re.IGNORECASE)
+    links = [l for l in links if not l.startswith(("#", "javascript", "mailto"))]
+    entries = []
+    for link in links[:15]:
+        url = urllib.parse.urljoin(source["url"], link)
+        try:
+            raw = http_get(url, timeout=30)
+        except Exception:  # noqa: BLE001
+            continue
+        title = re.search(r"<title[^>]*>([^<]+)</title>", raw, re.IGNORECASE)
+        hint = re.sub(r"[^a-z0-9]+", "-", (title.group(1) if title else "").lower()).strip("-")
+        entry = normalize_skill(raw, hint)
+        if entry:
+            entry["source"] = url
+            entries.append(entry)
+        time.sleep(0.2)
+    return entries
+
+
+# ---------------------------------------------------------------------------
+# Source discovery (GitHub search -> add to website list)
+# ---------------------------------------------------------------------------
+
+
+def discover_new_sources(sources: list[dict], dry_run: bool) -> list[dict]:
+    """Search GitHub for skill repositories; return the new ones (added if not dry run)."""
+    found: list[dict] = []
+    for query in SEARCH_QUERIES:
+        try:
+            data = http_get_json(
+                f"{GITHUB_API}/search/repositories?q={urllib.parse.quote(query)}"
+                "&sort=stars&order=desc&per_page=8"
+            )
+        except Exception as exc:  # noqa: BLE001
+            srv.emit_event("discovery_error", phase="github_search", query=query, error=str(exc)[:200])
+            continue
+        for repo in data.get("items", []):
+            full = repo["full_name"]
+            if full in ("anthropics/skills", "obra/superpowers"):
+                continue
+            desc = repo.get("description") or ""
+            if "skill" not in desc.lower() and "skill" not in full.lower():
+                continue  # only track repos that are actually about skills
+            new = {"name": full, "url": repo["html_url"], "type": "github"}
+            if not any(s["name"].lower() == full.lower() for s in sources):
+                found.append(new)
+                if not dry_run:
+                    add_source(sources, full, repo["html_url"], "github")
+        time.sleep(7)  # search API limit
+    return found
+
+
+# ---------------------------------------------------------------------------
+# Main pipeline
+# ---------------------------------------------------------------------------
+
+
+def run_discovery(dry_run: bool = False, force: bool = False) -> dict:
+    if not force and already_ran_today():
+        state = load_state()
+        return {"skipped": "already ran today", **{k: state.get(k) for k in ("last_run_date", "added")}}
+
+    srv.emit_event("discovery_start", dry_run=dry_run, force=force)
+    sources = load_sources()
+    existing_skills = srv._load_catalog()
+
+    staged: dict[str, dict] = {}
+    errors = 0
+    sources_checked = 0
+
+    for source in sources:
+        if not source.get("enabled", True):
+            continue
+        sources_checked += 1
+        print(f"[discovery] checking {source['name']} ...", file=sys.stderr, flush=True)
+        try:
+            if source["type"] == "github":
+                found = scrape_github(source, dry_run)
+            elif source["type"] == "marketplace":
+                found = scrape_marketplace(source, dry_run)
+            else:
+                continue
+            source["last_checked"] = dt.datetime.now().isoformat(timespec="seconds")
+            source["skills_found"] = len(found)
+        except Exception as exc:  # noqa: BLE001
+            errors += 1
+            srv.emit_event("discovery_error", source=source["name"], error=str(exc)[:200])
+            continue
+        for entry in found:
+            if is_junk(entry):
+                continue
+            # dedupe against the existing catalog AND against what this run
+            # has already staged (same-batch near-duplicates under different
+            # names, e.g. openai-vercel-deploy vs vercel-deploy-to-vercel)
+            if is_duplicate(entry, existing_skills) or is_duplicate(entry, list(staged.values())):
+                continue
+            staged[entry["name"]] = entry
+        save_sources(sources)
+        time.sleep(1)
+
+    # find new websites/repos to track, then scan the new GitHub repos now
+    print("[discovery] searching for new sources ...", file=sys.stderr, flush=True)
+    new_sources = discover_new_sources(sources, dry_run)
+    sources = load_sources()  # reload so newly added sources are present
+    scanned_new = 0
+    for src in new_sources[:8]:
+        if src["type"] != "github":
+            continue
+        try:
+            found = scrape_github(src, dry_run)
+            scanned_new += 1
+        except Exception as exc:  # noqa: BLE001
+            errors += 1
+            srv.emit_event("discovery_error", source=src["name"], error=str(exc)[:200])
+            continue
+        for entry in found:
+            if is_junk(entry) or is_duplicate(entry, existing_skills) or is_duplicate(entry, list(staged.values())):
+                continue
+            staged[entry["name"]] = entry
+        time.sleep(1)
+
+    # limit how many we add in one run
+    to_add = list(staged.values())[:MAX_NEW_PER_RUN]
+
+    added = 0
+    if not dry_run:
+        for entry in to_add:
+            written = write_skill(entry)
+            added += 1
+            srv.emit_event(
+                "discovery_skill_added",
+                name=entry["name"],
+                description=entry["description"][:120],
+                source=entry.get("source", ""),
+            )
+        if added:
+            srv._sync_db()
+
+    result = {
+        "ran_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "last_run_date": dt.date.today().isoformat(),
+        "dry_run": dry_run,
+        "sources_checked": sources_checked,
+        "new_sources_added": len(new_sources),
+        "new_sources_scanned": scanned_new,
+        "candidates_found": len(staged),
+        "added": added,
+        "errors": errors,
+    }
+    if not dry_run:
+        save_state(result)
+    srv.emit_event("discovery_done", **result)
+    return result
+
+
+# ---------------------------------------------------------------------------
+# On-demand research (triggered by every skill request)
+# ---------------------------------------------------------------------------
+
+
+def _enrich_task(task: str) -> dict:
+    """DeepSeek expands a task into multiple search angles + keywords.
+
+    The expanded angles are used as web/GitHub search queries, giving much
+    better recall than the raw task string.
+    """
+    default = {
+        "angles": [task],
+        "keywords": [w for w in re.findall(r"[a-z0-9]{4,}", task.lower())
+                     if w not in srv._STOPWORDS][:6] or ["skills"],
+        "domains": [],
+    }
+    if not srv.EMBED_API_KEY:
+        return default
+    prompt = (
+        "TASK: " + task + "\n\nReturn a JSON object for searching the web for "
+        "agent skills (SKILL.md) relevant to this task:\n"
+        '{"angles": ["3 SHORT task characterizations used as search queries"], '
+        '"keywords": ["6-8 individual search keywords"], '
+        '"domains": ["2-3 domains like web-development, data-engineering"]}\n'
+        "ONLY valid JSON, no markdown."
+    )
+    try:
+        data = srv._chat_completions([{"role": "user", "content": prompt}], timeout=20)
+        content = data["choices"][0]["message"].get("content", "")
+        start, end = content.find("{"), content.rfind("}")
+        if start == -1 or end == -1:
+            return default
+        plan = json.loads(content[start : end + 1])
+        return {
+            "angles": [str(a) for a in plan.get("angles", [])[:3]],
+            "keywords": [str(k) for k in plan.get("keywords", [])[:8]],
+            "domains": [str(x) for x in plan.get("domains", [])[:3]],
+        }
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def _search_gitlab(query: str, per_page: int = 6) -> list[str]:
+    """Search GitLab projects (open API, generous limits)."""
+    url = (
+        "https://gitlab.com/api/v4/projects?simple=true&search="
+        + urllib.parse.quote(query)
+        + f"&per_page={per_page}&order_by=star_count"
+    )
+    data = http_get_json(url, timeout=25)
+    repos = []
+    for p in data or []:
+        full = p.get("path_with_namespace") or ""
+        desc = p.get("description") or ""
+        if "skill" not in desc.lower() and "skill" not in full.lower():
+            continue
+        if full not in repos:
+            repos.append(full)
+    return repos
+
+
+def _search_ddg(query: str) -> list[str]:
+    """DuckDuckGo HTML search (POST) - no API key, no quota."""
+    import urllib.parse as up
+
+    data = up.urlencode({"q": query}).encode()
+    req = urllib.request.Request(
+        "https://html.duckduckgo.com/html/",
+        data=data,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        html = resp.read().decode("utf-8", "replace")
+    urls = []
+    for href in re.findall(r'href="(https?://[^"]+)"', html):
+        if any(x in href for x in ("duckduckgo", "html.duckduckgo", "/l/?", "uddg=")):
+            continue
+        if href not in urls:
+            urls.append(href)
+    return urls[:10]
+
+
+def _github_available() -> bool:
+    """Quick check whether the GitHub API still has quota (cheap rate_limit call)."""
+    try:
+        data = http_get_json("https://api.github.com/rate_limit", timeout=15)
+        core = data.get("resources", {}).get("core", {})
+        return int(core.get("remaining", 0)) > 5
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _deepseek_research_plan(task: str) -> dict:
+    """Ask DeepSeek for a search plan: GitHub queries, candidate repos, web URLs."""
+    default = {
+        "queries": [f"{task} skill", f"{task} claude skill"],
+        "repos": [],
+        "urls": [],
+    }
+    if not srv.EMBED_API_KEY:
+        return default
+    prompt = (
+        "TASK: "
+        + task
+        + "\n\nReturn a JSON object to search the web for agent skills relevant to "
+        "this task:\n"
+        '{"queries": ["3 github search queries for skills about this task"], '
+        '"repos": ["2-4 github owner/repo slugs likely to contain relevant SKILL.md files"], '
+        '"urls": ["1-3 web urls of skill collections/marketplaces relevant to the task"]}\n'
+        "ONLY valid JSON, no markdown."
+    )
+    try:
+        data = srv._chat_completions(
+            [{"role": "user", "content": prompt}], timeout=20
+        )
+        content = data["choices"][0]["message"].get("content", "")
+        start, end = content.find("{"), content.rfind("}")
+        if start == -1 or end == -1:
+            return default
+        plan = json.loads(content[start : end + 1])
+        return {
+            "queries": [str(q) for q in plan.get("queries", [])[:3]],
+            "repos": [str(r) for r in plan.get("repos", [])[:4]],
+            "urls": [str(u) for u in plan.get("urls", [])[:3]],
+        }
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def _keyword_select(task: str, candidates: list[dict], max_new: int) -> list[dict]:
+    """Deterministic fallback: pick candidates with the most task-keyword overlap."""
+    task_tokens = set(re.findall(r"[a-z0-9]{4,}", task.lower()))
+    scored = []
+    for c in candidates:
+        text = (c["name"] + " " + c["description"]).lower()
+        hits = sum(1 for t in task_tokens if t in text)
+        scored.append((hits, c))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [c for h, c in scored[:max_new] if h > 0][:max_new]
+
+
+def _deepseek_select(task: str, candidates: list[dict], max_new: int) -> list[dict]:
+    """Ask DeepSeek to pick the most relevant candidate skills for the task."""
+    if not candidates:
+        return []
+    if not srv.EMBED_API_KEY:
+        return _keyword_select(task, candidates, max_new)
+
+    compact = [
+        {"name": c["name"], "description": c["description"][:100], "source": c.get("source", "")}
+        for c in candidates[:25]
+    ]
+    prompt = (
+        "TASK: "
+        + task
+        + "\n\nCANDIDATE SKILLS (JSON): "
+        + json.dumps(compact, ensure_ascii=False)
+        + f"\n\nPick the {max_new} most relevant candidates for the task. "
+        'Return a JSON array of {"name": "...", "reason": "..."} - ONLY the JSON array. '
+        'Use the EXACT "name" values from the candidate list.'
+    )
+    try:
+        data = srv._chat_completions([{"role": "user", "content": prompt}], timeout=20)
+        content = data["choices"][0]["message"].get("content", "")
+        start, end = content.find("["), content.rfind("]")
+        if start == -1 or end == -1:
+            return _keyword_select(task, candidates, max_new)
+        items = json.loads(content[start : end + 1])
+        by_name = {c["name"].lower(): c for c in candidates}
+        picked = []
+        for item in items:
+            if isinstance(item, dict) and item.get("name"):
+                c = by_name.get(str(item["name"]).lower())
+                if c:
+                    picked.append({**c, "llm_reason": str(item.get("reason", ""))})
+        return picked[:max_new] or _keyword_select(task, candidates, max_new)
+    except Exception:  # noqa: BLE001
+        return _keyword_select(task, candidates, max_new)
+
+
+def _to_raw(url: str) -> str:
+    """Rewrite github.com/<o>/<r>/blob/<branch>/<path> to the raw CDN URL."""
+    m = re.match(r"https?://github\.com/([^/]+/[^/]+)/blob/([^/]+)/(.+)$", url)
+    if m:
+        return f"{RAW_BASE}/{m.group(1)}/{m.group(2)}/{m.group(3)}"
+    m = re.match(r"https?://gitlab\.com/([^/]+/[^/]+)/-/blob/([^/]+)/(.+)$", url)
+    if m:
+        return f"https://gitlab.com/{m.group(1)}/-/raw/{m.group(2)}/{m.group(3)}"
+    return url
+
+
+def _strip_html(html: str, max_chars: int = 3500) -> str:
+    """Rough HTML -> text extraction for feeding to the LLM."""
+    text = re.sub(r"<script[^>]*>.*?</script>", " ", html, flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r"<style[^>]*>.*?</style>", " ", text, flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()[:max_chars]
+
+
+def _webpage_to_skill(url: str, html: str) -> dict | None:
+    """Convert a web page into a standard skill.
+
+    If the page IS a raw SKILL.md, normalize it directly. Otherwise DeepSeek
+    reads the page content and produces {name, description, instructions}
+    which become the standard skill frontmatter + body.
+    """
+    stripped = html.lstrip()
+    if stripped.startswith("---") or "name:" in stripped[:200]:
+        entry = normalize_skill(html, _sanitize(Path(urllib.parse.urlparse(url).path).stem or "web-skill"))
+        if entry:
+            entry["source"] = url
+            return entry
+
+    title = re.search(r"<title[^>]*>([^<]+)</title>", html, re.IGNORECASE)
+    title_text = re.sub(r"\s+", " ", title.group(1)).strip() if title else ""
+    text = _strip_html(html)
+
+    if srv.EMBED_API_KEY:
+        prompt = (
+            "Convert this web page content into an agent skill (SKILL.md).\n\n"
+            f"PAGE TITLE: {title_text}\nPAGE URL: {url}\nPAGE CONTENT: {text[:3000]}\n\n"
+            'Return JSON: {"name": "kebab-case-slug", "description": "one sentence: what it does and when to use it", '
+            '"instructions": "concise markdown body with actionable steps (100-250 words)"}\n'
+            "ONLY valid JSON, no markdown."
+        )
+        try:
+            data = srv._chat_completions([{"role": "user", "content": prompt}], timeout=20)
+            content = data["choices"][0]["message"].get("content", "")
+            start, end = content.find("{"), content.rfind("}")
+            if start != -1 and end != -1:
+                obj = json.loads(content[start : end + 1])
+                name = _sanitize(str(obj.get("name", "")))
+                description = str(obj.get("description", "")).strip()
+                instructions = str(obj.get("instructions", "")).strip()
+                if name and description and instructions:
+                    return {
+                        "name": name,
+                        "description": description[:500],
+                        "license": None,
+                        "body": instructions,
+                        "source": url,
+                    }
+        except Exception:  # noqa: BLE001
+            pass
+
+    # heuristic fallback: title + first paragraph
+    entry = normalize_skill(text, _sanitize(title_text or "web-skill"))
+    if entry:
+        entry["source"] = url
+    return entry
+
+
+def _sanitize(name: str) -> str:
+    return re.sub(r"[^a-z0-9-]+", "-", (name or "").strip().lower()).strip("-")[:60]
+
+
+def _scan_repo_for_task(slug: str, task: str, max_files: int) -> list[dict]:
+    """Fetch the most task-relevant SKILL.md files from a GitHub repo.
+
+    Ranks paths by task-token overlap first (cheap), fetches a batch, then
+    re-ranks the fetched entries by content (name + description) overlap so
+    repos whose paths don't mirror task words (e.g. ECC) still contribute.
+    """
+    if "/" not in slug:
+        return []
+    owner, repo = slug.split("/", 1)
+    branch = _github_branch(owner, repo)
+    if not branch:
+        return []
+    tree = http_get_json(f"{GITHUB_API}/repos/{owner}/{repo}/git/trees/{branch}?recursive=1")
+    skill_paths = sorted(
+        p for p in (x.get("path", "") for x in tree.get("tree", []))
+        if p.lower().endswith("skill.md")
+    )
+    task_tokens = set(re.findall(r"[a-z0-9]{4,}", task.lower()))
+    scored = []
+    for p in skill_paths:
+        hits = sum(1 for t in task_tokens if t in p.lower())
+        scored.append((hits, p))
+    scored.sort(key=lambda x: x[0], reverse=True)
+
+    entries = []
+    for hits, path in scored[: max(max_files * 2, 12)]:
+        try:
+            raw = http_get(f"{RAW_BASE}/{owner}/{repo}/{branch}/{path}", timeout=25)
+        except Exception:  # noqa: BLE001
+            continue
+        entry = normalize_skill(raw, Path(path).parent.name)
+        if entry:
+            entry["source"] = f"https://github.com/{slug}/blob/{branch}/{path}"
+            text = (entry["name"] + " " + entry["description"]).lower()
+            entry["_task_score"] = sum(1 for t in task_tokens if t in text)
+            entries.append(entry)
+        if len(entries) >= max_files * 2:
+            break
+    entries.sort(key=lambda e: e.get("_task_score", 0), reverse=True)
+    for e in entries:
+        e.pop("_task_score", None)
+    return entries[:max_files]
+
+
+def _discover_tools_from_web(
+    urls: list[str], deadline: float, dry_run: bool
+) -> tuple[list[str], list[str]]:
+    """Auto-discovery: from search-result URLs, detect MCP servers and AI
+    agents/IDEs and add them to their catalogs (name + source URL + install)."""
+    mcp_found: list[str] = []
+    agent_found: list[str] = []
+    seen_mcp = {i["name"].lower() for i in srv._load_kind("mcpservers")}
+    seen_agent = {i["name"].lower() for i in srv._load_kind("agents")}
+
+    for url in urls[:6]:
+        if time.time() > deadline:
+            break
+        m = re.match(r"https?://(?:www\.)?github\.com/([^/]+/[^/]+)(?:/.*)?$", url)
+        if not m:
+            continue
+        slug = m.group(1)
+        name = slug.split("/")[-1].lower()
+        try:
+            data = http_get_json(f"{GITHUB_API}/repos/{slug}", timeout=20)
+        except Exception:  # noqa: BLE001
+            continue
+        desc = data.get("description") or ""
+        full = data.get("full_name", slug)
+
+        if ("mcp" in name.lower() or "mcp" in desc.lower() or "model context protocol" in desc.lower()):
+            if name.lower() in seen_mcp:
+                continue
+            entry = {
+                "name": name[:60],
+                "category": "discovered",
+                "description": desc[:300] or f"MCP server at {full}",
+                "source_url": data.get("html_url", url),
+                "install": f"npx -y {name}" if "javascript" in (data.get("language") or "").lower() or "typescript" in (data.get("language") or "").lower() else f"pip install {name}",
+                "platforms": ["windows", "linux", "mac"],
+                "ides": ["opencode", "claude", "cursor"],
+                "keywords": ["mcp", "server", "discovered"],
+            }
+            if dry_run:
+                mcp_found.append(entry["name"])
+                continue
+            items = srv._load_kind("mcpservers")
+            items.append(entry)
+            srv._save_kind("mcpservers", items)
+            srv._sync_kind("mcpservers")
+            add_source(load_sources(), full, data.get("html_url", url), "github", purpose="mcp")
+            mcp_found.append(entry["name"])
+            srv.emit_event("mcpserver_discovered", name=entry["name"], source=entry["source_url"])
+
+        if ("agent" in desc.lower() or "cli" in desc.lower() or "coding assistant" in desc.lower()):
+            slug_name = re.sub(r"[^a-z0-9-]+", "-", name.lower()).strip("-")[:60]
+            if slug_name in seen_agent:
+                continue
+            entry = {
+                "name": slug_name,
+                "category": "cli-agent" if "cli" in desc.lower() else "discovered",
+                "description": desc[:300] or f"AI agent at {full}",
+                "usage_areas": ["coding"] if any(k in desc.lower() for k in ("coding", "code", "developer")) else ["agents"],
+                "platforms": ["windows", "linux", "mac"],
+                "install": f"See {full}",
+                "source_url": data.get("html_url", url),
+                "tutorial": data.get("html_url", url),
+                "keywords": ["agent", "discovered"],
+            }
+            if dry_run:
+                agent_found.append(entry["name"])
+                continue
+            items = srv._load_kind("agents")
+            if any(i["name"] == entry["name"] for i in items):
+                continue
+            items.append(entry)
+            srv._save_kind("agents", items)
+            srv._sync_kind("agents")
+            add_source(load_sources(), full, data.get("html_url", url), "github", purpose="agents")
+            agent_found.append(entry["name"])
+            srv.emit_event("agent_discovered", name=entry["name"], source=entry["source_url"])
+    return mcp_found, agent_found
+
+
+def research_task(
+    task: str,
+    budget_s: float = 25.0,
+    max_new: int = 4,
+    dry_run: bool = False,
+) -> dict:
+    """On-demand live research for a task.
+
+    DeepSeek plans the search (queries/repos/urls), GitHub search + fetches
+    gather candidate skills, DeepSeek selects the most relevant, and any new
+    skills are written to skills/ + ~/.claude/skills and re-indexed so the
+    follow-up ranking includes them.
+    """
+    srv.emit_event("research_start", task=task[:200], budget_s=budget_s, max_new=max_new)
+    t0 = time.time()
+    deadline = t0 + budget_s
+    added: list[dict] = []
+    errors: list[str] = []
+    sources_checked = 0
+
+    plan = _deepseek_research_plan(task)
+    enriched = _enrich_task(task)
+
+    # build search queries: DeepSeek plan angles + enriched keywords + fallbacks
+    def clean_query(q: str) -> str:
+        words = re.findall(r"[a-z0-9]+", q.lower())
+        return " ".join(w for w in words if w not in srv._STOPWORDS)[:100]
+
+    queries = []
+    for src in (plan.get("queries", []) + enriched.get("angles", []) + enriched.get("keywords", [])):
+        cq = clean_query(src)
+        if cq and cq not in queries:
+            queries.append(cq)
+    kws = [
+        w for w in re.findall(r"[a-z0-9]{4,}", task.lower())
+        if w not in srv._STOPWORDS
+    ][:3] or ["skills"]
+    for fallback in (
+        " ".join(kws) + " skills",
+        " ".join(kws[:2]) + " skill",
+        "claude skills",
+    ):
+        if fallback not in queries:
+            queries.append(fallback)
+
+    # 1. multi-backend search: GitHub (if quota), GitLab, DuckDuckGo
+    sources = load_sources()
+    new_repos: list[str] = []
+    web_urls: list[str] = []
+    gh_ok = _github_available()
+    for q in queries[:3]:
+        if time.time() > deadline:
+            break
+        if gh_ok:
+            try:
+                data = http_get_json(
+                    f"{GITHUB_API}/search/repositories?q={urllib.parse.quote(q)}"
+                    "&sort=stars&order=desc&per_page=8"
+                )
+                for repo in data.get("items", []):
+                    full = repo["full_name"]
+                    desc = repo.get("description") or ""
+                    if "skill" not in desc.lower() and "skill" not in full.lower():
+                        continue
+                    sources_checked += 1
+                    if not any(s["name"].lower() == full.lower() for s in sources):
+                        add_source(sources, full, repo["html_url"], "github")
+                        new_repos.append(full)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"github_search: {str(exc)[:100]}")
+            time.sleep(2)  # unauthenticated search limit (10/min)
+        # GitLab search (own quota, keeps working when GitHub is limited)
+        try:
+            for full in _search_gitlab(q)[:4]:
+                sources_checked += 1
+                if not any(s["name"].lower() == full.lower() for s in sources):
+                    add_source(sources, full, f"https://gitlab.com/{full}", "gitlab")
+                    new_repos.append(full)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"gitlab_search: {str(exc)[:100]}")
+        # DuckDuckGo general web search
+        try:
+            web_urls.extend(_search_ddg(q)[:6])
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"ddg_search: {str(exc)[:100]}")
+
+    # 2. candidate repos: newly discovered repos FIRST, then the largest
+    # untapped tracked source (affaan-m/ECC has ~600 unexplored skills), then
+    # DeepSeek-suggested ones (often already ingested)
+    suggested = [r for r in plan.get("repos", []) if "/" in r]
+    ecc = ["affaan-m/ECC"] if not any("ecc" in r.lower() for r in new_repos + suggested) else []
+    scan_repos = list(dict.fromkeys(new_repos[:2] + ecc + suggested))[:3]
+
+    # 3. fetch task-relevant SKILL.md candidates
+    candidates: list[dict] = []
+    for slug in scan_repos:
+        if time.time() > deadline:
+            break
+        try:
+            found = _scan_repo_for_task(slug, task, max_files=8)
+            sources_checked += 1
+            candidates.extend(found)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"repo {slug}: {str(exc)[:100]}")
+
+    # 4. web pages -> standard skills (raw SKILL.md OR LLM-converted content)
+    web_pool = list(dict.fromkeys(plan.get("urls", []) + web_urls))
+    for url in web_pool[:4]:
+        if time.time() > deadline:
+            break
+        try:
+            raw_url = _to_raw(url)
+            html = http_get(raw_url, timeout=20)
+            entry = _webpage_to_skill(raw_url, html)
+            if entry:
+                entry["source"] = url
+                candidates.append(entry)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"url {url}: {str(exc)[:100]}")
+
+    # 4b. discover MCP servers / AI agents from web results (auto-discovery)
+    mcp_found, agent_found = _discover_tools_from_web(web_pool, deadline, dry_run)
+
+    # 5. DeepSeek selects the most relevant NEW candidates
+    existing = srv._load_catalog()
+    new_candidates = [
+        c for c in candidates
+        if not is_junk(c) and not is_duplicate(c, existing)
+        and not any(a["name"] == c["name"] for a in added)
+    ]
+    if time.time() > deadline:
+        picked = []
+    else:
+        picked = _deepseek_select(task, new_candidates, max_new)
+
+    # 6. write + index
+    for entry in picked:
+        if time.time() > deadline:
+            break
+        if is_junk(entry) or is_duplicate(entry, existing) or any(a["name"] == entry["name"] for a in added):
+            continue
+        if not dry_run:
+            write_skill(entry)
+            srv.emit_event(
+                "research_skill_added",
+                name=entry["name"],
+                task=task[:150],
+                description=entry["description"][:120],
+                source=entry.get("source", ""),
+            )
+        added.append(
+            {
+                "name": entry["name"],
+                "description": entry["description"][:120],
+                "source": entry.get("source", ""),
+                "reason": entry.get("llm_reason", ""),
+            }
+        )
+
+    if added and not dry_run:
+        srv._sync_db()
+
+    result = {
+        "task": task[:200],
+        "elapsed_ms": round((time.time() - t0) * 1000),
+        "sources_checked": sources_checked,
+        "candidates_found": len(candidates),
+        "added": added,
+        "errors": errors[:5],
+    }
+    srv.emit_event("research_done", **{k: v for k, v in result.items() if k != "task"})
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Scheduler (Windows Task Scheduler)
+# ---------------------------------------------------------------------------
+
+
+def install_scheduler() -> str:
+    python = sys.executable
+    script = str(BASE_DIR / "discover.py")
+    inner = f'\\"{python}\\" \\"{script}\\" --run'
+    cmd = f'schtasks /create /tn "MCP-Skills-Discovery" /tr "{inner}" /sc daily /st 09:00 /f'
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    return (proc.stdout + proc.stderr).strip() or f"exit {proc.returncode}"
+
+
+def uninstall_scheduler() -> str:
+    proc = subprocess.run(
+        ["schtasks", "/delete", "/tn", "MCP-Skills-Discovery", "/f"],
+        capture_output=True, text=True, timeout=60,
+    )
+    return (proc.stdout + proc.stderr).strip() or f"exit {proc.returncode}"
+
+
+def print_status() -> None:
+    print("== last run ==")
+    print(json.dumps(load_state(), indent=2))
+    print("\n== sources ==")
+    for s in load_sources():
+        print(
+            f"  [{s['type']:11}] {s['name']:40} enabled={s.get('enabled', True)} "
+            f"skills_found={s.get('skills_found', 0)} last_checked={s.get('last_checked')}"
+        )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run", action="store_true", help="run the pipeline (daily check)")
+    parser.add_argument("--force", action="store_true", help="run even if already done today")
+    parser.add_argument("--dry-run", action="store_true", help="report only, write nothing")
+    parser.add_argument("--status", action="store_true")
+    parser.add_argument("--install-scheduler", action="store_true")
+    parser.add_argument("--uninstall-scheduler", action="store_true")
+    args = parser.parse_args()
+
+    if args.install_scheduler:
+        print(install_scheduler())
+    elif args.uninstall_scheduler:
+        print(uninstall_scheduler())
+    elif args.status:
+        print_status()
+    else:
+        print(json.dumps(run_discovery(dry_run=args.dry_run, force=args.force), indent=2))

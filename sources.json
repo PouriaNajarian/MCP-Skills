@@ -1,0 +1,1706 @@
+{
+  "sources": [
+    {
+      "name": "anthropics/skills",
+      "url": "https://github.com/anthropics/skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:00:22",
+      "skills_found": 12,
+      "last_offset": 12
+    },
+    {
+      "name": "obra/superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:00:39",
+      "skills_found": 12,
+      "last_offset": 12
+    },
+    {
+      "name": "skillsmp.com",
+      "url": "https://skillsmp.com/",
+      "type": "marketplace",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:01:07",
+      "skills_found": 15
+    },
+    {
+      "name": "affaan-m/ECC",
+      "url": "https://github.com/affaan-m/ECC",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:01:25",
+      "skills_found": 12,
+      "last_offset": 48
+    },
+    {
+      "name": "multica-ai/andrej-karpathy-skills",
+      "url": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:01:29",
+      "skills_found": 1,
+      "last_offset": 1
+    },
+    {
+      "name": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:01:42",
+      "skills_found": 12,
+      "last_offset": 12
+    },
+    {
+      "name": "Graphify-Labs/graphify",
+      "url": "https://github.com/Graphify-Labs/graphify",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:01:46",
+      "skills_found": 2,
+      "last_offset": 2
+    },
+    {
+      "name": "JuliusBrussee/caveman",
+      "url": "https://github.com/JuliusBrussee/caveman",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:01:59",
+      "skills_found": 11,
+      "last_offset": 11
+    },
+    {
+      "name": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:02:16",
+      "skills_found": 11,
+      "last_offset": 35
+    },
+    {
+      "name": "Shubhamsaboo/awesome-llm-apps",
+      "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:02:27",
+      "skills_found": 9,
+      "last_offset": 9
+    },
+    {
+      "name": "hesreallyhim/awesome-claude-code",
+      "url": "https://github.com/hesreallyhim/awesome-claude-code",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:02:30",
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "calesthio/OpenMontage",
+      "url": "https://github.com/calesthio/OpenMontage",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:02:43",
+      "skills_found": 12,
+      "last_offset": 36
+    },
+    {
+      "name": "dotnet/skills",
+      "url": "https://github.com/dotnet/skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:02:57",
+      "skills_found": 12,
+      "last_offset": 36
+    },
+    {
+      "name": "taishi-i/awesome-ChatGPT-repositories",
+      "url": "https://github.com/taishi-i/awesome-ChatGPT-repositories",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:03:01",
+      "skills_found": 1,
+      "last_offset": 1
+    },
+    {
+      "name": "GuDaStudio/skills",
+      "url": "https://github.com/GuDaStudio/skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:03:04",
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "modelscope/Awesome-Vibe-Research",
+      "url": "https://github.com/modelscope/Awesome-Vibe-Research",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:03:06",
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "hoodini/ai-agents-skills",
+      "url": "https://github.com/hoodini/ai-agents-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:03:20",
+      "skills_found": 12,
+      "last_offset": 36
+    },
+    {
+      "name": "tamdogood/builder-essential-skills",
+      "url": "https://github.com/tamdogood/builder-essential-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:03:34",
+      "skills_found": 12,
+      "last_offset": 12
+    },
+    {
+      "name": "krishnakanthb13/everything-antigravity",
+      "url": "https://github.com/krishnakanthb13/everything-antigravity",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:03:42",
+      "skills_found": 6,
+      "last_offset": 30
+    },
+    {
+      "name": "confluentinc/agent-skills",
+      "url": "https://github.com/confluentinc/agent-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:03:56",
+      "skills_found": 12,
+      "last_offset": 12
+    },
+    {
+      "name": "gangj277/hack-your-agent",
+      "url": "https://github.com/gangj277/hack-your-agent",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:01",
+      "skills_found": 2,
+      "last_offset": 2
+    },
+    {
+      "name": "TsmHorns/Prompt-Injection-Notebook",
+      "url": "https://github.com/TsmHorns/Prompt-Injection-Notebook",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:04",
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "debabrata-mallick/e_shop",
+      "url": "https://github.com/debabrata-mallick/e_shop",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:06",
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "debabrata-mallick/Shopping_Cart",
+      "url": "https://github.com/debabrata-mallick/Shopping_Cart",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:09",
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "justinsz/secure-ai-learning",
+      "url": "https://github.com/justinsz/secure-ai-learning",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:11",
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "wesammustafa/Claude-Code-Everything-You-Need-to-Know",
+      "url": "https://github.com/wesammustafa/Claude-Code-Everything-You-Need-to-Know",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:15",
+      "skills_found": 1,
+      "last_offset": 1
+    },
+    {
+      "name": "disler/the-library",
+      "url": "https://github.com/disler/the-library",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:18",
+      "skills_found": 1,
+      "last_offset": 1
+    },
+    {
+      "name": "Sfedfcv/redesigned-pancake",
+      "url": "https://github.com/Sfedfcv/redesigned-pancake",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:21",
+      "skills_found": 0
+    },
+    {
+      "name": "KarlRaf/gtm-starter-kit",
+      "url": "https://github.com/KarlRaf/gtm-starter-kit",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:28",
+      "skills_found": 5,
+      "last_offset": 5
+    },
+    {
+      "name": "techygarg/lattice",
+      "url": "https://github.com/techygarg/lattice",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:41",
+      "skills_found": 12,
+      "last_offset": 12
+    },
+    {
+      "name": "gaasher/Agent-Loop-Skills",
+      "url": "https://github.com/gaasher/Agent-Loop-Skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:43",
+      "skills_found": 0
+    },
+    {
+      "name": "ussumant/cache-audit",
+      "url": "https://github.com/ussumant/cache-audit",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:45",
+      "skills_found": 0
+    },
+    {
+      "name": "mrlesliechan/web-scraping_jobsdb",
+      "url": "https://gitlab.com/mrlesliechan/web-scraping_jobsdb",
+      "type": "gitlab",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "sverona/meleeWHR",
+      "url": "https://gitlab.com/sverona/meleeWHR",
+      "type": "gitlab",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "brodzio.ltb/Guess_the_quote",
+      "url": "https://gitlab.com/brodzio.ltb/Guess_the_quote",
+      "type": "gitlab",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "mihai.doncenco/devops-showcase",
+      "url": "https://gitlab.com/mihai.doncenco/devops-showcase",
+      "type": "gitlab",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Rinne414/lora-training-skill",
+      "url": "https://github.com/Rinne414/lora-training-skill",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:48",
+      "skills_found": 0
+    },
+    {
+      "name": "fblissjr/comfy-workbench",
+      "url": "https://github.com/fblissjr/comfy-workbench",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:50",
+      "skills_found": 0
+    },
+    {
+      "name": "anupamashyanti44-ux/pygame-snake",
+      "url": "https://github.com/anupamashyanti44-ux/pygame-snake",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:52",
+      "skills_found": 0
+    },
+    {
+      "name": "seshasai077/python-snake-game",
+      "url": "https://github.com/seshasai077/python-snake-game",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:54",
+      "skills_found": 0
+    },
+    {
+      "name": "vmdj7/Snake-Game",
+      "url": "https://github.com/vmdj7/Snake-Game",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:56",
+      "skills_found": 0
+    },
+    {
+      "name": "Tanyasahu-code/snake-game",
+      "url": "https://github.com/Tanyasahu-code/snake-game",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:04:58",
+      "skills_found": 0
+    },
+    {
+      "name": "skandag04/Snake-Game-",
+      "url": "https://github.com/skandag04/Snake-Game-",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:00",
+      "skills_found": 0
+    },
+    {
+      "name": "skandag04/Snake-game",
+      "url": "https://github.com/skandag04/Snake-game",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:02",
+      "skills_found": 0
+    },
+    {
+      "name": "ahmedro8686/Snake-Game",
+      "url": "https://github.com/ahmedro8686/Snake-Game",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:04",
+      "skills_found": 0
+    },
+    {
+      "name": "Dipin-D/Snake-Game-by-Dipin",
+      "url": "https://github.com/Dipin-D/Snake-Game-by-Dipin",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:06",
+      "skills_found": 0
+    },
+    {
+      "name": "koldovsky/is-05-frontend",
+      "url": "https://github.com/koldovsky/is-05-frontend",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:08",
+      "skills_found": 0
+    },
+    {
+      "name": "Paldom/landing-page-builder-skills",
+      "url": "https://github.com/Paldom/landing-page-builder-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:10",
+      "skills_found": 0
+    },
+    {
+      "name": "abdullahkhawer/devops-skills",
+      "url": "https://github.com/abdullahkhawer/devops-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:12",
+      "skills_found": 0
+    },
+    {
+      "name": "Black0wI/ai-project-workbench",
+      "url": "https://github.com/Black0wI/ai-project-workbench",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:14",
+      "skills_found": 0
+    },
+    {
+      "name": "OkomaNdu/agentic-devops-portfolio",
+      "url": "https://github.com/OkomaNdu/agentic-devops-portfolio",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:16",
+      "skills_found": 0
+    },
+    {
+      "name": "sfonsecardev/owasp-auditor",
+      "url": "https://github.com/sfonsecardev/owasp-auditor",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:18",
+      "skills_found": 0
+    },
+    {
+      "name": "ningzimu/codex-ppt-skill",
+      "url": "https://github.com/ningzimu/codex-ppt-skill",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:20",
+      "skills_found": 0
+    },
+    {
+      "name": "helloyxs/generate-html-ppt",
+      "url": "https://github.com/helloyxs/generate-html-ppt",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:22",
+      "skills_found": 0
+    },
+    {
+      "name": "TonyLonga/slides-to-pptx",
+      "url": "https://github.com/TonyLonga/slides-to-pptx",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:24",
+      "skills_found": 0
+    },
+    {
+      "name": "nugrahalabib/AgentBuff-Presentation-Skills",
+      "url": "https://github.com/nugrahalabib/AgentBuff-Presentation-Skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:26",
+      "skills_found": 0
+    },
+    {
+      "name": "rleung19/oracle-pptx-skill",
+      "url": "https://github.com/rleung19/oracle-pptx-skill",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:28",
+      "skills_found": 0
+    },
+    {
+      "name": "wuchichiumike/editable-pptx",
+      "url": "https://github.com/wuchichiumike/editable-pptx",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:30",
+      "skills_found": 0
+    },
+    {
+      "name": "weareoxd/design-skill-generator",
+      "url": "https://github.com/weareoxd/design-skill-generator",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:32",
+      "skills_found": 0
+    },
+    {
+      "name": "designcatering/Design-system---figma---storybook",
+      "url": "https://github.com/designcatering/Design-system---figma---storybook",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:34",
+      "skills_found": 0
+    },
+    {
+      "name": "zatteogit/design-system-skills",
+      "url": "https://github.com/zatteogit/design-system-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:36",
+      "skills_found": 0
+    },
+    {
+      "name": "Eriemon/github-management",
+      "url": "https://github.com/Eriemon/github-management",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:38",
+      "skills_found": 0
+    },
+    {
+      "name": "DragonFireShield/github-skills-release-workflow",
+      "url": "https://github.com/DragonFireShield/github-skills-release-workflow",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:40",
+      "skills_found": 0
+    },
+    {
+      "name": "he8um/github-skills",
+      "url": "https://github.com/he8um/github-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:42",
+      "skills_found": 0
+    },
+    {
+      "name": "zavora-ai/skill-github-development",
+      "url": "https://github.com/zavora-ai/skill-github-development",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:44",
+      "skills_found": 0
+    },
+    {
+      "name": "JMX969/skills-training-github",
+      "url": "https://github.com/JMX969/skills-training-github",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:46",
+      "skills_found": 0
+    },
+    {
+      "name": "HanSOLO52316/GithubTutorial_skills-release-based-workflow",
+      "url": "https://github.com/HanSOLO52316/GithubTutorial_skills-release-based-workflow",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:48",
+      "skills_found": 0
+    },
+    {
+      "name": "LAldebert/skills-github-release-based-workflow",
+      "url": "https://github.com/LAldebert/skills-github-release-based-workflow",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:50",
+      "skills_found": 0
+    },
+    {
+      "name": "SamuelHoltby/Code-Quest",
+      "url": "https://github.com/SamuelHoltby/Code-Quest",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:52",
+      "skills_found": 0
+    },
+    {
+      "name": "rdok/unit-test-skill",
+      "url": "https://github.com/rdok/unit-test-skill",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:55",
+      "skills_found": 0
+    },
+    {
+      "name": "stevenleon30/playwright-agents-droplinx",
+      "url": "https://github.com/stevenleon30/playwright-agents-droplinx",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:57",
+      "skills_found": 0
+    },
+    {
+      "name": "henrybrickai/seo-optimize-web-performance",
+      "url": "https://github.com/henrybrickai/seo-optimize-web-performance",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:05:59",
+      "skills_found": 0
+    },
+    {
+      "name": "zhonglinb/web-performance-analyzer",
+      "url": "https://github.com/zhonglinb/web-performance-analyzer",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:01",
+      "skills_found": 0
+    },
+    {
+      "name": "FrancoRodriguez/sre-performance-audit-skill",
+      "url": "https://github.com/FrancoRodriguez/sre-performance-audit-skill",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:03",
+      "skills_found": 0
+    },
+    {
+      "name": "kyssta-exe/shopify-theme-optimization",
+      "url": "https://github.com/kyssta-exe/shopify-theme-optimization",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:05",
+      "skills_found": 0
+    },
+    {
+      "name": "madhavkalra7/icypluto-skills",
+      "url": "https://github.com/madhavkalra7/icypluto-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:07",
+      "skills_found": 0
+    },
+    {
+      "name": "yeet-src/md-sentry",
+      "url": "https://github.com/yeet-src/md-sentry",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:09",
+      "skills_found": 0
+    },
+    {
+      "name": "whaojie797-design/skill-sentry",
+      "url": "https://github.com/whaojie797-design/skill-sentry",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:16",
+      "skills_found": 0
+    },
+    {
+      "name": "rolecraft-sh/rolecraft-action",
+      "url": "https://github.com/rolecraft-sh/rolecraft-action",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:18",
+      "skills_found": 0
+    },
+    {
+      "name": "biruk-kassaw/CI-CD-Architect",
+      "url": "https://github.com/biruk-kassaw/CI-CD-Architect",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:20",
+      "skills_found": 0
+    },
+    {
+      "name": "mpraneel/hiring-agent",
+      "url": "https://github.com/mpraneel/hiring-agent",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:22",
+      "skills_found": 0
+    },
+    {
+      "name": "swati1024/torrents",
+      "url": "https://github.com/swati1024/torrents",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:24",
+      "skills_found": 0
+    },
+    {
+      "name": "xndrgit/laravel-vue-spa-starter-kit-agents-ready",
+      "url": "https://github.com/xndrgit/laravel-vue-spa-starter-kit-agents-ready",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:26",
+      "skills_found": 0
+    },
+    {
+      "name": "mahmudpial/portfolio_and_blog_app_fontend",
+      "url": "https://github.com/mahmudpial/portfolio_and_blog_app_fontend",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:28",
+      "skills_found": 0
+    },
+    {
+      "name": "ccczzb/china-sporttery-football-advisor",
+      "url": "https://github.com/ccczzb/china-sporttery-football-advisor",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:30",
+      "skills_found": 0
+    },
+    {
+      "name": "papperrollinggery/zhijuan-codex-agency-chief-of-staf",
+      "url": "https://github.com/papperrollinggery/zhijuan-codex-agency-chief-of-staf",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:32",
+      "skills_found": 0
+    },
+    {
+      "name": "gushuaialan1/china-travel-planner",
+      "url": "https://github.com/gushuaialan1/china-travel-planner",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:34",
+      "skills_found": 0
+    },
+    {
+      "name": "Luckyduck001/chip-arch-diagram-skill",
+      "url": "https://github.com/Luckyduck001/chip-arch-diagram-skill",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:37",
+      "skills_found": 0
+    },
+    {
+      "name": "Vibetool/inglite-china-trekking",
+      "url": "https://github.com/Vibetool/inglite-china-trekking",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:39",
+      "skills_found": 0
+    },
+    {
+      "name": "smith-jj/09-SQL_Homework",
+      "url": "https://github.com/smith-jj/09-SQL_Homework",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:41",
+      "skills_found": 0
+    },
+    {
+      "name": "presidentmanny/SQL-Challenge-",
+      "url": "https://github.com/presidentmanny/SQL-Challenge-",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:43",
+      "skills_found": 0
+    },
+    {
+      "name": "jlira5418/sql-challenge",
+      "url": "https://github.com/jlira5418/sql-challenge",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:45",
+      "skills_found": 0
+    },
+    {
+      "name": "Stu-Vic/sql-challenge",
+      "url": "https://github.com/Stu-Vic/sql-challenge",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:47",
+      "skills_found": 0
+    },
+    {
+      "name": "pangtongya/hermes-mcp-server",
+      "url": "https://github.com/pangtongya/hermes-mcp-server",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:49",
+      "skills_found": 0
+    },
+    {
+      "name": "TencentCloudBase/CloudBase-AI-Toolkit",
+      "url": "https://github.com/TencentCloudBase/CloudBase-AI-Toolkit",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:51",
+      "skills_found": 0
+    },
+    {
+      "name": "piyushverma0/android-agent-skills",
+      "url": "https://github.com/piyushverma0/android-agent-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:53",
+      "skills_found": 0
+    },
+    {
+      "name": "tomaspozo/agentlink",
+      "url": "https://github.com/tomaspozo/agentlink",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:55",
+      "skills_found": 0
+    },
+    {
+      "name": "tanfust/supabase-auth-emails",
+      "url": "https://github.com/tanfust/supabase-auth-emails",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:57",
+      "skills_found": 0
+    },
+    {
+      "name": "DevHammad0/claude-code-starter-kit",
+      "url": "https://github.com/DevHammad0/claude-code-starter-kit",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:06:59",
+      "skills_found": 0
+    },
+    {
+      "name": "almasumdev/awesome-mobile-backend-agent-skills",
+      "url": "https://github.com/almasumdev/awesome-mobile-backend-agent-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:01",
+      "skills_found": 0
+    },
+    {
+      "name": "sukibk/capacitor-google-auth-skill",
+      "url": "https://github.com/sukibk/capacitor-google-auth-skill",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:03",
+      "skills_found": 0
+    },
+    {
+      "name": "Soham407/studio-kickstart",
+      "url": "https://github.com/Soham407/studio-kickstart",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:05",
+      "skills_found": 0
+    },
+    {
+      "name": "eespinoza1/starwars-microservicios",
+      "url": "https://github.com/eespinoza1/starwars-microservicios",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:07",
+      "skills_found": 0
+    },
+    {
+      "name": "izjmz/html-static-hosting",
+      "url": "https://github.com/izjmz/html-static-hosting",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:09",
+      "skills_found": 0
+    },
+    {
+      "name": "AhmedGaberElbltagy/Aws-Cloud-Architect-Design-Provision-and-Monitor-AWS-Infrastructure-at-Scale-Project",
+      "url": "https://github.com/AhmedGaberElbltagy/Aws-Cloud-Architect-Design-Provision-and-Monitor-AWS-Infrastructure-at-Scale-Project",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:11",
+      "skills_found": 0
+    },
+    {
+      "name": "dipenkalal/Project3_Three-Tier-Architecture-Terraform",
+      "url": "https://github.com/dipenkalal/Project3_Three-Tier-Architecture-Terraform",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:13",
+      "skills_found": 0
+    },
+    {
+      "name": "wfs/cloud-architect-aws-project-2-scale",
+      "url": "https://github.com/wfs/cloud-architect-aws-project-2-scale",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:17",
+      "skills_found": 0
+    },
+    {
+      "name": "dredarsenic/terraform-aws-infrastructure",
+      "url": "https://github.com/dredarsenic/terraform-aws-infrastructure",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:19",
+      "skills_found": 0
+    },
+    {
+      "name": "nehavadagi/terraform-aws-infrastructure",
+      "url": "https://github.com/nehavadagi/terraform-aws-infrastructure",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:21",
+      "skills_found": 0
+    },
+    {
+      "name": "SuleimanFarah/terraform_skillbuilder",
+      "url": "https://github.com/SuleimanFarah/terraform_skillbuilder",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:23",
+      "skills_found": 0
+    },
+    {
+      "name": "harronsayed/aws-nginx-terraform",
+      "url": "https://github.com/harronsayed/aws-nginx-terraform",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:25",
+      "skills_found": 0
+    },
+    {
+      "name": "rahul2908/Trivia_API",
+      "url": "https://github.com/rahul2908/Trivia_API",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:27",
+      "skills_found": 0
+    },
+    {
+      "name": "DaviRP2018/courses_rest_apis_with_flask_and_python",
+      "url": "https://github.com/DaviRP2018/courses_rest_apis_with_flask_and_python",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:29",
+      "skills_found": 0
+    },
+    {
+      "name": "naikmubashir/Secure-User-Manager",
+      "url": "https://github.com/naikmubashir/Secure-User-Manager",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:31",
+      "skills_found": 0
+    },
+    {
+      "name": "bipin-2005/SkillFit",
+      "url": "https://github.com/bipin-2005/SkillFit",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:33",
+      "skills_found": 0
+    },
+    {
+      "name": "MarcSky/api-auth-skill",
+      "url": "https://github.com/MarcSky/api-auth-skill",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:35",
+      "skills_found": 0
+    },
+    {
+      "name": "wave03F/Skillr-Backend-Main",
+      "url": "https://github.com/wave03F/Skillr-Backend-Main",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:37",
+      "skills_found": 0
+    },
+    {
+      "name": "DasAnurag31/BIT-Library-Management-",
+      "url": "https://github.com/DasAnurag31/BIT-Library-Management-",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:39",
+      "skills_found": 0
+    },
+    {
+      "name": "salman9802/SkillSwap",
+      "url": "https://github.com/salman9802/SkillSwap",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:41",
+      "skills_found": 0
+    },
+    {
+      "name": "gagikyesayan2/AspNetCoreNLayerApp-v1",
+      "url": "https://github.com/gagikyesayan2/AspNetCoreNLayerApp-v1",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:43",
+      "skills_found": 0
+    },
+    {
+      "name": "pehan-kannangara/Advanced-ML-based-Booking-App-with-a-decision-making-Dashboard",
+      "url": "https://github.com/pehan-kannangara/Advanced-ML-based-Booking-App-with-a-decision-making-Dashboard",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:45",
+      "skills_found": 0
+    },
+    {
+      "name": "mengx520/full_stack_capstone",
+      "url": "https://github.com/mengx520/full_stack_capstone",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:47",
+      "skills_found": 0
+    },
+    {
+      "name": "skillLeo/SkillLeo-Auth",
+      "url": "https://github.com/skillLeo/SkillLeo-Auth",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:49",
+      "skills_found": 0
+    },
+    {
+      "name": "BhagyashreeChouhan/DjangoInternTask",
+      "url": "https://github.com/BhagyashreeChouhan/DjangoInternTask",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:51",
+      "skills_found": 0
+    },
+    {
+      "name": "arajnish24/Portfolio",
+      "url": "https://github.com/arajnish24/Portfolio",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:53",
+      "skills_found": 0
+    },
+    {
+      "name": "aslahafarhathpp/Excel-works",
+      "url": "https://github.com/aslahafarhathpp/Excel-works",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:56",
+      "skills_found": 0
+    },
+    {
+      "name": "PhDLeToanThang/opencode",
+      "url": "https://github.com/PhDLeToanThang/opencode",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:07:59",
+      "skills_found": 0
+    },
+    {
+      "name": "vstorm-co/production-stack-skills",
+      "url": "https://github.com/vstorm-co/production-stack-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:08:01",
+      "skills_found": 0
+    },
+    {
+      "name": "wklin2018/ccminiweb",
+      "url": "https://github.com/wklin2018/ccminiweb",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:08:03",
+      "skills_found": 0
+    },
+    {
+      "name": "Capek13/EquityGauge",
+      "url": "https://github.com/Capek13/EquityGauge",
+      "type": "github",
+      "enabled": true,
+      "last_checked": "2026-08-07T09:08:04",
+      "skills_found": 0
+    },
+    {
+      "name": "gamedev-skills/awesome-gamedev-agent-skills",
+      "url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "type": "github",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "teamgravitydev/learning-resources.md",
+      "url": "https://github.com/teamgravitydev/learning-resources.md",
+      "type": "github",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "meli-melo/breakingbricks",
+      "url": "https://gitlab.com/meli-melo/breakingbricks",
+      "type": "gitlab",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Hadi493/Learn-Unity-With-Csharp",
+      "url": "https://gitlab.com/Hadi493/Learn-Unity-With-Csharp",
+      "type": "gitlab",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "jpothos/react18-disarm",
+      "url": "https://gitlab.com/jpothos/react18-disarm",
+      "type": "gitlab",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "filesystem",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "playwright",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "github",
+      "url": "https://github.com/github/github-mcp-server",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "context7",
+      "url": "https://github.com/upstash/context7",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "memory",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "fetch",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "sequential-thinking",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "brave-search",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "firecrawl",
+      "url": "https://github.com/mendableai/firecrawl-mcp-server",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "postgres",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "sqlite",
+      "url": "https://github.com/bytebase/mcp-server-sqlite",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "git",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "time",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "sentry",
+      "url": "https://github.com/sentry/mcp-server",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "supabase",
+      "url": "https://github.com/supabase-community/supabase-mcp",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "redis",
+      "url": "https://github.com/redis/mcp-redis",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "elasticsearch",
+      "url": "https://github.com/elastic/mcp-server-elasticsearch",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "chroma",
+      "url": "https://github.com/chroma-core/chroma-mcp",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "qdrant",
+      "url": "https://github.com/qdrant/mcp-server-qdrant",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "slack",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "notion",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "google-maps",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "stripe",
+      "url": "https://github.com/stripe/agent-toolkit",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "aws",
+      "url": "https://github.com/awslabs/mcp",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "azure",
+      "url": "https://github.com/Azure/azure-mcp",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "terraform",
+      "url": "https://github.com/hashicorp/terraform-mcp-server",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "docker",
+      "url": "https://github.com/docker/mcp-servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "kubernetes",
+      "url": "https://github.com/kubernetes-sigs/mcp-server",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "puppeteer",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "winremote",
+      "url": "https://github.com/ivanstepanovftw/winremote",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "elevenlabs",
+      "url": "https://github.com/elevenlabs/elevenlabs-mcp",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "exa",
+      "url": "https://github.com/exa-labs/exa-mcp-server",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "mcp-skills",
+      "url": "https://github.com/modelcontextprotocol",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "opencode",
+      "url": "https://opencode.ai",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "claude-code",
+      "url": "https://docs.anthropic.com/en/docs/claude-code",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "codex-cli",
+      "url": "https://developers.openai.com/codex/cli/",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "devin",
+      "url": "https://devin.ai",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "cursor",
+      "url": "https://cursor.com",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "windsurf",
+      "url": "https://codeium.com/windsurf",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "aider",
+      "url": "https://aider.chat",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "cline",
+      "url": "https://cline.bot",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "roo-code",
+      "url": "https://roocode.com",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "continue",
+      "url": "https://continue.dev",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "github-copilot",
+      "url": "https://github.com/features/copilot",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "gemini-cli",
+      "url": "https://github.com/google-gemini/gemini-cli",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "goose",
+      "url": "https://block.github.io/goose/",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "openhands",
+      "url": "https://docs.all-hands.dev",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "comfyui",
+      "url": "https://github.com/comfyanonymous/ComfyUI",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "dify",
+      "url": "https://dify.ai",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "flowise",
+      "url": "https://flowiseai.com",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "n8n",
+      "url": "https://n8n.io",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "langflow",
+      "url": "https://langflow.org",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "crewai",
+      "url": "https://crewai.com",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "autogen",
+      "url": "https://microsoft.github.io/autogen/",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "open-webui",
+      "url": "https://openwebui.com",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "lm-studio",
+      "url": "https://lmstudio.ai",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "ollama",
+      "url": "https://ollama.com",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "jan",
+      "url": "https://jan.ai",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "anythingllm",
+      "url": "https://anythingllm.com",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "whisper",
+      "url": "https://github.com/openai/whisper",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "stable-diffusion-webui",
+      "url": "https://github.com/AUTOMATIC1111/stable-diffusion-webui",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "davinci-resolve",
+      "url": "https://www.blackmagicdesign.com/products/davinciresolve",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "blender",
+      "url": "https://www.blender.org",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "figma",
+      "url": "https://www.figma.com",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "obs-studio",
+      "url": "https://obsproject.com",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "dify-comfyui",
+      "url": "https://github.com/zhangzeyu2006/dify-comfyui-workflow",
+      "type": "marketplace",
+      "purpose": "agents",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    }
+  ]
+}

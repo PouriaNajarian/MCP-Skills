@@ -1,0 +1,660 @@
+{
+ "workflows": [
+  {
+   "name": "build-ai-feature",
+   "category": "development",
+   "description": "Build a new AI-powered feature end-to-end: plan, implement, test, ship.",
+   "keywords": [
+    "ai",
+    "feature",
+    "build",
+    "implement"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "writing-plans",
+     "instruction": "Ask the LLM to write a step-by-step plan with acceptance criteria before coding."
+    },
+    {
+     "step": "2",
+     "skill": "eng-api-and-interface-design",
+     "instruction": "Define the public interface/API contract first, then implement against it."
+    },
+    {
+     "step": "3",
+     "skill": "eng-test-driven-development",
+     "instruction": "Write failing tests for the core logic, then implement to green."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Run the full test suite and manual checks before declaring done."
+    }
+   ]
+  },
+  {
+   "name": "debug-production-issue",
+   "category": "operations",
+   "description": "Systematically debug a production incident using skills and LLM analysis.",
+   "keywords": [
+    "debug",
+    "production",
+    "incident",
+    "error",
+    "bug"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "dev-systematic-debugging",
+     "instruction": "Reproduce, isolate, form hypotheses, verify root cause - no random fixes."
+    },
+    {
+     "step": "2",
+     "skill": "eng-observability-and-instrumentation",
+     "instruction": "Add logs/metrics/traces where the signal is missing."
+    },
+    {
+     "step": "3",
+     "skill": "eng-debugging-and-error-recovery",
+     "instruction": "Apply recovery steps, then a permanent fix with a regression test."
+    },
+    {
+     "step": "4",
+     "skill": "web-error-monitoring",
+     "instruction": "Check the error tracker for similar past issues and frequency."
+    }
+   ]
+  },
+  {
+   "name": "tdd-feature-delivery",
+   "category": "testing",
+   "description": "Deliver a feature strictly test-first with coverage and refactor cycles.",
+   "keywords": [
+    "tdd",
+    "test",
+    "coverage",
+    "refactor"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "dev-test-driven-development",
+     "instruction": "Red-green-refactor loop for each unit of behavior."
+    },
+    {
+     "step": "2",
+     "skill": "eng-test-driven-development",
+     "instruction": "Cover edge cases: errors, empty input, boundaries."
+    },
+    {
+     "step": "3",
+     "skill": "web-testing-strategy",
+     "instruction": "Add integration/E2E for the critical path."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Run coverage report and full suite; fix regressions."
+    }
+   ]
+  },
+  {
+   "name": "design-to-code",
+   "category": "design",
+   "description": "Convert a Figma design into production React/Next.js components.",
+   "keywords": [
+    "figma",
+    "design",
+    "react",
+    "components",
+    "ui"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "figma-figma-design-to-code",
+     "instruction": "Fetch the design context (tokens, layout, variants) before coding."
+    },
+    {
+     "step": "2",
+     "skill": "figma-figma-use",
+     "instruction": "Extract precise geometry/spacing/typography from the file."
+    },
+    {
+     "step": "3",
+     "skill": "eng-frontend-ui-engineering",
+     "instruction": "Implement responsive, accessible components matching the spec."
+    },
+    {
+     "step": "4",
+     "skill": "web-ui-component-development",
+     "instruction": "Use the existing component library/tokens; no hardcoded values."
+    },
+    {
+     "step": "5",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Compare rendered output to the design (parity check)."
+    }
+   ]
+  },
+  {
+   "name": "data-pipeline-build",
+   "category": "data",
+   "description": "Build a data pipeline from ingestion to storage with validation.",
+   "keywords": [
+    "pipeline",
+    "etl",
+    "data",
+    "ingestion",
+    "validation"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "ml-data-pipeline",
+     "instruction": "Design ingestion, cleaning, validation, and versioning steps."
+    },
+    {
+     "step": "2",
+     "skill": "sql-schema-design",
+     "instruction": "Model the storage schema (keys, indexes, constraints)."
+    },
+    {
+     "step": "3",
+     "skill": "eng-test-driven-development",
+     "instruction": "Test transforms with fixtures before wiring the pipeline."
+    },
+    {
+     "step": "4",
+     "skill": "cron-scheduler",
+     "instruction": "Schedule the pipeline with idempotent runs and failure alerts."
+    }
+   ]
+  },
+  {
+   "name": "security-audit",
+   "category": "security",
+   "description": "Audit an application against OWASP Top 10 and harden it.",
+   "keywords": [
+    "security",
+    "audit",
+    "owasp",
+    "harden"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "sec-owasp-testing",
+     "instruction": "Run through the OWASP Top 10 categories systematically."
+    },
+    {
+     "step": "2",
+     "skill": "eng-security-and-hardening",
+     "instruction": "Fix input validation, auth, and data-exposure issues found."
+    },
+    {
+     "step": "3",
+     "skill": "sec-secret-detection",
+     "instruction": "Scan the repo for leaked credentials."
+    },
+    {
+     "step": "4",
+     "skill": "sec-report-writing",
+     "instruction": "Write findings with severity and remediation steps."
+    }
+   ]
+  },
+  {
+   "name": "performance-optimization",
+   "category": "performance",
+   "description": "Profile and optimize an application's performance end-to-end.",
+   "keywords": [
+    "performance",
+    "optimize",
+    "profile",
+    "latency",
+    "vitals",
+    "speed",
+    "slow",
+    "load",
+    "fast"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-performance-optimization",
+     "instruction": "Measure Core Web Vitals / load time before changing anything."
+    },
+    {
+     "step": "2",
+     "skill": "eng-performance-optimization",
+     "instruction": "Profile to find the real bottleneck, then optimize it."
+    },
+    {
+     "step": "3",
+     "skill": "redis-caching",
+     "instruction": "Add caching where queries are hot and safe to cache."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Re-measure and confirm improvement with before/after numbers."
+    }
+   ]
+  },
+  {
+   "name": "cloud-deployment",
+   "category": "devops",
+   "description": "Deploy a service to the cloud with IaC, CI/CD and monitoring.",
+   "keywords": [
+    "deploy",
+    "cloud",
+    "ci",
+    "cd",
+    "kubernetes"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "docker-containerization",
+     "instruction": "Create an optimized Dockerfile with multi-stage build."
+    },
+    {
+     "step": "2",
+     "skill": "terraform-iac",
+     "instruction": "Define infrastructure as code with state management."
+    },
+    {
+     "step": "3",
+     "skill": "eng-ci-cd-and-automation",
+     "instruction": "Wire CI/CD with quality gates."
+    },
+    {
+     "step": "4",
+     "skill": "eng-observability-and-instrumentation",
+     "instruction": "Add logging, metrics, and health checks."
+    }
+   ]
+  },
+  {
+   "name": "code-review-pass",
+   "category": "quality",
+   "description": "Review a code change for correctness, security, and maintainability.",
+   "keywords": [
+    "review",
+    "pr",
+    "merge",
+    "quality"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "eng-code-review-and-quality",
+     "instruction": "Review across correctness, security, readability, maintainability."
+    },
+    {
+     "step": "2",
+     "skill": "sec-authentication-review",
+     "instruction": "Check auth/session handling in the diff."
+    },
+    {
+     "step": "3",
+     "skill": "web-code-review",
+     "instruction": "Apply stack-specific review checklist."
+    },
+    {
+     "step": "4",
+     "skill": "dev-requesting-code-review",
+     "instruction": "Summarize findings for the author with priorities."
+    }
+   ]
+  },
+  {
+   "name": "documentation-generation",
+   "category": "docs",
+   "description": "Generate project documentation (README, API docs, changelog).",
+   "keywords": [
+    "documentation",
+    "readme",
+    "docs",
+    "changelog"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-documentation",
+     "instruction": "Structure: README, API reference, deployment guide, ADRs."
+    },
+    {
+     "step": "2",
+     "skill": "claude-docx",
+     "instruction": "Produce Word deliverables if requested."
+    },
+    {
+     "step": "3",
+     "skill": "eng-documentation-and-adrs",
+     "instruction": "Record architecture decisions as ADRs."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Verify commands in docs actually run."
+    }
+   ]
+  },
+  {
+   "name": "legacy-migration",
+   "category": "engineering",
+   "description": "Migrate a legacy codebase to a modern stack safely.",
+   "keywords": [
+    "migrate",
+    "legacy",
+    "modernize",
+    "refactor"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "eng-deprecation-and-migration",
+     "instruction": "Plan incremental migration with a rollback path."
+    },
+    {
+     "step": "2",
+     "skill": "dev-writing-plans",
+     "instruction": "Break into ordered, shippable increments."
+    },
+    {
+     "step": "3",
+     "skill": "eng-test-driven-development",
+     "instruction": "Lock behavior with characterization tests before changing."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Verify parity between old and new implementations."
+    }
+   ]
+  },
+  {
+   "name": "ui-implementation",
+   "category": "frontend",
+   "description": "Implement a UI page/component with design tokens and accessibility.",
+   "keywords": [
+    "ui",
+    "component",
+    "accessibility",
+    "responsive"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "eng-frontend-ui-engineering",
+     "instruction": "Build accessible, responsive UI per design intent."
+    },
+    {
+     "step": "2",
+     "skill": "web-ui-component-development",
+     "instruction": "Use the design system components and tokens."
+    },
+    {
+     "step": "3",
+     "skill": "web-accessibility",
+     "instruction": "Pass WCAG checks: contrast, keyboard, aria."
+    },
+    {
+     "step": "4",
+     "skill": "web-performance-optimization",
+     "instruction": "Keep the page fast (lazy load, no layout shift)."
+    }
+   ]
+  },
+  {
+   "name": "llm-app-integration",
+   "category": "ai",
+   "description": "Integrate an LLM into an application (chat, RAG, agents).",
+   "keywords": [
+    "llm",
+    "rag",
+    "embeddings",
+    "chat",
+    "agent"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "claude-claude-api",
+     "instruction": "Pick the model/API and design prompts with correct parameters."
+    },
+    {
+     "step": "2",
+     "skill": "google-gemini-api",
+     "instruction": "Compare/choose provider where relevant."
+    },
+    {
+     "step": "3",
+     "skill": "ecom-ai-agent-integration",
+     "instruction": "Wire the integration into the app with error handling."
+    },
+    {
+     "step": "4",
+     "skill": "ms-azure-ai",
+     "instruction": "Consider managed AI services for scale."
+    }
+   ]
+  },
+  {
+   "name": "ml-model-lifecycle",
+   "category": "ml",
+   "description": "Train, evaluate, deploy, and monitor an ML model.",
+   "keywords": [
+    "ml",
+    "model",
+    "train",
+    "evaluate",
+    "deploy"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "ml-data-pipeline",
+     "instruction": "Prepare and version the dataset."
+    },
+    {
+     "step": "2",
+     "skill": "ml-model-development",
+     "instruction": "Implement and train the model."
+    },
+    {
+     "step": "3",
+     "skill": "ml-model-evaluation",
+     "instruction": "Evaluate with proper metrics and cross-validation."
+    },
+    {
+     "step": "4",
+     "skill": "ml-mlops-deployment",
+     "instruction": "Package and serve, then monitor for drift."
+    }
+   ]
+  },
+  {
+   "name": "game-development",
+   "category": "games",
+   "description": "Build and package a 2D game for a target platform.",
+   "keywords": [
+    "game",
+    "pygame",
+    "2d",
+    "arcade",
+    "package"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "pygame-game-development",
+     "instruction": "Set up game loop, sprites, input, collision."
+    },
+    {
+     "step": "2",
+     "skill": "eng-test-driven-development",
+     "instruction": "Test game logic (movement, scoring) separately from rendering."
+    },
+    {
+     "step": "3",
+     "skill": "dev-writing-plans",
+     "instruction": "Deliver in ordered steps to a final build."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Run the packaged binary and verify it works."
+    }
+   ]
+  },
+  {
+   "name": "learning-new-stack",
+   "category": "learning",
+   "description": "Learn and adopt a new framework or tool with LLM assistance.",
+   "keywords": [
+    "learn",
+    "new stack",
+    "framework",
+    "onboard"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Fetch official docs first - no stale patterns."
+    },
+    {
+     "step": "2",
+     "skill": "eng-source-driven-development",
+     "instruction": "Ground every implementation decision in official docs."
+    },
+    {
+     "step": "3",
+     "skill": "web-nextjs-development",
+     "instruction": "Follow the framework's canonical patterns."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Validate with a small working example."
+    }
+   ]
+  },
+  {
+   "name": "release-shipping",
+   "category": "workflow",
+   "description": "Cut a release: version, changelog, tag, publish.",
+   "keywords": [
+    "release",
+    "version",
+    "changelog",
+    "publish",
+    "tag"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "eng-git-workflow-and-versioning",
+     "instruction": "Choose the semantic version bump and branch strategy."
+    },
+    {
+     "step": "2",
+     "skill": "claude-doc-coauthoring",
+     "instruction": "Draft the changelog from commit history."
+    },
+    {
+     "step": "3",
+     "skill": "eng-ci-cd-and-automation",
+     "instruction": "Automate build, publish, and release notes."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Verify the published artifact installs cleanly."
+    }
+   ]
+  },
+  {
+   "name": "prompt-engineering-workflow",
+   "category": "ai",
+   "description": "Design, evaluate, and refine prompts for an AI feature.",
+   "keywords": [
+    "prompt",
+    "llm",
+    "evaluation",
+    "guardrails"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "claude-claude-api",
+     "instruction": "Design prompts with clear role, task, constraints, output format."
+    },
+    {
+     "step": "2",
+     "skill": "google-gemini-api",
+     "instruction": "Compare behavior across providers where relevant."
+    },
+    {
+     "step": "3",
+     "skill": "ml-model-evaluation",
+     "instruction": "Build a small eval set; measure before/after changes."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Test edge cases: injection, off-topic, refusal paths."
+    }
+   ]
+  },
+  {
+   "name": "fix-slow-checkout-page",
+   "description": "Diagnose and optimize a slow checkout page using performance monitoring, React/Next.js best practices, Stripe integration review, and full-stack query optimization.",
+   "category": "general",
+   "keywords": [
+    "checkout",
+    "performance",
+    "core-web-vitals",
+    "stripe",
+    "nextjs"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "cf-web-perf",
+     "instruction": "Run Chrome DevTools MCP to measure Core Web Vitals (LCP, INP, CLS) on the checkout page for desktop and mobile. Have the LLM analyze the lab and field metrics, identify the worst-performing web vital, and summarize the most likely frontend causes."
+    },
+    {
+     "step": "2",
+     "skill": "web-performance-optimization",
+     "instruction": "Run a Lighthouse audit on the checkout route using the web-performance-optimization skill. Ask the LLM to combine Lighthouse findings with the Core Web Vitals data and produce a prioritized list of fixes for issues like render-blocking resources, large JavaScript bundles, and slow resource loading."
+    },
+    {
+     "step": "3",
+     "skill": "vercel-react-best-practices",
+     "instruction": "Review the checkout page implementation using Vercel React best practices. Instruct the LLM to detect server/client component misuse, missing Suspense boundaries, excessive client-state effects, large context providers, and expensive un-memoized components, then refactor the code accordingly."
+    },
+    {
+     "step": "4",
+     "skill": "stripe-stripe-best-practices",
+     "instruction": "Audit the Stripe integration using Stripe best practices. Have the LLM verify that Checkout Sessions or PaymentIntents are used correctly, Stripe.js is loaded asynchronously, unnecessary API calls are eliminated, and the payment flow does not block the main thread or add avoidable network round trips."
+    },
+    {
+     "step": "5",
+     "skill": "eng-performance-optimization",
+     "instruction": "Trace the backend performance of checkout endpoints using eng-performance-optimization. Ask the LLM to inspect Hono/API route latency, database queries, N+1 problems, missing indexes, and caching opportunities; then optimize slow queries, add edge caching, and set appropriate cache-control headers."
+    },
+    {
+     "step": "6",
+     "skill": "cf-web-perf",
+     "instruction": "Re-run cf-web-perf and Lighthouse on the optimized checkout page. Have the LLM compare before/after metrics, verify that Core Web Vitals pass, check for regressions, and document any remaining performance risks with next-step recommendations."
+    }
+   ]
+  }
+ ]
+}

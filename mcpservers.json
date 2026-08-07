@@ -1,0 +1,745 @@
+{
+ "servers": [
+  {
+   "name": "filesystem",
+   "category": "core",
+   "description": "Filesystem access for agents: read, write, list, edit files with allowed-root restrictions.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-filesystem <allowed-dir>",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin",
+    "cline"
+   ],
+   "keywords": [
+    "files",
+    "fs",
+    "file system"
+   ]
+  },
+  {
+   "name": "playwright",
+   "category": "browser",
+   "description": "Browser automation and testing: navigate, click, fill, screenshot, inspect DOM.",
+   "source_url": "https://github.com/microsoft/playwright-mcp",
+   "install": "npx -y @playwright/mcp@latest --browser chromium",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin",
+    "cline"
+   ],
+   "keywords": [
+    "browser",
+    "e2e",
+    "testing",
+    "automation"
+   ]
+  },
+  {
+   "name": "github",
+   "category": "vcs",
+   "description": "GitHub API access: repos, issues, PRs, code search.",
+   "source_url": "https://github.com/github/github-mcp-server",
+   "install": "npx -y @modelcontextprotocol/server-github",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin"
+   ],
+   "keywords": [
+    "github",
+    "git",
+    "issues",
+    "pr"
+   ]
+  },
+  {
+   "name": "context7",
+   "category": "docs",
+   "description": "Up-to-date library and framework documentation injection.",
+   "source_url": "https://github.com/upstash/context7",
+   "install": "npx -y @upstash/context7-mcp@latest",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin",
+    "cline"
+   ],
+   "keywords": [
+    "docs",
+    "documentation",
+    "library",
+    "framework"
+   ]
+  },
+  {
+   "name": "memory",
+   "category": "core",
+   "description": "Persistent knowledge-graph memory across sessions.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-memory",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "memory",
+    "knowledge graph",
+    "persistence"
+   ]
+  },
+  {
+   "name": "fetch",
+   "category": "web",
+   "description": "Fetch web pages/APIs and convert to markdown.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-fetch",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "web",
+    "fetch",
+    "http",
+    "markdown"
+   ]
+  },
+  {
+   "name": "sequential-thinking",
+   "category": "reasoning",
+   "description": "Step-by-step reasoning tool for complex problems.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-sequential-thinking",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "reasoning",
+    "thinking",
+    "planning"
+   ]
+  },
+  {
+   "name": "brave-search",
+   "category": "web",
+   "description": "Web search via Brave Search API.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-brave-search",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "search",
+    "web",
+    "brave"
+   ]
+  },
+  {
+   "name": "firecrawl",
+   "category": "web",
+   "description": "Web scraping and crawling with anti-bot handling.",
+   "source_url": "https://github.com/mendableai/firecrawl-mcp-server",
+   "install": "npx -y firecrawl-mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "scrape",
+    "crawl",
+    "web"
+   ]
+  },
+  {
+   "name": "postgres",
+   "category": "database",
+   "description": "PostgreSQL query and schema access.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-postgres <connection-string>",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin"
+   ],
+   "keywords": [
+    "postgres",
+    "sql",
+    "database"
+   ]
+  },
+  {
+   "name": "sqlite",
+   "category": "database",
+   "description": "SQLite database exploration and queries.",
+   "source_url": "https://github.com/bytebase/mcp-server-sqlite",
+   "install": "uvx mcp-server-sqlite --db-path <file>",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "sqlite",
+    "sql",
+    "database"
+   ]
+  },
+  {
+   "name": "git",
+   "category": "vcs",
+   "description": "Git repository operations for agents.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "uvx mcp-server-git",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "git",
+    "commit",
+    "repo"
+   ]
+  },
+  {
+   "name": "time",
+   "category": "core",
+   "description": "Current time and timezone utilities.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "uvx mcp-server-time",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "time",
+    "timezone"
+   ]
+  },
+  {
+   "name": "sentry",
+   "category": "observability",
+   "description": "Sentry error tracking and issue investigation.",
+   "source_url": "https://github.com/sentry/mcp-server",
+   "install": "npx -y @sentry/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin"
+   ],
+   "keywords": [
+    "sentry",
+    "errors",
+    "monitoring"
+   ]
+  },
+  {
+   "name": "supabase",
+   "category": "database",
+   "description": "Supabase Postgres, auth, storage access.",
+   "source_url": "https://github.com/supabase-community/supabase-mcp",
+   "install": "npx -y @supabase/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "supabase",
+    "postgres",
+    "auth"
+   ]
+  },
+  {
+   "name": "redis",
+   "category": "database",
+   "description": "Redis cache and data structure operations.",
+   "source_url": "https://github.com/redis/mcp-redis",
+   "install": "npx -y @redis/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "redis",
+    "cache"
+   ]
+  },
+  {
+   "name": "elasticsearch",
+   "category": "search",
+   "description": "Elasticsearch search and index management.",
+   "source_url": "https://github.com/elastic/mcp-server-elasticsearch",
+   "install": "npx -y @elastic/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "elasticsearch",
+    "search"
+   ]
+  },
+  {
+   "name": "chroma",
+   "category": "ai",
+   "description": "Chroma vector database for RAG applications.",
+   "source_url": "https://github.com/chroma-core/chroma-mcp",
+   "install": "npx -y chroma-mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "vector",
+    "rag",
+    "embeddings"
+   ]
+  },
+  {
+   "name": "qdrant",
+   "category": "ai",
+   "description": "Qdrant vector search for RAG.",
+   "source_url": "https://github.com/qdrant/mcp-server-qdrant",
+   "install": "npx -y @qdrant/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "vector",
+    "rag",
+    "qdrant"
+   ]
+  },
+  {
+   "name": "slack",
+   "category": "communication",
+   "description": "Slack messaging and channel access.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-slack",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "slack",
+    "chat",
+    "messaging"
+   ]
+  },
+  {
+   "name": "notion",
+   "category": "communication",
+   "description": "Notion pages, databases, and search access.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-notion",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "notion",
+    "notes",
+    "docs"
+   ]
+  },
+  {
+   "name": "google-maps",
+   "category": "geolocation",
+   "description": "Google Maps geocoding, places, directions.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-google-maps",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "maps",
+    "geocoding",
+    "places"
+   ]
+  },
+  {
+   "name": "stripe",
+   "category": "payments",
+   "description": "Stripe payments, customers, subscriptions.",
+   "source_url": "https://github.com/stripe/agent-toolkit",
+   "install": "npx -y @stripe/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin"
+   ],
+   "keywords": [
+    "stripe",
+    "payments",
+    "billing"
+   ]
+  },
+  {
+   "name": "aws",
+   "category": "cloud",
+   "description": "AWS services: S3, Lambda, EC2, DynamoDB.",
+   "source_url": "https://github.com/awslabs/mcp",
+   "install": "npx -y @aws/mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin"
+   ],
+   "keywords": [
+    "aws",
+    "s3",
+    "lambda",
+    "cloud"
+   ]
+  },
+  {
+   "name": "azure",
+   "category": "cloud",
+   "description": "Azure services: functions, storage, AI.",
+   "source_url": "https://github.com/Azure/azure-mcp",
+   "install": "npx -y @azure/mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin"
+   ],
+   "keywords": [
+    "azure",
+    "cloud",
+    "functions"
+   ]
+  },
+  {
+   "name": "terraform",
+   "category": "infra",
+   "description": "Terraform infrastructure as code execution.",
+   "source_url": "https://github.com/hashicorp/terraform-mcp-server",
+   "install": "docker run -i --rm hashicorp/terraform-mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "terraform",
+    "iac",
+    "infra"
+   ]
+  },
+  {
+   "name": "docker",
+   "category": "containers",
+   "description": "Docker containers and images management.",
+   "source_url": "https://github.com/docker/mcp-servers",
+   "install": "npx -y @docker/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "docker",
+    "containers",
+    "images"
+   ]
+  },
+  {
+   "name": "kubernetes",
+   "category": "containers",
+   "description": "Kubernetes cluster and workload management.",
+   "source_url": "https://github.com/kubernetes-sigs/mcp-server",
+   "install": "npx -y @kubernetes/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "kubernetes",
+    "k8s",
+    "pods"
+   ]
+  },
+  {
+   "name": "puppeteer",
+   "category": "browser",
+   "description": "Headless Chrome automation via Puppeteer.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-puppeteer",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "browser",
+    "puppeteer",
+    "automation"
+   ]
+  },
+  {
+   "name": "winremote",
+   "category": "desktop",
+   "description": "Windows desktop control: screenshots, clicks, typing, shell.",
+   "source_url": "https://github.com/ivanstepanovftw/winremote",
+   "install": "pip install winremote-mcp",
+   "platforms": [
+    "windows"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin"
+   ],
+   "keywords": [
+    "windows",
+    "desktop",
+    "ui automation"
+   ]
+  },
+  {
+   "name": "elevenlabs",
+   "category": "audio",
+   "description": "ElevenLabs text-to-speech and voice generation.",
+   "source_url": "https://github.com/elevenlabs/elevenlabs-mcp",
+   "install": "npx -y @elevenlabs/mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "audio",
+    "tts",
+    "voice"
+   ]
+  },
+  {
+   "name": "exa",
+   "category": "web",
+   "description": "Exa web search and content retrieval for agents.",
+   "source_url": "https://github.com/exa-labs/exa-mcp-server",
+   "install": "npx -y exa-mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "search",
+    "exa",
+    "web"
+   ]
+  },
+  {
+   "name": "mcp-skills",
+   "category": "skills",
+   "description": "This server: skill discovery, workflows, MCP/agent catalogs.",
+   "source_url": "https://github.com/modelcontextprotocol",
+   "install": "python D:\\Projects\\MCP Skills\\mcp_skills_server.py",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor",
+    "devin",
+    "cline"
+   ],
+   "keywords": [
+    "skills",
+    "discovery",
+    "workflows"
+   ]
+  }
+ ]
+}
