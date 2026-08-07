@@ -1184,6 +1184,11 @@ async function loadCatalogFilters(kind) {
       const areas = await api("/api/agents/usage-areas");
       $("agUsage").innerHTML = '<option value="">Any usage area</option>' + areas.map(a => `<option>${esc(a)}</option>`).join("");
     } catch (e) { /* ignore */ }
+    try {
+      const all = await api("/api/agents?limit=300");
+      const cats = [...new Set(all.map(a => a.category))].sort();
+      $("agCat").innerHTML = '<option value="">Any category</option>' + cats.map(c => `<option>${esc(c)}</option>`).join("");
+    } catch (e) { /* ignore */ }
   }
   if (kind === "mcpservers") {
     try {
