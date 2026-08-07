@@ -102,6 +102,7 @@
   .mini-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .mini-form .btn { width: auto; }
   code { background: var(--panel2); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+  .tr-item:hover { background: rgba(79,140,255,.08); }
 </style>
 </head>
 <body>
@@ -517,15 +518,35 @@
       <div class="results" id="qResults"><div class="empty">Run a query to see results.</div></div>
     </div>
     <div class="panel">
-      <h2>Tool Runner <span style="font-weight:400;font-size:12px;color:var(--muted)">- call any MCP tool directly with JSON arguments</span></h2>
-      <div class="row">
-        <div><label>Tool</label>
-          <select id="trTool" onchange="fillToolArgs()"><option value="">Loading tools...</option></select>
+      <h2>Tool Runner <span style="font-weight:400;font-size:12px;color:var(--muted)">- call any MCP tool directly with JSON arguments (search, filter, click to pick)</span></h2>
+      <div class="grid2" style="align-items:start">
+        <div>
+          <div class="toolbar" style="margin-bottom:6px">
+            <input id="trSearch" placeholder="Search tools by name or description..." oninput="renderTrList()" style="flex:1">
+            <select id="trGroup" onchange="renderTrList()" style="width:130px">
+              <option value="">All groups</option>
+              <option value="recent">★ Recently used</option>
+              <option value="advice">Full advice</option>
+              <option value="skills">Skills</option>
+              <option value="workflows">Workflows</option>
+              <option value="mcpservers">MCP Servers</option>
+              <option value="agents">Agents</option>
+              <option value="browse">Browse / Info</option>
+              <option value="admin">Admin / Sync</option>
+            </select>
+          </div>
+          <div id="trList" style="max-height:250px; overflow:auto; border:1px solid var(--border); border-radius:8px; background:var(--panel2)"></div>
         </div>
-        <div style="flex:2"><label>Arguments (JSON)</label>
-          <textarea id="trArgs" rows="4" style="font-family:Consolas,monospace">{"task": "deploy a fastapi app to azure", "limit": 3}</textarea>
+        <div>
+          <label>Selected tool</label>
+          <div id="trSelName" style="font-weight:600; font-size:14px; color:var(--accent)">—</div>
+          <div id="trSelDesc" style="color:var(--muted); font-size:12px; margin-top:2px; line-height:1.5"></div>
+          <div id="trSelParams" style="margin-top:6px; font-size:12px; line-height:1.7"></div>
+          <label style="margin-top:10px; display:block">Arguments (JSON)</label>
+          <textarea id="trArgs" rows="5" style="font-family:Consolas,monospace; width:100%">{}</textarea>
+          <div style="margin-top:8px"><button class="btn" onclick="runTool()">Run Tool</button>
+            <button class="btn ghost" onclick="fillToolArgs()">Reset args</button></div>
         </div>
-        <div style="flex:0 0 auto;padding-bottom:2px"><button class="btn" onclick="runTool()">Run Tool</button></div>
       </div>
       <div id="trResult" style="margin-top:10px"></div>
     </div>
@@ -585,12 +606,13 @@
         </div>
         <table id="mcpToolTable">
           <thead><tr>
-            <th class="sortable" data-key="name" style="width:230px">Tool <span class="caret"></span></th>
-            <th class="sortable" data-key="group" style="width:100px">Group <span class="caret"></span></th>
-            <th class="sortable" data-key="params" style="width:220px">Params <span class="caret"></span></th>
+            <th class="sortable" data-key="name" style="width:220px">Tool <span class="caret"></span></th>
+            <th class="sortable" data-key="group" style="width:90px">Group <span class="caret"></span></th>
+            <th class="sortable" data-key="params" style="width:200px">Params <span class="caret"></span></th>
             <th>Description</th>
+            <th style="width:80px">Test</th>
           </tr></thead>
-          <tbody><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+          <tbody><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -1095,20 +1117,90 @@ const TOOL_EXAMPLES = {
   "get_help": '{"topic": "workflow"}',
   "get_skills_for_task": '{"task": "deploy a fastapi app to azure", "limit": 3}',
 };
+let trTools = [], trSel = null;
+function trGroupOf(name) {
+  if (name === "get_full_advice") return "advice";
+  if (name.startsWith("get_skills_")) return "skills";
+  if (name.startsWith("get_workflows_")) return "workflows";
+  if (name.startsWith("get_mcpservers_") || name === "search_mcp_servers") return "mcpservers";
+  if (name.startsWith("get_agents_") || name === "search_agents") return "agents";
+  if (name.startsWith("add_") || name.startsWith("create_") || name.startsWith("sync_")) return "admin";
+  return "browse";
+}
+function trRecent() {
+  try { return JSON.parse(localStorage.getItem("trRecent") || "[]"); } catch (e) { return []; }
+}
+function trRemember(name) {
+  const r = trRecent().filter(n => n !== name);
+  r.unshift(name);
+  localStorage.setItem("trRecent", JSON.stringify(r.slice(0, 8)));
+}
 async function loadToolRunner() {
   try {
     const info = await api("/api/mcp/info");
-    const sel = $("trTool");
-    sel.innerHTML = info.tools.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("");
-    fillToolArgs();
+    trTools = (info.tools || []).map(t => ({ ...t, group: trGroupOf(t.name) }));
+    renderTrList();
+    if (!trSel && trTools.length) selectTrTool(trTools[0].name);
   } catch (e) { /* ignore */ }
 }
+function renderTrList() {
+  const q = ($("trSearch").value || "").toLowerCase().trim();
+  const g = $("trGroup").value;
+  const recent = trRecent();
+  let items = trTools.filter(t => {
+    if (g === "recent") return recent.includes(t.name);
+    if (g && t.group !== g) return false;
+    if (q && !(t.name.toLowerCase().includes(q) || (t.description || "").toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if (g === "recent") items = recent.map(n => trTools.find(t => t.name === n)).filter(Boolean);
+  items.sort((a, b) => a.name.localeCompare(b.name));
+  const box = $("trList");
+  if (!items.length) { box.innerHTML = '<div class="empty" style="padding:14px">No tools match</div>'; return; }
+  box.innerHTML = items.map(t => `
+    <div class="tr-item" data-name="${esc(t.name)}" onclick="selectTrTool('${esc(t.name)}')"
+      style="display:flex; gap:8px; align-items:baseline; padding:7px 10px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.05); ${trSel && trSel.name === t.name ? 'background:rgba(79,140,255,.12)' : ''}">
+      <span style="font-family:Consolas,monospace; font-size:12px; color:var(--accent); white-space:nowrap">${esc(t.name)}</span>
+      <span class="cat" style="font-size:10px">${esc(t.group)}</span>
+      <span style="color:var(--muted); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${esc((t.description || "").slice(0, 90))}</span>
+    </div>`).join("");
+  const count = $("trGroup").value === "recent" ? `★ ${items.length} recent` : `${items.length} of ${trTools.length} tools`;
+  if (box.previousElementSibling) { /* keep simple */ }
+}
+function selectTrTool(name) {
+  const t = trTools.find(x => x.name === name);
+  if (!t) return;
+  trSel = t;
+  trRemember(name);
+  $("trSelName").textContent = t.name;
+  $("trSelDesc").textContent = t.description || "";
+  const p = t.parameters || {};
+  const props = p.properties || {};
+  const req = new Set(p.required || []);
+  const parts = Object.entries(props).map(([k, v]) => {
+    const tip = req.has(k) ? `<b style="color:var(--danger)">required</b>` : `default: <b>${esc(v.default ?? "—")}</b>`;
+    return `<div>${esc(k)} <span class="cat" style="font-size:10px; background:rgba(79,140,255,.12); color:var(--accent)">${esc(v.type || "any")}</span> <span style="color:var(--muted); font-size:11px">${tip}</span></div>`;
+  });
+  $("trSelParams").innerHTML = parts.length ? parts.join("") : '<span style="color:var(--muted)">no parameters</span>';
+  fillToolArgs();
+  renderTrList();
+}
 function fillToolArgs() {
-  const t = $("trTool").value;
-  if (TOOL_EXAMPLES[t]) $("trArgs").value = TOOL_EXAMPLES[t];
+  if (!trSel) return;
+  const name = trSel.name;
+  if (TOOL_EXAMPLES[name]) { $("trArgs").value = TOOL_EXAMPLES[name]; return; }
+  const props = (trSel.parameters || {}).properties || {};
+  const req = new Set((trSel.parameters || {}).required || []);
+  const skeleton = {};
+  for (const [k, v] of Object.entries(props)) {
+    if (req.has(k)) skeleton[k] = v.type === "array" ? [] : v.type === "integer" || v.type === "number" ? 1 : v.type === "boolean" ? false : "";
+    else if (v.default !== undefined) skeleton[k] = v.default;
+  }
+  $("trArgs").value = JSON.stringify(skeleton, null, 2);
 }
 async function runTool() {
-  const tool = $("trTool").value;
+  const tool = trSel ? trSel.name : "";
+  if (!tool) { toast("pick a tool first", "error"); return; }
   let args;
   try { args = JSON.parse($("trArgs").value || "{}"); }
   catch (e) { toast("invalid JSON args: " + e.message, "error"); return; }
@@ -1119,6 +1211,18 @@ async function runTool() {
       `<div style="color:var(--muted);font-size:12px;margin-bottom:6px">${esc(tool)} · ${r.elapsed_ms}ms</div>` +
       `<pre style="background:#0a0d12;border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px;overflow:auto;max-height:60vh">${esc(JSON.stringify(r.result, null, 2))}</pre>`;
   } catch (e) { $("trResult").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; }
+}
+async function testTool(name) {
+  switchTab("query");
+  if (!trTools.length) await loadToolRunner();
+  const t = trTools.find(x => x.name === name);
+  if (t) selectTrTool(t.name);
+  else if (name) {
+    const info = await api("/api/mcp/info");
+    trTools = (info.tools || []).map(t2 => ({ ...t2, group: trGroupOf(t2.name) }));
+    const t2 = trTools.find(x => x.name === name);
+    if (t2) selectTrTool(t2.name);
+  }
 }
 async function runQuery() {
   const task = $("qTask").value.trim();
@@ -1572,7 +1676,7 @@ function renderMcpTools() {
     (!q || t.name.toLowerCase().includes(q) || (t.description || "").toLowerCase().includes(q)));
   $("mcpToolCount").textContent = `(${items.length}/${mcpToolsData.length})`;
   const tb = $("mcpToolTable").querySelector("tbody");
-  if (!items.length) { tb.innerHTML = '<tr><td colspan="4" class="empty">No tools match</td></tr>'; return; }
+  if (!items.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">No tools match</td></tr>'; return; }
   const mul = mcpToolSort.dir === "asc" ? 1 : -1;
   items.sort((a, b) => {
     let va = a[mcpToolSort.key], vb = b[mcpToolSort.key];
@@ -1593,6 +1697,7 @@ function renderMcpTools() {
       <td><span class="cat">${esc(toolGroup(t.name))}</span></td>
       <td class="desc" style="color:var(--muted);font-size:12px">${props || "<code>none</code>"}</td>
       <td class="desc">${esc((t.description || "").slice(0, 150))}</td>
+      <td><button class="btn ghost sm" onclick="testTool('${esc(t.name)}')">Test</button></td>
     </tr>`;
   }).join("");
 }
