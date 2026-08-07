@@ -962,7 +962,9 @@ def _register_catalog_tool_family(kind: str) -> None:
     if kind == "workflows":
         specs = [s for s in specs if s[1] != "for_task"]
     for fn, suffix, description in specs:
-        mcp.add_tool(Tool.from_function(fn, name=f"get_{kind}_{suffix}", description=description))
+        tool = Tool.from_function(fn, name=f"get_{kind}_{suffix}", description=description)
+        mcp.add_tool(tool)
+        globals()[f"get_{kind}_{suffix}"] = tool.fn  # dashboard getattr() resolution
 
 
 for _kind in ("workflows", "mcpservers", "agents"):

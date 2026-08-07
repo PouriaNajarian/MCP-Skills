@@ -1255,6 +1255,18 @@ def mcp_call():
     tool = (data.get("tool") or "").strip()
     args = data.get("args") or {}
     fn = getattr(srv, tool, None)
+    if not callable(fn):
+        # factory-registered tools live in the FastMCP registry, not the module
+        try:
+            import asyncio
+
+            async def resolve():
+                t = await srv.mcp.get_tool(tool)
+                return t.fn if t else None
+
+            fn = asyncio.run(resolve())
+        except Exception:  # noqa: BLE001
+            fn = None
     allowed = ("get_", "list_", "add_", "sync_", "status", "create_", "search_", "skill_", "similar_")
     if fn is None or not callable(fn) or not tool.startswith(allowed):
         return jsonify({"error": f"unknown tool '{tool}'"}), 400

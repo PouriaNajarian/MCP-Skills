@@ -44,6 +44,16 @@ def main() -> int:
         r = page.inner_text("#trResult")
         check("runner executes and renders", "relevance" in r or "kusto" in r.lower(), r[:80].replace("\n", " "))
 
+        print("T1b runner factory tools (registry resolution - unknown-tool regression)")
+        page.fill("#trSearch", "get_agents_combined")
+        page.wait_for_timeout(300)
+        page.click('.tr-item[data-name="get_agents_combined"]')
+        page.fill("#trArgs", '{"task": "video editing and color grading", "limit": 2}')
+        page.click('button:has-text("Run Tool")')
+        page.wait_for_function("!document.querySelector('#trResult').innerText.startsWith('running')", timeout=300000)
+        r = page.inner_text("#trResult")
+        check("get_agents_combined runs", "davinci" in r.lower() or "comfyui" in r.lower(), r[:80].replace("\n", " "))
+
         print("T2 wrong-args friendly validation (the name=... bug)")
         page.fill("#trSearch", "get_skills_combined")
         page.wait_for_timeout(300)
