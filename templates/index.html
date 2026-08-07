@@ -421,24 +421,53 @@
         <button class="btn ghost" onclick="loadSources()">Refresh</button>
         <span id="srcCount" style="color:var(--muted);font-size:12px"></span>
       </div>
+      <details style="margin:12px 0; border:1px solid var(--border); border-radius:10px; padding:10px 14px; background:var(--panel2)">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px;font-weight:600">＋ Add Source (for future discoveries)</summary>
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label>Name (slug)</label>
+            <input id="srcName" placeholder="e.g. awesome-claude-skills">
+            <label>URL</label>
+            <input id="srcUrl" placeholder="https://github.com/owner/repo or https://site.com">
+          </div>
+          <div>
+            <label>Type</label>
+            <select id="srcType">
+              <option value="github">github</option>
+              <option value="gitlab">gitlab</option>
+              <option value="marketplace">marketplace / website</option>
+              <option value="other">other</option>
+            </select>
+            <label>Purpose</label>
+            <select id="srcPurpose">
+              <option value="skills">Skills</option>
+              <option value="mcp">MCP Servers</option>
+              <option value="agents">Agents</option>
+            </select>
+            <div style="margin-top:10px"><button class="btn" onclick="addSourceManual()">Add Source</button></div>
+          </div>
+        </div>
+      </details>
       <div style="overflow:auto; max-height:62vh">
         <table id="sourcesTable">
           <thead><tr>
             <th class="sortable" data-key="name">Name <span class="caret"></span></th>
-            <th class="sortable" data-key="type" style="width:110px">Type <span class="caret"></span></th>
-            <th class="sortable" data-key="skills_found" style="width:90px">Skills <span class="caret"></span></th>
-            <th class="sortable" data-key="last_checked" style="width:150px">Last Checked <span class="caret"></span></th>
-            <th style="width:90px">Status</th>
-            <th style="width:130px">URL</th>
+            <th class="sortable" data-key="type" style="width:100px">Type <span class="caret"></span></th>
+            <th class="sortable" data-key="purpose" style="width:90px">Purpose <span class="caret"></span></th>
+            <th class="sortable" data-key="skills_found" style="width:90px">Items Found <span class="caret"></span></th>
+            <th class="sortable" data-key="last_checked" style="width:140px">Last Checked <span class="caret"></span></th>
+            <th style="width:80px">Status</th>
+            <th style="width:120px">URL</th>
             <th style="width:110px"></th>
           </tr></thead>
-          <tbody><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+          <tbody><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
       <p style="color:var(--muted);font-size:12px;margin-top:10px">
         These are the websites / GitHub / GitLab repos the discovery pipeline checks.
-        New sources are added automatically when research or discovery finds skill repos;
-        you can disable, re-enable or remove them here.
+        <b>Purpose</b> says what discovery looks for there: skills (SKILL.md files),
+        MCP servers or AI agents. New sources are added automatically when research or
+        discovery finds them; you can also add, disable, re-enable or remove them here.
       </p>
     </div>
   </section>
@@ -1110,21 +1139,39 @@ function sortSources() {
 function renderSources() {
   const tb = $("sourcesTable").querySelector("tbody");
   $("srcCount").textContent = allSources.length + " sources";
-  if (!allSources.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">No sources match</td></tr>'; return; }
+  if (!allSources.length) { tb.innerHTML = '<tr><td colspan="8" class="empty">No sources match</td></tr>'; return; }
   sortSources();
-  tb.innerHTML = allSources.map(s => `
-    <tr>
+  const purposeColors = { skills: "rgba(79,140,255,.15)", mcp: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
+  const purposeColor = { skills: "var(--accent)", mcp: "var(--violet)", agents: "var(--warn)" };
+  tb.innerHTML = allSources.map(s => {
+    const p = s.purpose || "skills";
+    return `<tr>
       <td><span class="name">${esc(s.name)}</span></td>
       <td><span class="cat">${esc(s.type)}</span></td>
+      <td><span class="cat" style="background:${purposeColors[p]};color:${purposeColor[p]}">${esc(p)}</span></td>
       <td class="desc" style="color:var(--muted);font-size:12px">${s.skills_found ?? 0}</td>
       <td class="desc" style="color:var(--muted);font-size:12px">${s.last_checked ? new Date(s.last_checked).toLocaleString() : "never"}</td>
       <td><span class="cat" style="${s.enabled ? 'color:var(--accent2);border-color:rgba(110,231,183,.4)' : 'color:var(--danger);border-color:rgba(248,113,113,.4)'}">${s.enabled ? "enabled" : "disabled"}</span></td>
-      <td><a href="${esc(s.url || "")}" target="_blank" style="color:var(--accent);font-size:12px">${esc((s.url || "").replace("https://", "").slice(0, 45))}</a></td>
+      <td><a href="${esc(s.url || "")}" target="_blank" style="color:var(--accent);font-size:12px">${esc((s.url || "").replace("https://", "").slice(0, 40))}</a></td>
       <td>
         <button class="btn ghost sm" onclick="toggleSource('${esc(s.name)}')">${s.enabled ? "Disable" : "Enable"}</button>
         <button class="btn danger sm" onclick="removeSource('${esc(s.name)}')">Del</button>
       </td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
+}
+async function addSourceManual() {
+  const name = $("srcName").value.trim(), url = $("srcUrl").value.trim();
+  if (!name || !url) { toast("name and url required", "error"); return; }
+  try {
+    const r = await api("/api/sources", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, url, type: $("srcType").value, purpose: $("srcPurpose").value }) });
+    if (r.added) {
+      toast(`Source added (${r.purpose}): ${r.name}`);
+      $("srcName").value = $("srcUrl").value = "";
+      loadSources(); loadDiscoveryStatus(); loadStatus();
+    } else toast(r.error || "failed", "error");
+  } catch (e) { toast(e.message, "error"); }
 }
 async function loadSources() {
   const q = encodeURIComponent($("srcSearch").value.trim());

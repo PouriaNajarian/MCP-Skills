@@ -1106,6 +1106,26 @@ def agent_detail(name: str):
     return jsonify(item)
 
 
+@app.post("/api/sources")
+def add_source_api():
+    """Manually register a source for future discovery runs."""
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    url = (data.get("url") or "").strip()
+    if not name or not url:
+        return jsonify({"error": "name and url are required"}), 400
+    stype = (data.get("type") or "marketplace").strip() or "marketplace"
+    purpose = (data.get("purpose") or "skills").strip() or "skills"
+    if purpose not in ("skills", "mcp", "agents"):
+        return jsonify({"error": "purpose must be skills, mcp or agents"}), 400
+    sources = discover.load_sources()
+    if any(s["name"].lower() == name.lower() for s in sources):
+        return jsonify({"error": f"source '{name}' already exists"}), 409
+    added = discover.add_source(sources, name, url, stype, purpose=purpose)
+    srv.emit_event("source_added_manual", name=name, url=url, type=stype, purpose=purpose)
+    return jsonify({"added": added, "name": name, "purpose": purpose, "type": stype})
+
+
 @app.get("/api/sources/types")
 def source_types():
     """Distinct source types (github, gitlab, marketplace, ...)."""
