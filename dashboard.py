@@ -1,0 +1,1213 @@
+"""MCP Skills Dashboard.
+
+A local web dashboard for the mcp-skills server: live activity feed,
+skill browsing/search, manual skill creation, file upload (SKILL.md / zip),
+paste-content form, test query tool, and sync controls.
+
+Run:
+    python dashboard.py            # http://127.0.0.1:8787
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import zipfile
+from pathlib import Path
+
+from flask import Flask, Response, jsonify, render_template, request
+
+BASE_DIR = Path(__file__).parent
+import sys  # noqa: E402
+
+sys.path.insert(0, str(BASE_DIR))
+import mcp_skills_server as srv  # noqa: E402
+
+app = Flask(__name__)
+
+_sync_thread_started = False
+_sync_lock = threading.Lock()
+
+
+def _sanitize_name(name: str) -> str:
+    clean = re.sub(r"[^a-z0-9-]+", "-", name.strip().lower()).strip("-")
+    return clean or "unnamed-skill"
+
+
+def _parse_markdown(content: str) -> tuple[str, str]:
+    """Return (name, description) from SKILL.md frontmatter."""
+    meta = srv._parse_frontmatter(content)
+    name = (meta.get("name") or "").strip()
+    description = (meta.get("description") or "").strip()
+    return name, description
+
+
+def _write_skill_files(name: str, description: str) -> list[str]:
+    frontmatter = (
+        "---\n"
+        f"name: {name}\n"
+        f"description: {description}\n"
+        "---\n"
+    )
+    written = []
+    for target in (srv.SKILLS_DIR, srv.CLAUDE_SKILLS_DIR):
+        try:
+            folder = target / name
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "SKILL.md").write_text(frontmatter, encoding="utf-8")
+            written.append(str(folder))
+        except OSError as exc:
+            srv.emit_event("error", action="write_skill", target=str(target), error=str(exc))
+    return written
+
+
+def _start_sync_if_needed() -> None:
+    global _sync_thread_started
+    if not _sync_thread_started:
+        _sync_thread_started = True
+        threading.Thread(target=_background_sync, daemon=True).start()
+
+
+def _background_sync() -> None:
+    try:
+        with _sync_lock:
+            srv._ensure_synced()
+    except Exception as exc:  # noqa: BLE001
+        srv.emit_event("error", action="startup_sync", error=str(exc))
+
+
+# ---------------------------------------------------------------------------
+# Pages
+# ---------------------------------------------------------------------------
+
+
+@app.get("/")
+def index():
+    return render_template("index.html")
+
+
+# ---------------------------------------------------------------------------
+# Status / sync
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/status")
+def status():
+    _start_sync_if_needed()
+    try:
+        return jsonify(srv.status())
+    except Exception as exc:  # noqa: BLE001
+        return jsonify({"error": str(exc)}), 500
+
+
+@app.post("/api/sync")
+def sync_now():
+    with _sync_lock:
+        stats = srv._sync_db()
+    return jsonify(stats)
+
+
+# ---------------------------------------------------------------------------
+# Skills CRUD
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/skills")
+def list_skills():
+    _start_sync_if_needed()
+    category = request.args.get("category", "").strip()
+    q = request.args.get("q", "").strip().lower()
+    skills = srv._load_catalog()
+    if category:
+        skills = [s for s in skills if s.get("category", "") == category]
+    if q:
+        skills = [
+            s for s in skills
+            if q in s["name"].lower() or q in (s.get("description", "") or "").lower()
+        ]
+    return jsonify(skills)
+
+
+@app.get("/api/skills/<name>/similar")
+def similar_skills(name: str):
+    """Skills related to the given skill (vector similarity)."""
+    return jsonify(srv.similar_skills(name, limit=8))
+
+
+@app.get("/api/skills/<name>")
+def skill_detail(name: str):
+    skill = srv.get_skill(name)
+    if skill is None:
+        return jsonify({"error": f"skill '{name}' not found"}), 404
+    content = ""
+    source = skill.get("source", "")
+    if source:
+        path = BASE_DIR / source
+        if path.is_file():
+            content = path.read_text(encoding="utf-8", errors="replace")
+    return jsonify({**skill, "file_content": content})
+
+
+@app.post("/api/skills")
+def add_skill():
+    data = request.get_json(silent=True) or {}
+    name = _sanitize_name(data.get("name", ""))
+    description = (data.get("description", "") or "").strip()
+    category = (data.get("category", "") or "").strip() or "general"
+    if not name:
+        return jsonify({"error": "name is required"}), 400
+    if not description:
+        return jsonify({"error": "description is required"}), 400
+    return jsonify(srv.add_skill(name=name, description=description, category=category))
+
+
+@app.post("/api/skills/paste")
+def paste_skill():
+    """Add a skill from pasted full markdown (with frontmatter)."""
+    data = request.get_json(silent=True) or {}
+    content = (data.get("content") or "").strip()
+    if not content:
+        return jsonify({"error": "content is required"}), 400
+    name, description = _parse_markdown(content)
+    if not name:
+        name = _sanitize_name(data.get("fallback_name", ""))
+    if not name or not description:
+        return jsonify(
+            {
+                "error": "could not parse frontmatter - need 'name:' and 'description:' fields",
+                "parsed_name": name,
+            }
+        ), 400
+    written = _write_skill_files(name, description)
+    stats = srv._sync_db()
+    srv.emit_event("skill_added", name=name, via="paste", description=description[:120])
+    return jsonify({"name": name, "written_to": written, "sync": stats})
+
+
+@app.post("/api/skills/upload")
+def upload_skills():
+    """Upload one .md file or a .zip of SKILL.md files."""
+    if "file" not in request.files:
+        return jsonify({"error": "no file uploaded"}), 400
+    file = request.files["file"]
+    filename = (file.filename or "").lower()
+    raw = file.read()
+
+    added: list[dict[str, str]] = []
+    errors: list[str] = []
+
+    def ingest(content: bytes, display_name: str) -> None:
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError:
+            errors.append(f"{display_name}: not valid UTF-8")
+            return
+        name, description = _parse_markdown(text)
+        if not name:
+            name = _sanitize_name(Path(display_name).stem)
+        if not name:
+            errors.append(f"{display_name}: could not derive a skill name")
+            return
+        if name.lower() in {s["name"].lower() for s in srv._load_catalog()}:
+            errors.append(f"{display_name}: skill '{name}' already exists")
+            return
+        written = _write_skill_files(name, description or "Skill uploaded from dashboard.")
+        added.append({"name": name, "written_to": written})
+
+    if filename.endswith(".zip"):
+        try:
+            with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+                for info in zf.infolist():
+                    if info.is_dir() or not info.filename.lower().endswith((".md", ".markdown")):
+                        continue
+                    try:
+                        ingest(zf.read(info), Path(info.filename).name)
+                    except (KeyError, RuntimeError) as exc:
+                        errors.append(f"{info.filename}: {exc}")
+        except zipfile.BadZipFile:
+            return jsonify({"error": "invalid zip file"}), 400
+    elif filename.endswith((".md", ".markdown", ".txt")):
+        ingest(raw, filename)
+    else:
+        return jsonify({"error": "unsupported file type - use .md, .markdown, .txt or .zip"}), 400
+
+    stats = srv._sync_db() if added else {}
+    for item in added:
+        srv.emit_event("skill_added", name=item["name"], via="upload")
+    return jsonify({"added": added, "errors": errors, "sync": stats})
+
+
+@app.delete("/api/skills/<name>")
+def delete_skill(name: str):
+    target = _sanitize_name(name)
+    removed = []
+    for folder in (srv.SKILLS_DIR / target, srv.CLAUDE_SKILLS_DIR / target):
+        if folder.is_dir():
+            import shutil
+
+            shutil.rmtree(folder, ignore_errors=True)
+            removed.append(str(folder))
+    stats = srv._sync_db()
+    srv.emit_event("skill_deleted", name=target, via="dashboard")
+    return jsonify({"name": target, "removed": removed, "sync": stats})
+
+
+@app.get("/api/categories")
+def categories():
+    return jsonify(srv.list_categories())
+
+
+# ---------------------------------------------------------------------------
+# Query tool
+# ---------------------------------------------------------------------------
+
+
+@app.post("/api/query")
+def run_query():
+    data = request.get_json(silent=True) or {}
+    task = (data.get("task") or "").strip()
+    limit = int(data.get("limit", 5))
+    catalog = str(data.get("catalog") or "skills")
+    if not task:
+        return jsonify({"error": "task is required"}), 400
+    t0 = time.time()
+
+    if catalog in ("workflows", "mcpservers", "agents"):
+        results = [
+            {**item, "relevance": round(score, 3), "ranking": "vector", "catalog": catalog}
+            for item, score in srv._search_kind(catalog, task, limit)
+        ]
+        return jsonify({"results": results, "elapsed_ms": round((time.time() - t0) * 1000),
+                        "catalog": catalog, "used_llm": False})
+
+    if catalog == "all":
+        out = {}
+        out["skills"] = [
+            {**s, "relevance": round(sc, 3), "catalog": "skills"}
+            for s, sc in srv._vector_search(task, limit)
+        ]
+        for kind in ("workflows", "mcpservers", "agents"):
+            out[kind] = [
+                {**i, "relevance": round(sc, 3), "catalog": kind}
+                for i, sc in srv._search_kind(kind, task, limit)
+            ]
+        return jsonify({"results": out, "elapsed_ms": round((time.time() - t0) * 1000),
+                        "catalog": "all", "used_llm": False})
+
+    mode = str(data.get("mode") or ("llm" if data.get("use_llm") else "vector"))
+    if mode not in ("vector", "llm", "combined"):
+        return jsonify({"error": f"unknown mode '{mode}' - use vector, llm or combined"}), 400
+    if mode == "llm":
+        results = srv.get_skills_llm(task, limit=limit)
+    elif mode == "combined":
+        results = srv.get_skills_combined(task, limit=limit)
+    else:
+        results = srv.get_skills_vector(task, limit=limit)
+    return jsonify(
+        {
+            "results": results,
+            "elapsed_ms": round((time.time() - t0) * 1000),
+            "mode": mode,
+            "used_llm": mode in ("llm", "combined"),
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Skill discovery (daily pipeline)
+# ---------------------------------------------------------------------------
+
+sys.path.insert(0, str(BASE_DIR))
+import discover  # noqa: E402
+
+_discovery_running = False
+
+
+@app.post("/api/discovery")
+def discovery_run():
+    """Run the discovery pipeline in the background (--force)."""
+    global _discovery_running
+    if _discovery_running:
+        return jsonify({"error": "discovery already running"}), 409
+    body = request.get_json(silent=True) or {}
+    force = bool(body.get("force", True))
+    _discovery_running = True
+
+    def job():
+        try:
+            discover.run_discovery(dry_run=False, force=force)
+        except Exception as exc:  # noqa: BLE001
+            srv.emit_event("discovery_error", phase="dashboard", error=str(exc)[:200])
+        finally:
+            global _discovery_running
+            _discovery_running = False
+
+    threading.Thread(target=job, daemon=True).start()
+    return jsonify({"started": True, "force": force})
+
+
+@app.get("/api/discovery/status")
+def discovery_status():
+    state = discover.load_state()
+    sources = discover.load_sources()
+    return jsonify(
+        {
+            "state": state,
+            "sources": len(sources),
+            "sources_enabled": sum(1 for s in sources if s.get("enabled", True)),
+            "running": _discovery_running,
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# MCP info (dashboard "MCP" tab)
+# ---------------------------------------------------------------------------
+
+
+def _mcp_tools_sync() -> list[dict]:
+    """Introspect the FastMCP tool registry (list_tools is async)."""
+    import asyncio
+
+    async def go():
+        tools = await srv.mcp.list_tools()
+        return [
+            {
+                "name": t.name,
+                "description": (t.description or "").strip(),
+                "parameters": t.parameters or {},
+            }
+            for t in tools
+        ]
+
+    try:
+        return asyncio.run(go())
+    except Exception as exc:  # noqa: BLE001
+        return [{"name": "error", "description": str(exc)[:200], "parameters": {}}]
+
+
+def _mcp_resources_sync() -> dict:
+    """Introspect resource URIs (static + templates)."""
+    import asyncio
+
+    async def go():
+        static = [str(r.uri) for r in await srv.mcp.list_resources()]
+        templates = ["mcp-skills://skills/{name}"]
+        return {"static": static, "templates": templates}
+
+    try:
+        return asyncio.run(go())
+    except Exception as exc:  # noqa: BLE001
+        return {"static": [], "templates": [], "error": str(exc)[:120]}
+
+
+@app.get("/api/mcp/info")
+def mcp_info():
+    """Everything an agent/user needs to use the MCP server."""
+    configs = {}
+    for label, path in (
+        ("opencode.json", BASE_DIR / "opencode.json"),
+        (".cascade/mcp.json", BASE_DIR / ".cascade" / "mcp.json"),
+    ):
+        try:
+            configs[label] = path.read_text(encoding="utf-8")
+        except OSError:
+            configs[label] = ""
+
+    state = discover.load_state() if "discover" in sys.modules else {}
+    return jsonify(
+        {
+            "server_name": srv.mcp.name,
+            "server_version": getattr(srv.mcp, "version", None),
+            "server_script": str(BASE_DIR / "mcp_skills_server.py"),
+            "tools": _mcp_tools_sync(),
+            "resources": _mcp_resources_sync(),
+            "http_transport": {
+                "enabled": "mcp_skills_server" in sys.modules and False,
+                "command": "python mcp_skills_server.py --http",
+                "endpoint": "http://127.0.0.1:8788/mcp",
+                "note": "Run the command to expose the same MCP server over streamable HTTP "
+                "for remote/browser-based clients (Cascade, other machines, ...).",
+            },
+            "research": {
+                "enabled": srv.RESEARCH_ENABLED,
+                "cooldown_s": srv.RESEARCH_COOLDOWN,
+                "budget_s": srv.RESEARCH_BUDGET,
+                "max_new": srv.RESEARCH_MAX_NEW,
+                "how": "Every skill request first runs live research: DeepSeek plans "
+                "the search, GitHub + web fetches gather candidates, DeepSeek selects, "
+                "new skills are written and indexed, then the requested ranking runs.",
+            },
+            "health": srv.skill_health(),
+            "configs": configs,
+            "stats": {
+                "catalog_size": len(srv._load_catalog()),
+                "last_discovery": state.get("last_run_date"),
+                "events_file": str(srv.EVENTS_FILE),
+            },
+            "agent_flow": [
+                "1. Agent receives a task from the user.",
+                "2. Agent calls get_skills_vector(task) for fast local ranking (~10ms), or get_skills_llm(task) for DeepSeek semantic ranking (~10-30s).",
+                "3. For the best result the agent calls get_skills_combined(task): both engines run and the results are fused with reciprocal-rank fusion.",
+                "4. Server returns ranked skills with name, category, description, relevance, engines used and LLM reasons.",
+                "5. Agent applies the returned skills, then calls get_skill(name) for the full SKILL.md.",
+            ],
+            "engines": [
+                {
+                    "name": "vector",
+                    "tool": "get_skills_vector",
+                    "speed": "~10ms",
+                    "how": "chromadb cosine search (top-50 pool) re-ranked with word-level BM25 + phrase matching + name boost. Best lexical recall.",
+                },
+                {
+                    "name": "llm",
+                    "tool": "get_skills_llm",
+                    "speed": "~10-30s",
+                    "how": "full catalog sent to DeepSeek (deepseek-v4-flash) which returns the most semantically relevant skills with reasons. Best for semantic/ambiguous tasks.",
+                },
+                {
+                    "name": "combined",
+                    "tool": "get_skills_combined",
+                    "speed": "~30-60s",
+                    "how": "ALWAYS runs live research first (new skills found+indexed), then the local index produces candidates which are INJECTED into DeepSeek for corrective validation (related vs noise), plus DeepSeek's own picks from the full catalog. Final list tagged with engines and correction flags.",
+                },
+            ],
+            "discovery": {
+                "how": "MCP clients call tools/list at connect time - tool names + descriptions are injected into the agent's context, so the agent 'sees' the callable functions. Prompts and resources are additional discoverable surfaces.",
+                "prompts": ["skill-discovery"],
+                "resources": ["mcp-skills://help"],
+                "help_tool": "get_help",
+                "tool_descriptions_count": 11,
+            },
+            "example_calls": [
+                {
+                    "label": "Fast local ranking",
+                    "code": 'get_skills_vector({"task": "deploy a fastapi app to azure", "limit": 5})',
+                },
+                {
+                    "label": "Semantic ranking (DeepSeek)",
+                    "code": 'get_skills_llm({"task": "make a powerpoint presentation about sales", "limit": 5})',
+                },
+                {
+                    "label": "Integrated / combined ranking",
+                    "code": 'get_skills_combined({"task": "compare competitors for my saas product", "limit": 5})',
+                },
+                {
+                    "label": "Full skill instructions",
+                    "code": 'get_skill({"name": "banner-design"})',
+                },
+            ],
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Health page
+# ---------------------------------------------------------------------------
+
+_DASH_STARTED = time.time()
+_probe_cache: dict | None = None
+_probe_cache_at: float = 0.0
+
+
+def _probe_stdio_server() -> dict:
+    """Spawn the real MCP server over stdio and verify initialize + tools/list."""
+    global _probe_cache, _probe_cache_at
+    now = time.time()
+    if _probe_cache is not None and now - _probe_cache_at < 60:
+        return _probe_cache
+    import asyncio
+    import subprocess as sp
+
+    result = {"ok": False, "tools": 0, "latency_ms": 0, "error": ""}
+    t0 = time.time()
+    try:
+        proc = sp.Popen(
+            ["python", str(BASE_DIR / "mcp_skills_server.py")],
+            stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.DEVNULL,
+            text=True, encoding="utf-8", errors="replace", bufsize=1,
+        )
+
+        async def handshake():
+            import json as j
+
+            def write(msg):
+                proc.stdin.write(j.dumps(msg) + "\n")
+                proc.stdin.flush()
+
+            async def read_until(mid, deadline=12):
+                import asyncio as aio
+
+                while True:
+                    try:
+                        line = await aio.wait_for(
+                            aio.to_thread(proc.stdout.readline), timeout=min(deadline, 12)
+                        )
+                    except (aio.TimeoutError, EOFError):
+                        return None
+                    if not line:
+                        return None
+                    try:
+                        resp = j.loads(line)
+                    except j.JSONDecodeError:
+                        continue
+                    if resp.get("id") == mid:
+                        return resp
+                    if resp.get("method", "").startswith("notifications"):
+                        continue
+
+            write({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+                "protocolVersion": "2024-11-05", "capabilities": {},
+                "clientInfo": {"name": "health-check", "version": "1.0"}}})
+            await read_until(1)
+            write({"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}})
+            write({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
+            resp = await read_until(2)
+            if resp is None:
+                return 0
+            return len(resp.get("result", {}).get("tools", []))
+
+        tools = asyncio.run(asyncio.wait_for(handshake(), timeout=15))
+        result["ok"] = True
+        result["tools"] = tools
+    except Exception as exc:  # noqa: BLE001
+        result["error"] = str(exc)[:150]
+    finally:
+        try:
+            proc.terminate()
+        except Exception:  # noqa: BLE001
+            pass
+    result["latency_ms"] = round((time.time() - t0) * 1000)
+    _probe_cache = result
+    _probe_cache_at = time.time()
+    return result
+
+
+def _scheduled_task_info() -> dict:
+    proc = subprocess.run(
+        ["schtasks", "/query", "/tn", "MCP-Skills-Discovery", "/v", "/fo", "list"],
+        capture_output=True, text=True, timeout=30,
+    )
+    info: dict = {}
+    for line in (proc.stdout + proc.stderr).splitlines():
+        if ":" in line:
+            key, _, val = line.partition(":")
+            key = key.strip().lower()
+            val = val.strip()
+            if key in ("taskname", "status", "last run time", "last result", "next run time"):
+                info[key] = val
+    return info
+
+
+def _system_info() -> dict:
+    import shutil
+
+    import psutil
+
+    mem = psutil.virtual_memory()
+    disk = shutil.disk_usage(str(BASE_DIR))
+    try:
+        cpu = psutil.cpu_percent(interval=0.3)
+    except Exception:  # noqa: BLE001
+        cpu = None
+    return {
+        "cpu_percent": cpu,
+        "cpu_count": os.cpu_count(),
+        "memory_percent": round(mem.percent, 1),
+        "memory_gb": round(mem.total / 1024 ** 3, 1),
+        "disk_percent": round(100.0 * disk.used / disk.total, 1),
+        "disk_free_gb": round(disk.free / 1024 ** 3, 1),
+        "hostname": os.environ.get("COMPUTERNAME", "unknown"),
+        "python": sys.version.split()[0],
+    }
+
+
+@app.get("/api/health")
+def health():
+    """Full health report: MCP server, services, scheduler, system."""
+    now = time.time()
+
+    # recent errors from the event log
+    errors = []
+    try:
+        lines = srv.EVENTS_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+        for line in lines[-400:]:
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if ev.get("kind") == "error" and now - ev.get("t", 0) < 86400:
+                errors.append({"at": ev.get("t"), "source": ev.get("action", ""), "detail": str(ev.get("error", ""))[:150]})
+    except OSError:
+        pass
+
+    state = discover.load_state()
+    sources = discover.load_sources()
+    try:
+        chroma_size_mb = round(
+            sum(f.stat().st_size for f in (BASE_DIR / ".chroma").rglob("*") if f.is_file()) / 1024 ** 2, 1
+        )
+    except OSError:
+        chroma_size_mb = 0
+
+    stdio_probe = _probe_stdio_server()
+    st = srv.status()
+    research = research_status().get_json()
+    return jsonify(
+        {
+            "mcp_server": {
+                "in_process": True,
+                "name": srv.mcp.name,
+                "tools": len(_mcp_tools_sync()),
+                "catalog_size": st["catalog_size"],
+                "indexed_skills": st["indexed_skills"],
+                "embedder": st["embedder"],
+                "embedder_model": st["embedder_model"],
+                "chroma_dir": st["chroma_dir"],
+                "chroma_size_mb": chroma_size_mb,
+                "events_file": str(srv.EVENTS_FILE),
+                "last_sync_event": None,
+                "stdio_probe": stdio_probe,
+            },
+            "services": {
+                "dashboard": {
+                    "pid": os.getpid(),
+                    "uptime_s": round(now - _DASH_STARTED),
+                    "port": 8787,
+                    "started_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(_DASH_STARTED)),
+                },
+                "discovery": {
+                    "last_run_date": state.get("last_run_date"),
+                    "ran_at": state.get("ran_at"),
+                    "last_added": state.get("added", 0),
+                    "sources_tracked": len(sources),
+                    "sources_enabled": sum(1 for s in sources if s.get("enabled", True)),
+                    "running": _discovery_running,
+                },
+                "scheduled_task": _scheduled_task_info(),
+            },
+            "research": {
+                "enabled": research.get("enabled"),
+                "cooldown_s": research.get("cooldown_s"),
+                "budget_s": research.get("budget_s"),
+                "max_new": research.get("max_new"),
+                "today_runs": research.get("today_runs", 0),
+                "today_added": research.get("today_added", 0),
+                "last_added": research.get("last_added", []),
+            },
+            "system": _system_info(),
+            "recent_errors_24h": errors[-20:],
+        }
+    )
+
+
+@app.get("/api/research/status")
+def research_status():
+    """Live research configuration + last run summary (from the event log)."""
+    last_done = None
+    last_added = []
+    today_runs = 0
+    today_added = 0
+    try:
+        lines = srv.EVENTS_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+        today = time.strftime("%Y-%m-%d")
+        for line in lines[-600:]:
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if ev.get("kind") == "research_done":
+                stamp = time.strftime("%Y-%m-%d", time.localtime(ev.get("t", 0)))
+                if stamp == today:
+                    today_runs += 1
+                    today_added += len(ev.get("added") or [])
+                last_done = ev
+                last_added = [a.get("name") for a in (ev.get("added") or [])]
+            elif ev.get("kind") == "research_skill_added":
+                pass
+    except OSError:
+        pass
+    return jsonify(
+        {
+            "enabled": srv.RESEARCH_ENABLED,
+            "cooldown_s": srv.RESEARCH_COOLDOWN,
+            "budget_s": srv.RESEARCH_BUDGET,
+            "max_new": srv.RESEARCH_MAX_NEW,
+            "today_runs": today_runs,
+            "today_added": today_added,
+            "last_run": last_done,
+            "last_added": last_added,
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Manual skill discovery (frontend "Discover new skills" box)
+# ---------------------------------------------------------------------------
+
+import queue as queue_mod  # noqa: E402
+import uuid  # noqa: E402
+
+_discover_queue: "queue_mod.Queue[dict]" = queue_mod.Queue()
+_discover_worker_started = False
+_discover_current: dict | None = None
+_discover_results: dict[str, dict] = {}
+_worker_lock = threading.Lock()
+_current_lock = threading.Lock()
+
+
+def _discover_worker() -> None:
+    """Process discovery tasks FIFO. Never exits; daemon thread."""
+    global _discover_current
+    while True:
+        item = _discover_queue.get()
+        if item is None:
+            break
+        task_id = item["id"]
+        with _current_lock:
+            _discover_current = {
+                "task_id": task_id,
+                "task": item["task"],
+                "started_at": time.time(),
+            }
+        try:
+            result = discover.research_task(
+                item["task"],
+                budget_s=item["budget_s"],
+                max_new=item["max_new"],
+            )
+            result["task_id"] = task_id
+            with _current_lock:
+                _discover_results[task_id] = result
+                # keep memory bounded
+                while len(_discover_results) > 25:
+                    _discover_results.pop(next(iter(_discover_results)))
+        except Exception as exc:  # noqa: BLE001
+            srv.emit_event("discovery_error", phase="dashboard-discover", error=str(exc)[:200])
+            with _current_lock:
+                _discover_results[task_id] = {"task_id": task_id, "error": str(exc)[:300]}
+        finally:
+            with _current_lock:
+                _discover_current = None
+        _discover_queue.task_done()
+
+
+def _ensure_worker() -> None:
+    global _discover_worker_started
+    with _worker_lock:
+        if not _discover_worker_started:
+            _discover_worker_started = True
+            threading.Thread(target=_discover_worker, daemon=True).start()
+
+
+@app.post("/api/discover")
+def discover_now():
+    """Queue an on-demand research task and return current queue state.
+
+    If a discovery run is already in progress, the new task is queued and the
+    response includes the CURRENTLY RUNNING task's data + queue position;
+    tasks run FIFO and continue automatically. Poll /api/discover/status
+    with ?task_id= until the result is ready.
+    """
+    data = request.get_json(silent=True) or {}
+    task = (data.get("task") or "").strip()
+    budget = float(data.get("budget_s", 60))
+    max_new = int(data.get("max_new", 5))
+    if not task:
+        return jsonify({"error": "task is required"}), 400
+
+    task_id = uuid.uuid4().hex[:10]
+    queued_count = _discover_queue.qsize()
+    _discover_queue.put(
+        {"id": task_id, "task": task, "budget_s": budget, "max_new": max_new}
+    )
+    _ensure_worker()
+    with _current_lock:
+        current = _discover_current
+    return jsonify(
+        {
+            "queued": True,
+            "task_id": task_id,
+            "task": task,
+            "position": queued_count + 1,
+            "current": current,
+            "queue_length": queued_count,
+        }
+    )
+
+
+@app.get("/api/discover/status")
+def discover_status():
+    """Status of queued/running discovery tasks.
+
+    ?task_id=<id>  -> {done, result?, position?, current?}
+    (no param)     -> {current, queue_length, recent_results}
+    """
+    task_id = request.args.get("task_id", "").strip()
+    if task_id:
+        result = _discover_results.get(task_id)
+        if result is not None:
+            return jsonify({"done": True, "result": result})
+        # still queued or running: report position
+        items = list(_discover_queue.queue)
+        position = next(
+            (i + 1 for i, it in enumerate(items) if it["id"] == task_id), None
+        )
+        with _current_lock:
+            current = _discover_current
+        if current and current.get("task_id") == task_id:
+            position = 0  # running right now
+        return jsonify(
+            {
+                "done": False,
+                "position": position,
+                "current": current,
+                "queue_length": _discover_queue.qsize(),
+            }
+        )
+    with _current_lock:
+        current = _discover_current
+        recent = list(_discover_results.items())[-5:]
+    return jsonify(
+        {
+            "current": current,
+            "queue_length": _discover_queue.qsize(),
+            "recent_results": [r for _, r in recent],
+        }
+    )
+
+
+@app.get("/api/sources")
+def list_sources():
+    """Skill sources (websites/repos) tracked for discovery, with filtering."""
+    sources = discover.load_sources()
+    q = request.args.get("q", "").strip().lower()
+    stype = request.args.get("type", "").strip()
+    purpose = request.args.get("purpose", "").strip()
+    enabled_only = request.args.get("enabled", "").strip()
+    out = []
+    for s in sources:
+        if stype and s.get("type", "") != stype:
+            continue
+        if purpose and s.get("purpose", "skills") != purpose:
+            continue
+        if enabled_only == "1" and not s.get("enabled", True):
+            continue
+        if enabled_only == "0" and s.get("enabled", True):
+            continue
+        if q and q not in (s.get("name", "") + " " + s.get("url", "")).lower():
+            continue
+        out.append(s)
+    return jsonify(out)
+
+
+# --- workflows catalog ---
+
+
+@app.get("/api/workflows")
+def list_workflows():
+    items = srv.list_workflows(request.args.get("category", "").strip() or None)
+    q = request.args.get("q", "").strip().lower()
+    if q:
+        items = [i for i in items if q in (i.get("name", "") + " " + i.get("description", "")).lower()]
+    return jsonify(items)
+
+
+@app.get("/api/workflows/categories")
+def workflow_categories():
+    return jsonify(srv.list_workflow_categories())
+
+
+@app.get("/api/workflows/<name>")
+def workflow_detail(name: str):
+    wf = srv.get_workflow(name)
+    if wf is None:
+        return jsonify({"error": "workflow not found"}), 404
+    return jsonify(wf)
+
+
+@app.post("/api/workflows")
+def create_workflow_api():
+    data = request.get_json(silent=True) or {}
+    task = (data.get("task") or "").strip()
+    if not task:
+        return jsonify({"error": "task is required"}), 400
+    steps = data.get("steps")
+    wf = srv.create_workflow(task, name=data.get("name"), steps=steps or None, save=True)
+    return jsonify(wf)
+
+
+# --- MCP servers catalog ---
+
+
+@app.get("/api/mcpservers")
+def list_mcp_servers():
+    q = request.args.get("q", "").strip()
+    items = srv.search_mcp_servers(
+        q or None,
+        platform=request.args.get("platform", "").strip() or None,
+        ide=request.args.get("ide", "").strip() or None,
+        category=request.args.get("category", "").strip() or None,
+        limit=300,
+    )
+    if q:
+        # substring filter (name/description/keywords) like the skills search
+        ql = q.lower()
+        exact = [
+            i for i in items
+            if ql in i.get("name", "").lower()
+            or ql in i.get("description", "").lower()
+            or any(ql in (k or "").lower() for k in i.get("keywords", []) or [])
+            or ql in i.get("category", "").lower()
+        ]
+        if exact:
+            items = exact
+    return jsonify(items)
+
+
+@app.post("/api/mcpservers")
+def add_mcp_server_api():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    if not name:
+        return jsonify({"error": "name is required"}), 400
+    result = srv.add_mcp_server(
+        name,
+        (data.get("description") or "").strip(),
+        source_url=(data.get("source_url") or "").strip(),
+        install=(data.get("install") or "").strip(),
+        platforms=data.get("platforms"),
+        ides=data.get("ides"),
+        category=(data.get("category") or "general").strip(),
+        keywords=data.get("keywords"),
+    )
+    return jsonify(result)
+
+
+@app.get("/api/mcpservers/<name>")
+def mcp_server_detail(name: str):
+    item = srv.get_mcp_server(name)
+    if item is None:
+        return jsonify({"error": "mcp server not found"}), 404
+    return jsonify(item)
+
+
+# --- agents catalog ---
+
+
+@app.get("/api/agents")
+def list_agents():
+    q = request.args.get("q", "").strip()
+    items = srv.search_agents(
+        q or None,
+        usage_area=request.args.get("usage_area", "").strip() or None,
+        platform=request.args.get("platform", "").strip() or None,
+        category=request.args.get("category", "").strip() or None,
+        limit=300,
+    )
+    if q:
+        ql = q.lower()
+        exact = [
+            i for i in items
+            if ql in i.get("name", "").lower()
+            or ql in i.get("description", "").lower()
+            or any(ql in (k or "").lower() for k in i.get("keywords", []) or [])
+            or any(ql in (u or "").lower() for u in i.get("usage_areas", []) or [])
+            or ql in i.get("category", "").lower()
+        ]
+        if exact:
+            items = exact
+    return jsonify(items)
+
+
+@app.post("/api/agents")
+def add_agent_api():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    if not name:
+        return jsonify({"error": "name is required"}), 400
+    result = srv.add_agent(
+        name,
+        (data.get("description") or "").strip(),
+        usage_areas=data.get("usage_areas"),
+        platforms=data.get("platforms"),
+        install=(data.get("install") or "").strip(),
+        source_url=(data.get("source_url") or "").strip(),
+        tutorial=(data.get("tutorial") or "").strip(),
+        category=(data.get("category") or "cli-agent").strip(),
+        keywords=data.get("keywords"),
+    )
+    return jsonify(result)
+
+
+@app.get("/api/agents/usage-areas")
+def agent_usage_areas():
+    areas = sorted({
+        a for item in srv._load_kind("agents")
+        for a in (item.get("usage_areas") or [])
+    })
+    return jsonify(areas)
+
+
+@app.get("/api/agents/<name>")
+def agent_detail(name: str):
+    item = srv.get_agent(name)
+    if item is None:
+        return jsonify({"error": "agent not found"}), 404
+    return jsonify(item)
+
+
+@app.get("/api/sources/types")
+def source_types():
+    """Distinct source types (github, gitlab, marketplace, ...)."""
+    types = sorted({s.get("type", "unknown") for s in discover.load_sources()})
+    return jsonify(types)
+
+
+@app.post("/api/sources/<path:name>/toggle")
+def toggle_source(name: str):
+    """Enable/disable a tracked source."""
+    sources = discover.load_sources()
+    for s in sources:
+        if s.get("name", "").lower() == name.lower():
+            s["enabled"] = not s.get("enabled", True)
+            discover.save_sources(sources)
+            srv.emit_event("source_toggled", name=s["name"], enabled=s["enabled"])
+            return jsonify({"name": s["name"], "enabled": s["enabled"]})
+    return jsonify({"error": f"source '{name}' not found"}), 404
+
+
+@app.delete("/api/sources/<path:name>")
+def delete_source(name: str):
+    """Remove a source from the tracking list."""
+    sources = discover.load_sources()
+    remaining = [s for s in sources if s.get("name", "").lower() != name.lower()]
+    if len(remaining) == len(sources):
+        return jsonify({"error": f"source '{name}' not found"}), 404
+    discover.save_sources(remaining)
+    srv.emit_event("source_removed", name=name)
+    return jsonify({"removed": name, "remaining": len(remaining)})
+
+
+@app.get("/api/stats")
+def stats():
+    """Cross-catalog statistics for the dashboard Stats tab."""
+    from collections import Counter
+
+    skills = srv._load_catalog()
+    workflows = srv._load_kind("workflows")
+    mcps = srv._load_kind("mcpservers")
+    agents = srv._load_kind("agents")
+    sources = discover.load_sources()
+
+    def breakdown(items, field):
+        c = Counter(str(i.get(field, "?") or "?") for i in items)
+        return c.most_common(12)
+
+    # discovery/research counters from events
+    today = time.strftime("%Y-%m-%d")
+    research_runs = research_added = discovery_runs = 0
+    try:
+        for line in srv.EVENTS_FILE.read_text(encoding="utf-8", errors="replace").splitlines()[-800:]:
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            stamp = time.strftime("%Y-%m-%d", time.localtime(ev.get("t", 0)))
+            if stamp != today:
+                continue
+            if ev.get("kind") == "research_done":
+                research_runs += 1
+                research_added += len(ev.get("added") or [])
+            elif ev.get("kind") == "discovery_done":
+                discovery_runs += 1
+    except OSError:
+        pass
+
+    platforms = sorted({p for i in mcps + agents for p in (i.get("platforms") or [])})
+    ides = sorted({i for m in mcps for i in (m.get("ides") or [])})
+    usage_areas = sorted({a for x in agents for a in (x.get("usage_areas") or [])})
+    sources_purpose = dict(Counter(s.get("purpose", "skills") for s in sources))
+
+    return jsonify(
+        {
+            "counts": {
+                "skills": len(skills), "workflows": len(workflows),
+                "mcp_servers": len(mcps), "agents": len(agents),
+                "sources": len(sources),
+                "sources_by_purpose": sources_purpose,
+            },
+            "skills_by_category": breakdown(skills, "category"),
+            "workflows_by_category": breakdown(workflows, "category"),
+            "mcpservers_by_category": breakdown(mcps, "category"),
+            "agents_by_category": breakdown(agents, "category"),
+            "agents_by_usage_area": breakdown(agents, "usage_areas"),
+            "platforms": platforms,
+            "ides": ides,
+            "usage_areas": usage_areas,
+            "activity": {
+                "research_runs_today": research_runs,
+                "research_added_today": research_added,
+                "discovery_runs_today": discovery_runs,
+            },
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Live event feed (SSE over events.jsonl)
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/events")
+def events():
+    def generate():
+        offset = 0
+        while True:
+            try:
+                size = srv.EVENTS_FILE.stat().st_size
+                if size > offset:
+                    with srv.EVENTS_FILE.open("r", encoding="utf-8", errors="replace") as fh:
+                        fh.seek(offset)
+                        lines = fh.readlines()
+                    offset = fh.tell()
+                    for line in lines:
+                        line = line.strip()
+                        if line:
+                            yield f"data: {line}\n\n"
+            except OSError:
+                pass
+            yield ": keep-alive\n\n"
+            time.sleep(1)
+
+    return Response(generate(), mimetype="text/event-stream")
+
+
+@app.get("/api/events/latest")
+def latest_events():
+    """Last N events (for initial page load)."""
+    n = int(request.args.get("n", 50))
+    try:
+        lines = srv.EVENTS_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        lines = []
+    records = []
+    for line in lines[-n:]:
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return jsonify(records)
+
+
+if __name__ == "__main__":
+    srv.emit_event("dashboard_start", pid=os.getpid())
+    _start_sync_if_needed()
+    print("MCP Skills Dashboard: http://127.0.0.1:8787", flush=True)
+    app.run(host="127.0.0.1", port=8787, debug=False, threaded=True)

@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP Skills Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #12161f; --panel2: #181d29; --border: #232a3a;
+    --text: #dbe2ee; --muted: #7c8699; --accent: #4f8cff; --accent2: #6ee7b7;
+    --warn: #fbbf24; --danger: #f87171; --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--border); background: var(--panel); position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 17px; font-weight: 600; letter-spacing: .3px; }
+  header h1 span { color: var(--accent); }
+  .badge { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: var(--panel2); }
+  .badge.live { color: var(--accent2); border-color: rgba(110,231,183,.4); }
+  .badge.live .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); margin-right: 6px; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .spacer { flex: 1; }
+  nav { display: flex; gap: 4px; }
+  nav button { background: transparent; border: 0; color: var(--muted); font-size: 13px; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+  nav button:hover { color: var(--text); background: var(--panel2); }
+  nav button.active { color: var(--text); background: var(--panel2); box-shadow: inset 0 0 0 1px var(--border); }
+  main { max-width: 1280px; margin: 0 auto; padding: 22px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .card .value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+  .card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .card.accent .value { color: var(--accent); }
+  .card.green .value { color: var(--accent2); }
+  .card.violet .value { color: var(--violet); }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+  .panel h2 { font-size: 14px; margin-bottom: 14px; color: var(--text); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: var(--panel2); }
+  .name { font-weight: 600; color: var(--accent); cursor: pointer; }
+  .name:hover { text-decoration: underline; }
+  .cat { font-size: 11px; color: var(--violet); border: 1px solid rgba(167,139,250,.35); padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .desc { color: var(--muted); font-size: 12.5px; max-width: 460px; }
+  .btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn.ghost:hover { color: var(--text); }
+  .btn.danger { background: transparent; border: 1px solid rgba(248,113,113,.4); color: var(--danger); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.sm { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+  input, textarea, select { width: 100%; background: var(--panel2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 9px 12px; font-size: 13px; font-family: inherit; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+  textarea { resize: vertical; font-family: Consolas, monospace; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px; }
+  .row { display: flex; gap: 12px; align-items: flex-end; }
+  .row > div { flex: 1; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; }
+  .toolbar input { flex: 1; }
+  .toolbar select { width: 220px; }
+  .toolbar .btn { width: auto; }
+  .results { display: flex; flex-direction: column; gap: 10px; }
+  .result { display: flex; gap: 12px; align-items: flex-start; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .rank { font-size: 16px; font-weight: 700; color: var(--accent); width: 26px; text-align: center; }
+  .result .rname { font-weight: 600; }
+  .result .rcat { font-size: 11px; color: var(--violet); margin-left: 8px; }
+  .result .rrel { font-size: 11px; color: var(--muted); margin-left: 8px; }
+  .result .rdesc { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .tag { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; margin-left: 8px; }
+  .tag.vector { background: rgba(79,140,255,.15); color: var(--accent); }
+  .tag.llm { background: rgba(110,231,183,.15); color: var(--accent2); }
+  #events { background: #0a0d12; border: 1px solid var(--border); border-radius: 10px; padding: 12px; height: 460px; overflow-y: auto; font-family: Consolas, monospace; font-size: 12px; line-height: 1.7; }
+  .ev { padding: 2px 6px; border-radius: 4px; }
+  .ev .t { color: #55617a; margin-right: 8px; }
+  .ev.query { color: var(--accent); }
+  .ev.sync { color: var(--accent2); }
+  .ev.skill_added, .ev.skill_deleted { color: var(--warn); }
+  .ev.embedder, .ev.server_start, .ev.dashboard_start { color: var(--violet); }
+  .ev.error { color: var(--danger); }
+  .empty { color: var(--muted); padding: 24px; text-align: center; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--text); }
+  th.sortable .caret { opacity: .25; }
+  th.sortable.active .caret { opacity: 1; color: var(--accent); }
+  th.sortable.active.asc .caret::after { content: "▲"; }
+  th.sortable.active.desc .caret::after { content: "▼"; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50; }
+  .modal { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(720px, 92vw); max-height: 84vh; overflow: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px; z-index: 51; display: none; }
+  .modal h3 { margin-bottom: 10px; }
+  .modal pre { background: #0a0d12; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12px; max-height: 40vh; }
+  .modal .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+  .drop { border: 2px dashed var(--border); border-radius: 12px; padding: 30px; text-align: center; color: var(--muted); cursor: pointer; transition: border-color .2s; }
+  .drop:hover, .drop.over { border-color: var(--accent); color: var(--text); }
+  .toast { position: fixed; bottom: 22px; right: 22px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 18px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.4); display: none; max-width: 420px; }
+  .toast.error { border-color: rgba(248,113,113,.5); color: var(--danger); }
+  .toast.ok { border-color: rgba(110,231,183,.5); color: var(--accent2); }
+  .mini-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .mini-form .btn { width: auto; }
+  code { background: var(--panel2); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MCP <span>Skills</span> Dashboard</h1>
+  <span class="badge live"><span class="dot"></span>live</span>
+  <span class="badge" id="embedderBadge">embedder: ...</span>
+  <span class="badge" id="countBadge">... skills</span>
+  <div class="spacer"></div>
+  <nav>
+    <button class="active" data-tab="overview">Overview</button>
+    <button data-tab="skills">Skills</button>
+    <button data-tab="workflows">Workflows</button>
+    <button data-tab="mcpservers">MCP Servers</button>
+    <button data-tab="agents">Agents</button>
+    <button data-tab="sources">Sources</button>
+    <button data-tab="query">Query</button>
+    <button data-tab="stats">Stats</button>
+    <button data-tab="mcp">MCP</button>
+    <button data-tab="health">Health</button>
+    <button data-tab="events">Live Log</button>
+  </nav>
+</header>
+
+<main>
+  <!-- OVERVIEW -->
+  <section class="tab active" id="tab-overview">
+    <div class="panel" style="border-color: rgba(110,231,183,.35)">
+      <h2>Discover New Skills <span style="font-weight:400;font-size:12px;color:var(--muted)">- search GitHub / GitLab / web, convert pages, add + index new skills</span></h2>
+      <div class="row">
+        <div><textarea id="discTask" rows="2" placeholder="e.g. kusto database skill, red team prompt injection skill..."></textarea></div>
+        <div style="flex:0 0 auto; padding-bottom:2px">
+          <button class="btn" id="discBtn" onclick="runDiscover()">Discover</button>
+        </div>
+      </div>
+      <div id="discResults" style="margin-top:12px; font-size:13px"></div>
+    </div>
+    <div class="panel" style="border-color: rgba(79,140,255,.35)">
+      <h2>Test a Task <span style="font-weight:400;font-size:12px;color:var(--muted)">- describe what you need, get matching skills</span></h2>
+      <div class="row">
+        <div><textarea id="ovTask" rows="2" placeholder="e.g. implement a next.js checkout page with stripe payments"></textarea></div>
+        <div style="flex:0 0 180px"><label style="margin:0 0 4px">Catalog</label>
+          <select id="ovCatalog" onchange="ovCatalogChanged()">
+            <option value="skills">Skills</option>
+            <option value="workflows">Workflows</option>
+            <option value="mcpservers">MCP Servers</option>
+            <option value="agents">Agents</option>
+            <option value="all">All catalogs</option>
+          </select>
+        </div>
+        <div style="flex:0 0 230px" id="ovModeBox"><label style="margin:0 0 4px">Ranking</label>
+          <select id="ovMode">
+            <option value="vector">Vector (~10ms)</option>
+            <option value="llm">DeepSeek LLM (~10-30s)</option>
+            <option value="combined">Combined (index + LLM)</option>
+          </select>
+        </div>
+        <div style="flex:0 0 auto; padding-bottom:2px">
+          <button class="btn" id="ovRunBtn" onclick="runOverviewQuery()">Run</button>
+        </div>
+      </div>
+      <div class="results" id="ovResults" style="margin-top:12px"></div>
+    </div>
+    <div class="cards">
+      <div class="card accent"><div class="label">Catalog Skills</div><div class="value" id="ovTotal">-</div><div class="sub">from skills/ folder + skills.json</div></div>
+      <div class="card green"><div class="label">Indexed in Vector DB</div><div class="value" id="ovIndexed">-</div><div class="sub">chromadb</div></div>
+      <div class="card violet"><div class="label">Categories</div><div class="value" id="ovCats">-</div><div class="sub">distinct groups</div></div>
+      <div class="card"><div class="label">Last Sync</div><div class="value" id="ovLastSync">-</div><div class="sub" id="ovLastSyncSub"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Quick Actions</h2>
+        <div class="mini-form">
+          <button class="btn ghost" onclick="runSync()">Sync Now</button>
+          <button class="btn ghost" onclick="runDiscovery()">Run Discovery</button>
+          <button class="btn ghost" onclick="switchTab('add')">Add Skill</button>
+          <button class="btn ghost" onclick="switchTab('query')">Test a Query</button>
+        </div>
+        <h2 style="margin-top:20px">Embedding</h2>
+        <div id="ovEmbedder" style="color:var(--muted); font-size:13px; line-height:1.8">loading...</div>
+        <h2 style="margin-top:20px">Daily Discovery <span style="font-weight:400;font-size:12px;color:var(--muted)">(scheduled 09:00)</span></h2>
+        <div id="ovDiscovery" style="color:var(--muted); font-size:13px; line-height:1.9">loading...</div>
+      </div>
+      <div class="panel">
+        <h2>Recent Activity</h2>
+        <div id="ovEvents" style="font-family:Consolas,monospace; font-size:12px; line-height:1.8; max-height:280px; overflow:auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="tab" id="tab-skills">
+    <div class="panel">
+      <div class="toolbar">
+        <input id="skillSearch" placeholder="Search skills..." oninput="debouncedLoad()">
+        <select id="categoryFilter" onchange="loadSkills()"><option value="">All categories</option></select>
+        <button class="btn ghost" onclick="loadSkills()">Refresh</button>
+      </div>
+      <div style="overflow:auto; max-height:62vh">
+        <table id="skillsTable">
+          <thead><tr>
+            <th class="sortable" data-key="name" style="width:250px">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="category">Category <span class="caret"></span></th>
+            <th class="sortable" data-key="added_at" style="width:110px">Added <span class="caret"></span></th>
+            <th>Description</th>
+            <th style="width:110px"></th>
+          </tr></thead>
+          <tbody><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px">Add Skill (form / paste / upload)</summary>
+        <div class="grid2" style="margin-top:12px">
+          <div class="panel">
+            <h2>Manual Form</h2>
+            <label>Skill name (slug)</label>
+            <input id="fName" placeholder="e.g. async-error-handling">
+            <label>Description</label>
+            <textarea id="fDesc" rows="3" placeholder="One sentence: what it does and when to use it"></textarea>
+            <label>Category</label>
+            <input id="fCat" placeholder="e.g. engineering (optional)">
+            <div style="margin-top:16px"><button class="btn" onclick="addManual()">Add Skill</button></div>
+          </div>
+          <div class="panel">
+            <h2>Paste Markdown</h2>
+            <label>Paste a full SKILL.md (with frontmatter)</label>
+            <textarea id="pContent" rows="10" placeholder="---&#10;name: my-skill&#10;description: What it does and when to use it&#10;---&#10;&#10;Instructions..."></textarea>
+            <div style="margin-top:16px"><button class="btn" onclick="addPaste()">Add from Paste</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Upload File</h2>
+          <div class="drop" id="dropzone">
+            Drop a <b>.md / .markdown</b> file or a <b>.zip</b> of SKILL.md files here,
+            or <u>click to browse</u>
+          </div>
+          <input type="file" id="fileInput" accept=".md,.markdown,.txt,.zip" style="display:none">
+          <div id="uploadResult" style="margin-top:12px; font-size:13px"></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- WORKFLOWS -->
+  <section class="tab" id="tab-workflows">
+    <div class="panel">
+      <div class="toolbar">
+        <input id="wfSearch" placeholder="Search workflows..." oninput="debouncedCatalog('workflows')">
+        <select id="wfCat" onchange="loadCatalog('workflows')"><option value="">All categories</option></select>
+        <button class="btn ghost" onclick="loadCatalog('workflows')">Refresh</button>
+        <span id="wfCount" style="color:var(--muted);font-size:12px"></span>
+      </div>
+      <div style="overflow:auto; max-height:50vh">
+        <table id="wfTable">
+          <thead><tr>
+            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="category" style="width:120px">Category <span class="caret"></span></th>
+            <th class="sortable" data-key="steps" style="width:70px">Steps <span class="caret"></span></th>
+            <th>Description</th>
+            <th style="width:80px"></th>
+          </tr></thead>
+          <tbody><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px">
+        Workflows are reusable skill+LLM plans. Use the MCP tool
+        <code>create_workflow(task)</code> (or the box below) to compose a tailored
+        workflow for any requirement - it is saved and vector-indexed automatically.
+      </p>
+      <div class="row" style="margin-top:10px">
+        <div><textarea id="wfTask" rows="2" placeholder="e.g. fix a slow checkout page - compose a workflow for this"></textarea></div>
+        <div style="flex:0 0 auto;padding-bottom:2px"><button class="btn" onclick="composeWorkflow()">Compose Workflow</button></div>
+      </div>
+      <div id="wfComposeResult" style="margin-top:10px"></div>
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px">Add Workflow (manual)</summary>
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label>Name (slug)</label>
+            <input id="wfName" placeholder="e.g. api-security-review">
+            <label>Category</label>
+            <input id="wfCat2" placeholder="e.g. security">
+            <label>Description</label>
+            <textarea id="wfDesc" rows="2" placeholder="One sentence"></textarea>
+          </div>
+          <div>
+            <label>Steps (one per line: "skill-name | instruction")</label>
+            <textarea id="wfSteps" rows="7" placeholder="eng-test-driven-development | Write failing tests first&#10;dev-verification-before-completion | Verify before done"></textarea>
+            <div style="margin-top:10px"><button class="btn" onclick="addWorkflowManual()">Add Workflow</button></div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- MCP SERVERS -->
+  <section class="tab" id="tab-mcpservers">
+    <div class="panel">
+      <div class="toolbar">
+        <input id="mcpSearch" placeholder="Search MCP servers..." oninput="debouncedCatalog('mcpservers')">
+        <select id="mcpPlatform" onchange="loadCatalog('mcpservers')"><option value="">Any platform</option><option>windows</option><option>linux</option><option>mac</option></select>
+        <select id="mcpIde" onchange="loadCatalog('mcpservers')"><option value="">Any IDE/agent</option></select>
+        <select id="mcpCat" onchange="loadCatalog('mcpservers')"><option value="">Any category</option></select>
+        <button class="btn ghost" onclick="loadCatalog('mcpservers')">Refresh</button>
+        <span id="mcpCount" style="color:var(--muted);font-size:12px"></span>
+      </div>
+      <div style="overflow:auto; max-height:52vh">
+        <table id="mcpTable">
+          <thead><tr>
+            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="category" style="width:110px">Category <span class="caret"></span></th>
+            <th class="sortable" data-key="platforms" style="width:130px">Platforms <span class="caret"></span></th>
+            <th class="sortable" data-key="ides" style="width:160px">IDEs <span class="caret"></span></th>
+            <th>Description</th>
+            <th style="width:90px">Source</th>
+          </tr></thead>
+          <tbody><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px">Add MCP Server</summary>
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label>Name (slug)</label>
+            <input id="mcName" placeholder="e.g. brave-search">
+            <label>Category</label>
+            <input id="mcCat" placeholder="e.g. database, browser, cloud">
+            <label>Install command</label>
+            <input id="mcInstall" placeholder="npx -y @modelcontextprotocol/server-...">
+          </div>
+          <div>
+            <label>Description</label>
+            <textarea id="mcDesc" rows="2" placeholder="What it does"></textarea>
+            <label>Source URL</label>
+            <input id="mcUrl" placeholder="https://github.com/...">
+            <label>Platforms (comma separated)</label>
+            <input id="mcPlatforms" placeholder="windows, linux, mac">
+            <label>IDEs (comma separated)</label>
+            <input id="mcIdes" placeholder="opencode, claude, cursor, devin">
+            <div style="margin-top:10px"><button class="btn" onclick="addMcpServer()">Add MCP Server</button></div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- AGENTS -->
+  <section class="tab" id="tab-agents">
+    <div class="panel">
+      <div class="toolbar">
+        <input id="agSearch" placeholder="Search AI agents / IDEs..." oninput="debouncedCatalog('agents')">
+        <select id="agUsage" onchange="loadCatalog('agents')"><option value="">Any usage area</option></select>
+        <select id="agPlatform" onchange="loadCatalog('agents')"><option value="">Any platform</option><option>windows</option><option>linux</option><option>mac</option><option>web</option></select>
+        <select id="agCat" onchange="loadCatalog('agents')"><option value="">Any category</option></select>
+        <button class="btn ghost" onclick="loadCatalog('agents')">Refresh</button>
+        <span id="agCount" style="color:var(--muted);font-size:12px"></span>
+      </div>
+      <div style="overflow:auto; max-height:52vh">
+        <table id="agTable">
+          <thead><tr>
+            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="category" style="width:110px">Category <span class="caret"></span></th>
+            <th class="sortable" data-key="usage_areas" style="width:170px">Usage Areas <span class="caret"></span></th>
+            <th class="sortable" data-key="platforms" style="width:120px">Platforms <span class="caret"></span></th>
+            <th>Description</th>
+            <th style="width:90px">Links</th>
+          </tr></thead>
+          <tbody><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px">Add Agent / Platform</summary>
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label>Name (slug)</label>
+            <input id="agName" placeholder="e.g. comfyui">
+            <label>Category</label>
+            <input id="agCat2" placeholder="e.g. cli-agent, ide, visual-tool, platform">
+            <label>Usage areas (comma separated)</label>
+            <input id="agAreas" placeholder="coding, video, audio, image, design, agents">
+            <label>Platforms (comma separated)</label>
+            <input id="agPlatforms" placeholder="windows, linux, mac, web">
+          </div>
+          <div>
+            <label>Description</label>
+            <textarea id="agDesc" rows="2" placeholder="What it is and what it is for"></textarea>
+            <label>Install</label>
+            <input id="agInstall" placeholder="pip install ... / download from ...">
+            <label>Source URL</label>
+            <input id="agUrl" placeholder="https://...">
+            <label>Docs / Tutorial URL</label>
+            <input id="agTutorial" placeholder="https://docs...">
+            <div style="margin-top:10px"><button class="btn" onclick="addAgent()">Add Agent</button></div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="tab" id="tab-sources">
+    <div class="panel">
+      <div class="toolbar">
+        <input id="srcSearch" placeholder="Search sources (name / url)..." oninput="debouncedLoadSources()">
+        <select id="srcTypeFilter" onchange="loadSources()"><option value="">All types</option></select>
+        <select id="srcPurposeFilter" onchange="loadSources()">
+          <option value="">Any purpose</option>
+          <option value="skills">Skills</option>
+          <option value="mcp">MCP Servers</option>
+          <option value="agents">Agents</option>
+        </select>
+        <select id="srcEnabledFilter" onchange="loadSources()">
+          <option value="">Any status</option>
+          <option value="1">Enabled</option>
+          <option value="0">Disabled</option>
+        </select>
+        <button class="btn ghost" onclick="loadSources()">Refresh</button>
+        <span id="srcCount" style="color:var(--muted);font-size:12px"></span>
+      </div>
+      <div style="overflow:auto; max-height:62vh">
+        <table id="sourcesTable">
+          <thead><tr>
+            <th class="sortable" data-key="name">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="type" style="width:110px">Type <span class="caret"></span></th>
+            <th class="sortable" data-key="skills_found" style="width:90px">Skills <span class="caret"></span></th>
+            <th class="sortable" data-key="last_checked" style="width:150px">Last Checked <span class="caret"></span></th>
+            <th style="width:90px">Status</th>
+            <th style="width:130px">URL</th>
+            <th style="width:110px"></th>
+          </tr></thead>
+          <tbody><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px">
+        These are the websites / GitHub / GitLab repos the discovery pipeline checks.
+        New sources are added automatically when research or discovery finds skill repos;
+        you can disable, re-enable or remove them here.
+      </p>
+    </div>
+  </section>
+
+  <!-- QUERY -->
+  <section class="tab" id="tab-query">
+    <div class="panel">
+      <h2>Test Skill Discovery</h2>
+      <label>Task description</label>
+      <textarea id="qTask" rows="2" placeholder="e.g. implement a next.js checkout page with stripe payments"></textarea>
+      <div class="row">
+        <div><label>Limit</label><input id="qLimit" type="number" value="5" min="1" max="10"></div>
+        <div style="flex:0 0 200px"><label>Ranking</label>
+          <select id="qMode">
+            <option value="vector">Vector (fast ~10ms)</option>
+            <option value="llm">DeepSeek LLM (~10-30s)</option>
+            <option value="combined">Combined (index + LLM)</option>
+          </select>
+        </div>
+        <div style="flex:0 0 auto; padding-bottom:2px"><button class="btn" id="qBtn" onclick="runQuery()">Run Query</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Results <span id="qMeta" style="color:var(--muted); font-weight:400; font-size:12px"></span></h2>
+      <div class="results" id="qResults"><div class="empty">Run a query to see ranked skills.</div></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="tab" id="tab-stats">
+    <div class="cards" id="statsCards"></div>
+    <div class="grid2">
+      <div class="panel"><h2>Skills by category</h2><div id="stSkills"></div></div>
+      <div class="panel"><h2>Workflows by category</h2><div id="stWorkflows"></div></div>
+      <div class="panel"><h2>MCP Servers by category</h2><div id="stMcp"></div></div>
+      <div class="panel"><h2>Agents by category & usage area</h2><div id="stAgents"></div></div>
+    </div>
+    <div class="panel">
+      <h2>Coverage</h2>
+      <div id="stCoverage" style="color:var(--muted);font-size:13px;line-height:2"></div>
+    </div>
+  </section>
+
+  <!-- MCP -->
+  <section class="tab" id="tab-mcp">
+    <div class="grid2">
+      <div class="panel">
+        <h2>How agents use this MCP</h2>
+        <ol style="color:var(--muted); line-height:2; padding-left:18px; font-size:13px" id="mcpFlow"></ol>
+        <h2 style="margin-top:16px">Ranking engines</h2>
+        <div id="mcpEngines" style="display:flex; flex-direction:column; gap:8px; font-size:13px"></div>
+        <h2 style="margin-top:16px">Example calls</h2>
+        <div id="mcpExamples" style="display:flex; flex-direction:column; gap:8px"></div>
+        <h2 style="margin-top:16px">How agents discover this MCP</h2>
+        <div id="mcpDiscovery" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <h2 style="margin-top:16px">Resources</h2>
+        <div id="mcpResources" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <h2 style="margin-top:16px">HTTP transport</h2>
+        <div id="mcpHttp" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <h2 style="margin-top:16px">Live research (on every skill request)</h2>
+        <div id="mcpResearch" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <h2 style="margin-top:16px">Catalog health</h2>
+        <div id="mcpHealth" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <h2 style="margin-top:16px">Stats</h2>
+        <div id="mcpStats" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+      </div>
+      <div class="panel">
+        <h2>MCP Tools</h2>
+        <div id="mcpTools" style="display:flex; flex-direction:column; gap:10px; max-height:520px; overflow:auto"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Configs (copy into any project to register the MCP)</h2>
+      <div class="grid2">
+        <div>
+          <div class="mini-form" style="margin-bottom:6px"><b style="font-size:12px">opencode.json</b>
+            <button class="btn ghost sm" onclick="copyConfig('opencode.json')">Copy</button></div>
+          <pre id="cfg-opencode.json" style="background:#0a0d12;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px;overflow:auto;max-height:300px"></pre>
+        </div>
+        <div>
+          <div class="mini-form" style="margin-bottom:6px"><b style="font-size:12px">.cascade/mcp.json (Devin Cascade)</b>
+            <button class="btn ghost sm" onclick="copyConfig('.cascade/mcp.json')">Copy</button></div>
+          <pre id="cfg-.cascade/mcp.json" style="background:#0a0d12;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px;overflow:auto;max-height:300px"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEALTH -->
+  <section class="tab" id="tab-health">
+    <div class="cards">
+      <div class="card accent"><div class="label">MCP Server</div><div class="value" id="hServer">-</div><div class="sub" id="hServerSub"></div></div>
+      <div class="card green"><div class="label">Catalog / Indexed</div><div class="value" id="hCatalog">-</div><div class="sub" id="hCatalogSub"></div></div>
+      <div class="card violet"><div class="label">Scheduled Task</div><div class="value" id="hTask">-</div><div class="sub" id="hTaskSub"></div></div>
+      <div class="card"><div class="label">Dashboard Uptime</div><div class="value" id="hUptime">-</div><div class="sub" id="hUptimeSub"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>MCP Server <button class="btn ghost sm" style="float:right" onclick="loadHealth(true)">Refresh</button></h2>
+        <div id="hMcp" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+      </div>
+      <div class="panel">
+        <h2>Services</h2>
+        <div id="hServices" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <h2 style="margin-top:16px">Live research</h2>
+        <div id="hResearch" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>System</h2>
+        <div id="hSystem" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+      </div>
+      <div class="panel">
+        <h2>Errors (last 24h)</h2>
+        <div id="hErrors" style="color:var(--muted); font-size:12.5px; line-height:1.8; max-height:260px; overflow:auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENTS -->
+  <section class="tab" id="tab-events">
+    <div class="panel">
+      <div class="mini-form" style="margin-bottom:12px">
+        <button class="btn ghost sm" onclick="togglePause()" id="pauseBtn">Pause</button>
+        <button class="btn ghost sm" onclick="clearView()">Clear view</button>
+      </div>
+      <div id="events"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modalBg" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <h3 id="modalTitle"></h3>
+  <div id="modalBody"></div>
+  <div class="actions">
+    <button class="btn danger" onclick="deleteCurrent()">Delete Skill</button>
+    <button class="btn ghost" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let allSkills = [], categories = [], paused = false, eventCount = 0, currentSkill = null;
+let sortState = { key: "added_at", dir: "desc" };
+
+function toast(msg, type) {
+  const t = $("toast");
+  t.textContent = msg; t.className = "toast " + (type || "ok");
+  t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4000);
+}
+function esc(s) { return (s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+/* ---------- tabs ---------- */
+function switchTab(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + name));
+  if (name === "skills") { loadCategories(); loadSkills(); }
+  if (name === "workflows") { loadCatalogFilters("workflows"); loadCatalog("workflows"); }
+  if (name === "mcpservers") { loadCatalogFilters("mcpservers"); loadCatalog("mcpservers"); }
+  if (name === "agents") { loadCatalogFilters("agents"); loadCatalog("agents"); }
+  if (name === "sources") { loadSourceTypes(); loadSources(); }
+  if (name === "mcp") loadMcpInfo();
+  if (name === "stats") loadStats();
+  if (name === "health") loadHealth();
+  if (name === "events") renderEvents();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+/* ---------- overview ---------- */
+async function loadStatus() {
+  try {
+    const st = await api("/api/status");
+    $("ovTotal").textContent = st.catalog_size ?? "-";
+    $("ovIndexed").textContent = st.indexed_skills ?? "-";
+    $("countBadge").textContent = (st.catalog_size ?? 0) + " skills";
+    $("embedderBadge").textContent = "embedder: " + (st.embedder || "?");
+    const c = await api("/api/categories");
+    $("ovCats").textContent = c.length;
+    const html = `mode: <b>${esc(st.embedder)}</b><br>model: <code>${esc(st.embedder_model || "n/a")}</code><br>api url: <code>${esc(st.embedder_api_url || "offline hashing")}</code><br>chroma dir: <code>${esc(st.chroma_dir || "")}</code>`;
+    $("ovEmbedder").innerHTML = html;
+  } catch (e) { $("ovEmbedder").textContent = "status error: " + e.message; }
+}
+async function runSync() {
+  toast("Syncing skills into vector DB...");
+  try {
+    const s = await api("/api/sync", { method: "POST" });
+    toast(`Sync done: +${s.added} new, ${s.updated} updated, ${s.removed} removed (${s.total} total)`);
+    loadStatus(); loadSkills();
+  } catch (e) { toast("Sync failed: " + e.message, "error"); }
+}
+async function runDiscovery() {
+  if (!confirm("Run the skill discovery pipeline now? (searches GitHub/marketplaces, adds new skills + sources)")) return;
+  toast("Discovery started - watch the Live Log...");
+  try {
+    const r = await api("/api/discovery", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ force: true }) });
+    toast("Discovery running in background (2-5 min)");
+    loadDiscoveryStatus();
+  } catch (e) { toast("Discovery failed to start: " + e.message, "error"); }
+}
+async function loadDiscoveryStatus() {
+  try {
+    const s = await api("/api/discovery/status");
+    const st = s.state || {};
+    const html = st.last_run_date
+      ? `last run: <b>${esc(st.last_run_date)}</b> · added <b>${st.added ?? 0}</b> skills · ${st.sources_checked ?? 0} sources checked<br>sources tracked: <b>${s.sources}</b> (${s.sources_enabled} enabled)${s.running ? " · <span style='color:var(--warn)'>running now…</span>" : ""}`
+      : `not run yet · sources tracked: ${s.sources}`;
+    $("ovDiscovery").innerHTML = html;
+  } catch (e) { $("ovDiscovery").textContent = "discovery status: " + e.message; }
+}
+function fmtTime(t) { const d = new Date(t * 1000); return d.toLocaleTimeString(); }
+
+/* ---------- skills ---------- */
+let searchTimer;
+function debouncedLoad() { clearTimeout(searchTimer); searchTimer = setTimeout(loadSkills, 250); }
+async function loadCategories() {
+  try { categories = await api("/api/categories"); } catch (e) { categories = []; }
+  const sel = $("categoryFilter");
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All categories</option>' + categories.map(c => `<option>${esc(c)}</option>`).join("");
+  sel.value = cur;
+}
+function fmtAdded(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d)) return "—";
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  return sameDay ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString();
+}
+function sortSkills() {
+  const { key, dir } = sortState;
+  const mul = dir === "asc" ? 1 : -1;
+  allSkills.sort((a, b) => {
+    let va = a[key], vb = b[key];
+    if (key === "added_at") { va = va ? Date.parse(va) : -Infinity; vb = vb ? Date.parse(vb) : -Infinity; return (va - vb) * mul; }
+    if (key === "name" || key === "category") { va = (va || "").toLowerCase(); vb = (vb || "").toLowerCase(); }
+    if (va < vb) return -1 * mul;
+    if (va > vb) return 1 * mul;
+    return 0;
+  });
+  document.querySelectorAll("th.sortable").forEach(th => {
+    th.classList.toggle("active", th.dataset.key === key);
+    th.classList.toggle("asc", th.dataset.key === key && dir === "asc");
+    th.classList.toggle("desc", th.dataset.key === key && dir === "desc");
+  });
+}
+function renderSkills() {
+  const tb = $("skillsTable").querySelector("tbody");
+  if (!allSkills.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">No skills match</td></tr>'; return; }
+  sortSkills();
+  tb.innerHTML = allSkills.map(s => `
+    <tr>
+      <td><span class="name" onclick="openSkill('${esc(s.name)}')">${esc(s.name)}</span></td>
+      <td><span class="cat">${esc(s.category)}</span></td>
+      <td class="desc" style="color:var(--muted);font-size:12px">${fmtAdded(s.added_at)}</td>
+      <td class="desc">${esc((s.description || "").slice(0, 140))}</td>
+      <td><button class="btn ghost sm" onclick="openSkill('${esc(s.name)}')">View</button>
+          <button class="btn danger sm" onclick="delSkill('${esc(s.name)}')">Del</button></td>
+    </tr>`).join("");
+}
+async function loadSkills() {
+  const q = encodeURIComponent($("skillSearch").value.trim());
+  const cat = encodeURIComponent($("categoryFilter").value);
+  try {
+    allSkills = await api(`/api/skills?q=${q}&category=${cat}`);
+    renderSkills();
+  } catch (e) { toast("load failed: " + e.message, "error"); }
+}
+document.querySelectorAll("th.sortable").forEach(th => {
+  th.onclick = () => {
+    const key = th.dataset.key;
+    if (sortState.key === key) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+    else sortState = { key, dir: key === "added_at" ? "desc" : "asc" };
+    renderSkills();
+  };
+});
+async function openSkill(name) {
+  try {
+    const s = await api("/api/skills/" + encodeURIComponent(name));
+    currentSkill = s.name;
+    $("modalTitle").textContent = s.name + "  <span style='color:var(--violet);font-size:12px'>" + esc(s.category) + "</span>";
+    $("modalBody").innerHTML = `
+      <p style="color:var(--muted)">${esc(s.description)}</p>
+      <p style="color:var(--muted);font-size:12px;margin-top:8px">added: <b>${fmtAdded(s.added_at)}</b> · source: <code>${esc(s.source || "n/a")}</code></p>
+      <div id="similarBox" style="margin-top:10px"><button class="btn ghost sm" onclick="loadSimilar('${esc(s.name)}')">Show similar skills</button></div>
+      <h3 style="margin-top:16px">SKILL.md</h3>
+      <pre>${esc(s.file_content || "(no file)")}</pre>`;
+    $("modal").style.display = "block";
+    $("modalBg").style.display = "block";
+  } catch (e) { toast(e.message, "error"); }
+}
+async function loadSimilar(name) {
+  const box = $("similarBox");
+  box.innerHTML = "loading...";
+  try {
+    const sim = await api("/api/skills/" + encodeURIComponent(name) + "/similar");
+    if (!sim.length) { box.innerHTML = '<span style="color:var(--muted);font-size:12px">no similar skills found</span>'; return; }
+    box.innerHTML = '<div style="color:var(--muted);font-size:12px;margin-bottom:4px">similar:</div>' + sim.map(x =>
+      `<span class="cat" style="cursor:pointer;margin:2px 4px 2px 0;display:inline-block" onclick="openSkill('${esc(x.name)}')">${esc(x.name)}</span>`).join("");
+  } catch (e) { box.innerHTML = '<span style="color:var(--danger);font-size:12px">' + esc(e.message) + "</span>"; }
+}
+function closeModal() { $("modal").style.display = "none"; $("modalBg").style.display = "none"; currentSkill = null; }
+async function delSkill(name) {
+  if (!confirm("Delete skill '" + name + "' from skills/ and ~/.claude/skills?")) return;
+  try {
+    const r = await api("/api/skills/" + encodeURIComponent(name), { method: "DELETE" });
+    toast(`Deleted ${name}. Sync: -${r.sync.removed} removed`);
+    closeModal(); loadSkills(); loadStatus();
+  } catch (e) { toast(e.message, "error"); }
+}
+async function deleteCurrent() { if (currentSkill) await delSkill(currentSkill); }
+
+/* ---------- add skill ---------- */
+async function addManual() {
+  const name = $("fName").value.trim(), desc = $("fDesc").value.trim(), cat = $("fCat").value.trim();
+  if (!name || !desc) { toast("name and description required", "error"); return; }
+  try {
+    const r = await api("/api/skills", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, description: desc, category: cat }) });
+    toast(`Added "${r.name}" (sync: +${r.sync.added})`);
+    $("fName").value = $("fDesc").value = $("fCat").value = "";
+    loadStatus();
+  } catch (e) { toast(e.message, "error"); }
+}
+async function addPaste() {
+  const content = $("pContent").value.trim();
+  if (!content) { toast("paste some markdown first", "error"); return; }
+  try {
+    const r = await api("/api/skills/paste", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) });
+    toast(`Added "${r.name}" from paste`);
+    $("pContent").value = "";
+    loadStatus();
+  } catch (e) { toast(e.message, "error"); }
+}
+const dz = $("dropzone"), fi = $("fileInput");
+dz.onclick = () => fi.click();
+fi.onchange = () => { if (fi.files.length) uploadFile(fi.files[0]); };
+["dragover", "dragenter"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+dz.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) uploadFile(f); });
+async function uploadFile(file) {
+  const fd = new FormData(); fd.append("file", file);
+  $("uploadResult").innerHTML = "Uploading <b>" + esc(file.name) + "</b>...";
+  try {
+    const r = await api("/api/skills/upload", { method: "POST", body: fd });
+    let html = "";
+    if (r.added.length) html += "<div style='color:var(--accent2)'>Added: " + r.added.map(a => esc(a.name)).join(", ") + "</div>";
+    if (r.errors.length) html += "<div style='color:var(--danger)'>Errors: " + r.errors.map(esc).join("<br>") + "</div>";
+    if (r.sync.added !== undefined) html += "<div style='color:var(--muted)'>sync: +" + r.sync.added + " new, " + r.sync.updated + " updated</div>";
+    $("uploadResult").innerHTML = html || "<div style='color:var(--muted)'>Nothing added</div>";
+    loadStatus();
+  } catch (e) { $("uploadResult").innerHTML = "<div style='color:var(--danger)'>" + esc(e.message) + "</div>"; }
+}
+
+/* ---------- discover new skills ---------- */
+$("discTask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runDiscover(); } });
+async function runDiscover() {
+  const task = $("discTask").value.trim();
+  if (!task) { toast("enter a task first", "error"); return; }
+  const btn = $("discBtn");
+  btn.disabled = true; btn.textContent = "Queueing...";
+  $("discResults").innerHTML = '<div class="empty">Queueing discovery task...</div>';
+  try {
+    const q = await api("/api/discover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, budget_s: 60, max_new: 5 }) });
+    const started = Date.now();
+    btn.textContent = "Researching...";
+    while (true) {
+      const st = await api("/api/discover/status?task_id=" + q.task_id);
+      if (st.done) { renderDiscoverResult(st.result); break; }
+      const cur = st.current || {};
+      const pos = st.position === 0 ? "running now" : `position ${st.position} in queue`;
+      const elapsed = Math.round((Date.now() - started) / 1000);
+      $("discResults").innerHTML = `<div class="empty">${cur.task ? "currently: <b>" + esc(cur.task.slice(0, 60)) + "</b><br>" : ""}your task: ${pos} · elapsed ${elapsed}s · queue: ${st.queue_length}</div>`;
+      if (elapsed > 300) { throw new Error("timed out waiting for discovery"); }
+      await new Promise(r => setTimeout(r, 3000));
+    }
+    loadStatus(); loadSkills(); loadDiscoveryStatus(); loadResearchStatus();
+  } catch (e) {
+    $("discResults").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>";
+  } finally { btn.disabled = false; btn.textContent = "Discover"; }
+}
+function renderDiscoverResult(r) {
+  if (r.error) { $("discResults").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(r.error) + "</div>"; return; }
+  const added = r.added || [];
+  let html = `<div style="color:var(--muted)">sources checked: <b>${r.sources_checked ?? 0}</b> · candidates: <b>${r.candidates_found ?? 0}</b> · elapsed: <b>${Math.round((r.elapsed_ms || 0) / 1000)}s</b></div>`;
+  if (added.length) {
+    html += "<div style='margin-top:8px'><b style='color:var(--accent2)'>Added " + added.length + " new skill(s):</b></div>" +
+      added.map(a => `<div class="result" style="margin-top:6px">
+        <div style="flex:1">
+          <span class="rname">${esc(a.name)}</span>
+          ${a.reason ? `<div class="rdesc" style="color:var(--accent2)">${esc(a.reason.slice(0, 120))}</div>` : ""}
+          <div class="rdesc" style="color:var(--muted)">${esc((a.description || "").slice(0, 110))}<br><span style="font-size:11px">${esc(a.source || "")}</span></div>
+        </div>
+      </div>`).join("");
+  } else {
+    html += "<div style='margin-top:8px;color:var(--warn)'>No new skills found - everything relevant is already in the catalog (dedupe active).</div>";
+  }
+  if (r.errors && r.errors.length) html += `<div style="margin-top:8px;color:var(--danger);font-size:12px">warnings: ${r.errors.map(esc).join(" · ")}</div>`;
+  $("discResults").innerHTML = html;
+}
+
+/* ---------- overview test box ---------- */
+function ovCatalogChanged() {
+  $("ovModeBox").style.display = $("ovCatalog").value === "skills" ? "" : "none";
+}
+$("ovTask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runOverviewQuery(); } });
+async function runOverviewQuery() {
+  const task = $("ovTask").value.trim();
+  if (!task) { toast("enter a task first", "error"); return; }
+  const catalog = $("ovCatalog").value;
+  const mode = $("ovMode").value;
+  const btn = $("ovRunBtn");
+  btn.disabled = true; btn.textContent = "Running...";
+  $("ovResults").innerHTML = '<div class="empty">' + (catalog === "skills" && mode !== "vector" ? "Asking DeepSeek (10-30s)..." : "Searching...") + "</div>";
+  try {
+    const r = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit: 5, mode, catalog }) });
+    const render = (s, i, color) => `
+      <div class="result">
+        <div class="rank">${i + 1}</div>
+        <div style="flex:1">
+          <span class="rname">${esc(s.name)}</span>
+          <span class="rcat">${esc(s.catalog || s.category || "")}</span>
+          <span class="tag ${s.ranking === 'llm' ? 'llm' : 'vector'}" style="background:${color || 'rgba(79,140,255,.15)'}">${s.ranking || ""}</span>
+          ${s.engines ? `<span class="tag vector" style="background:rgba(167,139,250,.12);color:var(--violet)">${esc(s.engines.join("+"))}</span>` : ""}
+          ${s.llm_reason ? `<div class="rdesc" style="color:var(--accent2);margin-top:3px">llm: ${esc(s.llm_reason.slice(0, 120))}</div>` : ""}
+          <div class="rdesc">${esc((s.description || "").slice(0, 160))}</div>
+          ${s.install ? `<div class="rdesc" style="color:var(--muted);font-size:11px">install: ${esc(s.install.slice(0, 80))}</div>` : ""}
+        </div>
+      </div>`;
+    if (catalog === "all") {
+      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
+      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
+      let html = `<div style="color:var(--muted)">all catalogs · ${Math.round(r.elapsed_ms / 1000)}s</div>`;
+      for (const kind of ["skills", "workflows", "mcpservers", "agents"]) {
+        const items = (r.results && r.results[kind]) || [];
+        html += `<h3 style="margin:12px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
+          (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
+      }
+      $("ovResults").innerHTML = html;
+    } else {
+      const items = r.results || [];
+      $("ovResults").innerHTML = items.length
+        ? items.map((s, i) => render(s, i + 1)).join("")
+        : '<div class="empty">No results</div>';
+    }
+  } catch (e) { $("ovResults").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; }
+  finally { btn.disabled = false; btn.textContent = "Run"; }
+}
+
+/* ---------- query ---------- */
+async function runQuery() {
+  const task = $("qTask").value.trim();
+  if (!task) { toast("enter a task", "error"); return; }
+  const limit = parseInt($("qLimit").value) || 5;
+  const mode = $("qMode").value;
+  const btn = $("qBtn");
+  btn.disabled = true; btn.textContent = "Running...";
+  $("qResults").innerHTML = '<div class="empty">' + (mode === "vector" ? "Searching vector DB..." : "Asking DeepSeek (10-30s)...") + "</div>";
+  try {
+    const r = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit, mode }) });
+    $("qMeta").textContent = `· ${r.mode} · ${r.elapsed_ms / 1000}s`;
+    if (!r.results.length) { $("qResults").innerHTML = '<div class="empty">No skills found</div>'; return; }
+    $("qResults").innerHTML = r.results.map((s, i) => `
+      <div class="result">
+        <div class="rank">${i + 1}</div>
+        <div style="flex:1">
+          <span class="rname">${esc(s.name)}</span>
+          <span class="rcat">${esc(s.category)}</span>
+          <span class="tag ${s.ranking === 'llm' ? 'llm' : 'vector'}">${s.ranking}</span>
+          ${s.engines ? `<span class="tag vector" style="background:rgba(167,139,250,.12);color:var(--violet)">${esc(s.engines.join("+"))}</span>` : ""}
+          <span class="rrel">${mode === "vector" ? "score " + s.relevance : ""}</span>
+          ${s.llm_reason ? `<div class="rdesc" style="color:var(--accent2);margin-top:3px">llm: ${esc(s.llm_reason.slice(0, 140))}</div>` : ""}
+          <div class="rdesc">${esc((s.description || "").slice(0, 180))}</div>
+        </div>
+      </div>`).join("");
+  } catch (e) { $("qResults").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; }
+  finally { btn.disabled = false; btn.textContent = "Run Query"; }
+}
+
+/* ---------- sources tab ---------- */
+let allSources = [], srcSort = { key: "name", dir: "asc" };
+let srcSearchTimer;
+function debouncedLoadSources() { clearTimeout(srcSearchTimer); srcSearchTimer = setTimeout(loadSources, 250); }
+async function loadSourceTypes() {
+  try {
+    const types = await api("/api/sources/types");
+    const sel = $("srcTypeFilter");
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">All types</option>' + types.map(t => `<option>${esc(t)}</option>`).join("");
+    sel.value = cur;
+  } catch (e) { /* ignore */ }
+}
+function sortSources() {
+  const { key, dir } = srcSort;
+  const mul = dir === "asc" ? 1 : -1;
+  allSources.sort((a, b) => {
+    let va = a[key], vb = b[key];
+    if (key === "last_checked") { va = va ? Date.parse(va) : -Infinity; vb = vb ? Date.parse(vb) : -Infinity; return (va - vb) * mul; }
+    if (key === "skills_found") { va = Number(va) || 0; vb = Number(vb) || 0; return (va - vb) * mul; }
+    va = (va || "").toLowerCase(); vb = (vb || "").toLowerCase();
+    if (va < vb) return -1 * mul;
+    if (va > vb) return 1 * mul;
+    return 0;
+  });
+  document.querySelectorAll("#sourcesTable th.sortable").forEach(th => {
+    th.classList.toggle("active", th.dataset.key === key);
+    th.classList.toggle("asc", th.dataset.key === key && dir === "asc");
+    th.classList.toggle("desc", th.dataset.key === key && dir === "desc");
+  });
+}
+function renderSources() {
+  const tb = $("sourcesTable").querySelector("tbody");
+  $("srcCount").textContent = allSources.length + " sources";
+  if (!allSources.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">No sources match</td></tr>'; return; }
+  sortSources();
+  tb.innerHTML = allSources.map(s => `
+    <tr>
+      <td><span class="name">${esc(s.name)}</span></td>
+      <td><span class="cat">${esc(s.type)}</span></td>
+      <td class="desc" style="color:var(--muted);font-size:12px">${s.skills_found ?? 0}</td>
+      <td class="desc" style="color:var(--muted);font-size:12px">${s.last_checked ? new Date(s.last_checked).toLocaleString() : "never"}</td>
+      <td><span class="cat" style="${s.enabled ? 'color:var(--accent2);border-color:rgba(110,231,183,.4)' : 'color:var(--danger);border-color:rgba(248,113,113,.4)'}">${s.enabled ? "enabled" : "disabled"}</span></td>
+      <td><a href="${esc(s.url || "")}" target="_blank" style="color:var(--accent);font-size:12px">${esc((s.url || "").replace("https://", "").slice(0, 45))}</a></td>
+      <td>
+        <button class="btn ghost sm" onclick="toggleSource('${esc(s.name)}')">${s.enabled ? "Disable" : "Enable"}</button>
+        <button class="btn danger sm" onclick="removeSource('${esc(s.name)}')">Del</button>
+      </td>
+    </tr>`).join("");
+}
+async function loadSources() {
+  const q = encodeURIComponent($("srcSearch").value.trim());
+  const stype = encodeURIComponent($("srcTypeFilter").value);
+  const purpose = encodeURIComponent($("srcPurposeFilter").value);
+  const enabled = encodeURIComponent($("srcEnabledFilter").value);
+  try {
+    allSources = await api(`/api/sources?q=${q}&type=${stype}&purpose=${purpose}&enabled=${enabled}`);
+    renderSources();
+  } catch (e) { toast("load sources failed: " + e.message, "error"); }
+}
+document.querySelectorAll("#sourcesTable th.sortable").forEach(th => {
+  th.onclick = () => {
+    const key = th.dataset.key;
+    if (srcSort.key === key) srcSort.dir = srcSort.dir === "asc" ? "desc" : "asc";
+    else srcSort = { key, dir: key === "skills_found" || key === "last_checked" ? "desc" : "asc" };
+    renderSources();
+  };
+});
+async function toggleSource(name) {
+  try {
+    const r = await api("/api/sources/" + encodeURIComponent(name) + "/toggle", { method: "POST" });
+    toast(`${r.name} ${r.enabled ? "enabled" : "disabled"}`);
+    loadSources();
+  } catch (e) { toast(e.message, "error"); }
+}
+async function removeSource(name) {
+  if (!confirm("Remove source '" + name + "' from the tracking list?")) return;
+  try {
+    const r = await api("/api/sources/" + encodeURIComponent(name), { method: "DELETE" });
+    toast(`Removed ${r.removed} (${r.remaining} sources left)`);
+    loadSources(); loadDiscoveryStatus();
+  } catch (e) { toast(e.message, "error"); }
+}
+
+/* ---------- catalogs (workflows / mcp servers / agents) ---------- */
+const CATALOG_SPEC = {
+  workflows: {
+    api: "/api/workflows", countEl: "wfCount", table: "wfTable",
+    filters: { q: "wfSearch", category: "wfCat" },
+    cols: [
+      { key: "name", label: "Name" },
+      { key: "category", label: "Category" },
+      { key: "steps", label: "Steps", fmt: v => Array.isArray(v) ? v.length : 0 },
+      { key: "description", label: "Description" },
+    ],
+    detail: "/api/workflows/",
+    sortDefaults: { key: "name", dir: "asc" },
+  },
+  mcpservers: {
+    api: "/api/mcpservers", countEl: "mcpCount", table: "mcpTable",
+    filters: { q: "mcpSearch", platform: "mcpPlatform", ide: "mcpIde", category: "mcpCat" },
+    cols: [
+      { key: "name", label: "Name" },
+      { key: "category", label: "Category" },
+      { key: "platforms", label: "Platforms", fmt: v => (v || []).join(", ") },
+      { key: "ides", label: "IDEs", fmt: v => (v || []).join(", ") },
+      { key: "description", label: "Description" },
+    ],
+    detail: "/api/mcpservers/",
+    sortDefaults: { key: "name", dir: "asc" },
+    links: [["Source", s => s.source_url || ""]],
+  },
+  agents: {
+    api: "/api/agents", countEl: "agCount", table: "agTable",
+    filters: { q: "agSearch", usage_area: "agUsage", platform: "agPlatform", category: "agCat" },
+    cols: [
+      { key: "name", label: "Name" },
+      { key: "category", label: "Category" },
+      { key: "usage_areas", label: "Usage Areas", fmt: v => (v || []).join(", ") },
+      { key: "platforms", label: "Platforms", fmt: v => (v || []).join(", ") },
+      { key: "description", label: "Description" },
+    ],
+    detail: "/api/agents/",
+    sortDefaults: { key: "name", dir: "asc" },
+    links: [["Source", s => s.source_url || ""], ["Docs", s => s.tutorial || ""]],
+  },
+};
+let catalogData = {}, catalogSort = {}, catalogTimer = {};
+function debouncedCatalog(kind) { clearTimeout(catalogTimer[kind]); catalogTimer[kind] = setTimeout(() => loadCatalog(kind), 250); }
+async function loadCatalogFilters(kind) {
+  const spec = CATALOG_SPEC[kind];
+  if (kind === "workflows") {
+    try {
+      const cats = await api("/api/workflows/categories");
+      $("wfCat").innerHTML = '<option value="">All categories</option>' + cats.map(c => `<option>${esc(c)}</option>`).join("");
+    } catch (e) { /* ignore */ }
+  }
+  if (kind === "agents") {
+    try {
+      const areas = await api("/api/agents/usage-areas");
+      $("agUsage").innerHTML = '<option value="">Any usage area</option>' + areas.map(a => `<option>${esc(a)}</option>`).join("");
+    } catch (e) { /* ignore */ }
+  }
+  if (kind === "mcpservers") {
+    try {
+      const all = await api("/api/mcpservers?limit=300");
+      const ides = [...new Set(all.flatMap(s => s.ides || []))].sort();
+      const cats = [...new Set(all.map(s => s.category))].sort();
+      $("mcpIde").innerHTML = '<option value="">Any IDE/agent</option>' + ides.map(i => `<option>${esc(i)}</option>`).join("");
+      $("mcpCat").innerHTML = '<option value="">Any category</option>' + cats.map(c => `<option>${esc(c)}</option>`).join("");
+    } catch (e) { /* ignore */ }
+  }
+}
+async function loadCatalog(kind) {
+  const spec = CATALOG_SPEC[kind];
+  const params = new URLSearchParams();
+  for (const [key, elId] of Object.entries(spec.filters)) {
+    const v = $(elId).value.trim();
+    if (v) params.set(key, v);
+  }
+  params.set("limit", "300");
+  try {
+    catalogData[kind] = await api(spec.api + "?" + params.toString());
+    renderCatalog(kind);
+  } catch (e) { toast(`load ${kind} failed: ` + e.message, "error"); }
+}
+function renderCatalog(kind) {
+  const spec = CATALOG_SPEC[kind];
+  const items = catalogData[kind] || [];
+  $(spec.countEl).textContent = items.length + " " + kind;
+  const tb = $(spec.table).querySelector("tbody");
+  if (!items.length) { tb.innerHTML = '<tr><td colspan="' + (spec.cols.length + 1) + '" class="empty">No items</td></tr>'; return; }
+  const sort = catalogSort[kind] || (catalogSort[kind] = { ...spec.sortDefaults });
+  const mul = sort.dir === "asc" ? 1 : -1;
+  items.sort((a, b) => {
+    let va = a[sort.key], vb = b[sort.key];
+    if (Array.isArray(va)) { va = va.join(", "); vb = (vb || []).join(", "); }
+    va = (va == null ? "" : String(va)).toLowerCase();
+    vb = (vb == null ? "" : String(vb)).toLowerCase();
+    return va < vb ? -1 * mul : va > vb ? 1 * mul : 0;
+  });
+  document.querySelectorAll(`#${spec.table} th.sortable`).forEach(th => {
+    th.classList.toggle("active", th.dataset.key === sort.key);
+    th.classList.toggle("asc", th.dataset.key === sort.key && sort.dir === "asc");
+    th.classList.toggle("desc", th.dataset.key === sort.key && sort.dir === "desc");
+  });
+  tb.innerHTML = items.map(item => {
+    const cells = spec.cols.map(c => {
+      let v = item[c.key];
+      if (c.fmt) v = c.fmt(v);
+      return `<td class="desc">${esc(v == null ? "" : String(v).slice(0, 90))}</td>`;
+    }).join("");
+    let links = "";
+    if (spec.links) {
+      links = spec.links.map(([label, fn]) => {
+        const u = fn(item);
+        return u ? `<a href="${esc(u)}" target="_blank" class="cat" style="margin-right:4px;color:var(--accent)">${label}</a>` : "";
+      }).join("");
+    }
+    return `<tr>
+      <td><span class="name" onclick="openCatalogDetail('${kind}', '${esc(item.name)}')">${esc(item.name)}</span></td>
+      ${cells}
+      <td>${links}<button class="btn ghost sm" onclick="openCatalogDetail('${kind}', '${esc(item.name)}')">View</button></td>
+    </tr>`;
+  }).join("");
+}
+document.querySelectorAll("#wfTable th.sortable, #mcpTable th.sortable, #agTable th.sortable").forEach(th => {
+  th.onclick = () => {
+    const kind = th.closest("table").id === "wfTable" ? "workflows" : th.closest("table").id === "mcpTable" ? "mcpservers" : "agents";
+    const sort = catalogSort[kind] || (catalogSort[kind] = { ...CATALOG_SPEC[kind].sortDefaults });
+    if (sort.key === th.dataset.key) sort.dir = sort.dir === "asc" ? "desc" : "asc";
+    else sort = catalogSort[kind] = { key: th.dataset.key, dir: "asc" };
+    renderCatalog(kind);
+  };
+});
+async function openCatalogDetail(kind, name) {
+  try {
+    const spec = CATALOG_SPEC[kind];
+    const item = await api(spec.detail + encodeURIComponent(name));
+    currentSkill = item.name;
+    $("modalTitle").textContent = item.name + (item.category ? "  <span style='color:var(--violet);font-size:12px'>" + esc(item.category) + "</span>" : "");
+    let body = `<p style="color:var(--muted)">${esc(item.description || "")}</p>`;
+    for (const [label, key, fn] of [
+      ["Category", "category"], ["Platforms", "platforms"], ["IDEs", "ides"],
+      ["Usage areas", "usage_areas"], ["Keywords", "keywords"],
+    ]) {
+      const v = item[key];
+      if (v && (Array.isArray(v) ? v.length : String(v).trim()))
+        body += `<p style="margin-top:6px"><b>${label}:</b> <span style="color:var(--muted)">${esc(Array.isArray(v) ? v.join(", ") : v)}</span></p>`;
+    }
+    if (item.install) body += `<p style="margin-top:8px"><b>Install:</b></p><pre style="background:#0a0d12;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px">${esc(item.install)}</pre>`;
+    if (item.source_url) body += `<p style="margin-top:8px"><b>Source:</b> <a href="${esc(item.source_url)}" target="_blank" style="color:var(--accent)">${esc(item.source_url)}</a></p>`;
+    if (item.tutorial) body += `<p style="margin-top:4px"><b>Docs/Tutorial:</b> <a href="${esc(item.tutorial)}" target="_blank" style="color:var(--accent)">${esc(item.tutorial)}</a></p>`;
+    if (item.steps) {
+      body += `<h3 style="margin-top:14px">Steps (${item.steps.length})</h3><ol style="color:var(--muted);font-size:13px;line-height:1.9;padding-left:18px">` +
+        item.steps.map(s => `<li>${s.skill ? `<b style="color:var(--accent)">${esc(s.skill)}</b>: ` : ""}${esc(s.instruction || "")}</li>`).join("") + "</ol>";
+    }
+    $("modalBody").innerHTML = body;
+    $("modal").style.display = "block";
+    $("modalBg").style.display = "block";
+  } catch (e) { toast(e.message, "error"); }
+}
+async function composeWorkflow() {
+  const task = $("wfTask").value.trim();
+  if (!task) { toast("enter a requirement first", "error"); return; }
+  $("wfComposeResult").innerHTML = '<div class="empty">Composing workflow with LLM + skills (10-40s)...</div>';
+  try {
+    const wf = await api("/api/workflows", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) });
+    $("wfComposeResult").innerHTML =
+      `<div style="color:var(--accent2)"><b>Workflow created: ${esc(wf.name)}</b> (${esc(wf.category)}, ${wf.steps.length} steps)</div>` +
+      `<ol style="color:var(--muted);font-size:13px;line-height:1.9;padding-left:18px">` +
+      wf.steps.map(s => `<li>${s.skill ? `<b style="color:var(--accent)">${esc(s.skill)}</b>: ` : ""}${esc(s.instruction || "")}</li>`).join("") + "</ol>";
+    loadCatalog("workflows");
+  } catch (e) { $("wfComposeResult").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; }
+}
+
+async function addWorkflowManual() {
+  const name = $("wfName").value.trim(), desc = $("wfDesc").value.trim(), cat = $("wfCat2").value.trim();
+  const stepsText = $("wfSteps").value.trim();
+  if (!name || !desc || !stepsText) { toast("name, description and steps required", "error"); return; }
+  const steps = stepsText.split("\n").map((l, i) => {
+    const [skill, ...rest] = l.split("|");
+    return { step: String(i + 1), skill: (skill || "").trim(), instruction: rest.join("|").trim() || l.trim() };
+  }).filter(s => s.instruction);
+  try {
+    const wf = await api("/api/workflows", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: desc, name, steps }) });
+    toast("Workflow added: " + wf.name);
+    $("wfName").value = $("wfDesc").value = $("wfCat2").value = $("wfSteps").value = "";
+    loadCatalog("workflows");
+  } catch (e) { toast(e.message, "error"); }
+}
+async function addMcpServer() {
+  const body = {
+    name: $("mcName").value.trim(), description: $("mcDesc").value.trim(),
+    category: $("mcCat").value.trim() || "general", install: $("mcInstall").value.trim(),
+    source_url: $("mcUrl").value.trim(),
+    platforms: $("mcPlatforms").value.split(",").map(s => s.trim()).filter(Boolean),
+    ides: $("mcIdes").value.split(",").map(s => s.trim()).filter(Boolean),
+  };
+  if (!body.name || !body.description) { toast("name and description required", "error"); return; }
+  try {
+    const r = await api("/api/mcpservers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.added) { toast("MCP server added: " + r.name); ["mcName","mcDesc","mcCat","mcInstall","mcUrl","mcPlatforms","mcIdes"].forEach(id => $(id).value = ""); loadCatalog("mcpservers"); loadSources(); }
+    else toast(r.error || "failed", "error");
+  } catch (e) { toast(e.message, "error"); }
+}
+async function addAgent() {
+  const body = {
+    name: $("agName").value.trim(), description: $("agDesc").value.trim(),
+    category: $("agCat2").value.trim() || "cli-agent", install: $("agInstall").value.trim(),
+    source_url: $("agUrl").value.trim(), tutorial: $("agTutorial").value.trim(),
+    usage_areas: $("agAreas").value.split(",").map(s => s.trim()).filter(Boolean),
+    platforms: $("agPlatforms").value.split(",").map(s => s.trim()).filter(Boolean),
+  };
+  if (!body.name || !body.description) { toast("name and description required", "error"); return; }
+  try {
+    const r = await api("/api/agents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.added) { toast("Agent added: " + r.name); ["agName","agDesc","agCat2","agInstall","agUrl","agTutorial","agAreas","agPlatforms"].forEach(id => $(id).value = ""); loadCatalog("agents"); loadSources(); }
+    else toast(r.error || "failed", "error");
+  } catch (e) { toast(e.message, "error"); }
+}
+
+/* ---------- stats tab ---------- */
+function barList(entries, max) {
+  if (!entries || !entries.length) return '<div class="empty">n/a</div>';
+  const top = entries.slice(0, max || 10);
+  const mx = top[0][1];
+  return top.map(([k, v]) => `
+    <div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px">
+      <span style="width:160px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(k)}</span>
+      <div style="flex:1;background:var(--panel2);border-radius:4px;height:14px">
+        <div style="width:${Math.max(3, 100 * v / mx)}%;height:100%;background:var(--accent);border-radius:4px;opacity:.85"></div>
+      </div>
+      <span style="width:40px;text-align:right;color:var(--text)">${v}</span>
+    </div>`).join("");
+}
+async function loadStats() {
+  try {
+    const s = await api("/api/stats");
+    const c = s.counts;
+    $("statsCards").innerHTML = `
+      <div class="card accent"><div class="label">Skills</div><div class="value">${c.skills}</div><div class="sub">catalog</div></div>
+      <div class="card green"><div class="label">Workflows</div><div class="value">${c.workflows}</div><div class="sub">skill+LLM plans</div></div>
+      <div class="card violet"><div class="label">MCP Servers</div><div class="value">${c.mcp_servers}</div><div class="sub">servers cataloged</div></div>
+      <div class="card"><div class="label">Agents / IDEs</div><div class="value">${c.agents}</div><div class="sub">across usage areas</div></div>
+      <div class="card"><div class="label">Sources</div><div class="value">${c.sources}</div><div class="sub">${Object.entries(c.sources_by_purpose || {}).map(([k, v]) => `${k}: ${v}`).join(" · ")}</div></div>
+      <div class="card"><div class="label">Activity today</div><div class="value">${s.activity.research_runs_today}</div><div class="sub">research runs · +${s.activity.research_added_today} skills</div></div>`;
+    $("stSkills").innerHTML = barList(s.skills_by_category);
+    $("stWorkflows").innerHTML = barList(s.workflows_by_category);
+    $("stMcp").innerHTML = barList(s.mcpservers_by_category);
+    $("stAgents").innerHTML =
+      "<b style='font-size:12px'>by category</b>" + barList(s.agents_by_category, 6) +
+      "<b style='font-size:12px;display:block;margin-top:10px'>by usage area</b>" + barList(s.agents_by_usage_area, 10);
+    $("stCoverage").innerHTML =
+      `platforms: ${(s.platforms || []).map(p => `<code>${esc(p)}</code>`).join(" ")}<br>` +
+      `IDEs/agents supported by MCP servers: ${(s.ides || []).map(i => `<code>${esc(i)}</code>`).join(" ")}<br>` +
+      `usage areas: ${(s.usage_areas || []).map(a => `<code>${esc(a)}</code>`).join(" ")}`;
+  } catch (e) { $("statsCards").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; }
+}
+
+/* ---------- MCP tab ---------- */
+async function loadMcpInfo() {
+  try {
+    const info = await api("/api/mcp/info");
+    $("mcpFlow").innerHTML = info.agent_flow.map(s => `<li>${esc(s)}</li>`).join("");
+    const engineColors = { vector: "var(--accent)", llm: "var(--accent2)", combined: "var(--violet)" };
+    $("mcpEngines").innerHTML = info.engines.map(e => `
+      <div class="result">
+        <div style="flex:1">
+          <span class="rname" style="color:${engineColors[e.name] || 'var(--text)'}">${esc(e.name)}</span>
+          <span class="rcat">${esc(e.tool)}</span>
+          <span class="rrel">${esc(e.speed)}</span>
+          <div class="rdesc">${esc(e.how)}</div>
+        </div>
+      </div>`).join("");
+    $("mcpExamples").innerHTML = info.example_calls.map(x => `
+      <div>
+        <div style="color:var(--muted); font-size:12px; margin-bottom:3px">${esc(x.label)}</div>
+        <code style="display:block; background:#0a0d12; border:1px solid var(--border); border-radius:6px; padding:7px 10px; font-size:11px">${esc(x.code)}</code>
+      </div>`).join("");
+    $("mcpStats").innerHTML =
+      `server: <code>${esc(info.server_name)}</code> (v${esc(info.server_version || "?")})<br>` +
+      `script: <code>${esc(info.server_script)}</code><br>` +
+      `tools exposed: <b>${info.tools.length}</b> · catalog: <b>${info.stats.catalog_size}</b> skills<br>` +
+      `last discovery: <b>${esc(info.stats.last_discovery || "never")}</b> · events: <code>${esc(info.stats.events_file)}</code>`;
+    const disc = info.discovery || {};
+    $("mcpDiscovery").innerHTML =
+      `<div>${esc(disc.how || "")}</div>` +
+      `<div style="margin-top:6px">help tool: <code>${esc(disc.help_tool || "get_help")}</code>` +
+      ` · prompts: ${(disc.prompts || []).map(p => `<code>${esc(p)}</code>`).join(", ")}` +
+      ` · resources: ${(disc.resources || []).map(r => `<code>${esc(r)}</code>`).join(", ")}</div>`;
+    const res = info.resources || {};
+    $("mcpResources").innerHTML =
+      `static: ${(res.static || []).map(r => `<code>${esc(r)}</code>`).join(", ") || "<code>none</code>"}<br>` +
+      `templates: ${(res.templates || []).map(t => `<code>${esc(t)}</code>`).join(", ") || "<code>none</code>"}<br>` +
+      `<span style="font-size:12px">agents can read any skill's full SKILL.md via <code>mcp-skills://skills/{name}</code></span>`;
+    const http = info.http_transport || {};
+    $("mcpHttp").innerHTML =
+      `<code>${esc(http.command || "")}</code> → endpoint <code>${esc(http.endpoint || "")}</code><br>` +
+      `<span style="font-size:12px">${esc(http.note || "")}</span>`;
+    const rs = info.research || {};
+    $("mcpResearch").innerHTML =
+      `<span style="font-size:12px">${esc(rs.how || "")}</span><br>` +
+      `enabled: <b>${rs.enabled ? "yes" : "no"}</b> · cooldown: <b>${rs.cooldown_s}s</b>` +
+      ` · budget: <b>${rs.budget_s}s</b> · max new per run: <b>${rs.max_new}</b>` +
+      ` <button class="btn ghost sm" onclick="loadResearchStatus()">last run</button>` +
+      `<div id="researchLast" style="margin-top:6px"></div>`;
+    loadResearchStatus();
+    const h = info.health || {};
+    $("mcpHealth").innerHTML =
+      `total: <b>${h.total ?? "?"}</b> · missing names: <b>${(h.missing_name || []).length}</b>` +
+      ` · short descriptions: <b>${(h.short_descriptions || []).length}</b>` +
+      ` · near-duplicate candidates: <b>${h.near_duplicate_count ?? 0}</b>` +
+      ` · categories: <b>${Object.keys(h.categories || {}).length}</b>` +
+      (h.near_duplicate_pairs && h.near_duplicate_pairs.length
+        ? `<br><span style="font-size:11px">pairs: ${h.near_duplicate_pairs.map(p => esc(p.join(" ≈ "))).join(" · ")}</span>` : "");
+    $("mcpTools").innerHTML = info.tools.map(t => {
+      const props = Object.entries((t.parameters && t.parameters.properties) || {})
+        .map(([k, v]) => `<code>${esc(k)}${(v && v.type) ? ": " + esc(v.type) : ""}</code>`).join(" ");
+      return `<div class="result">
+        <div style="flex:1">
+          <span class="rname">${esc(t.name)}</span>
+          <span class="rcat">mcp tool</span>
+          <div class="rdesc">${esc((t.description || "").slice(0, 200))}</div>
+          <div class="rdesc" style="margin-top:4px">params: ${props || "<code>none</code>"}</div>
+        </div>
+      </div>`;
+    }).join("");
+    for (const key of ["opencode.json", ".cascade/mcp.json"]) {
+      const el = $("cfg-" + key);
+      if (el) el.textContent = info.configs[key] || "(not found)";
+    }
+  } catch (e) {
+    $("mcpTools").innerHTML = '<div class="empty">failed to load: ' + esc(e.message) + "</div>";
+  }
+}
+async function copyConfig(key) {
+  const el = $("cfg-" + key);
+  if (!el) return;
+  try { await navigator.clipboard.writeText(el.textContent); toast("Copied " + key); }
+  catch (e) { toast("copy failed: " + e.message, "error"); }
+}
+
+/* ---------- health tab ---------- */
+async function loadHealth(force) {
+  try {
+    const h = await api("/api/health");
+    const probe = h.mcp_server.stdio_probe || {};
+    $("hServer").textContent = probe.ok ? "OK" : "DOWN";
+    $("hServer").style.color = probe.ok ? "var(--accent2)" : "var(--danger)";
+    $("hServerSub").textContent = probe.ok
+      ? `${probe.tools} tools · ${probe.latency_ms}ms handshake`
+      : "stdio probe failed: " + esc(probe.error || "?");
+    $("hCatalog").textContent = h.mcp_server.catalog_size + " / " + h.mcp_server.indexed_skills;
+    $("hCatalogSub").textContent = `embedder: ${esc(h.mcp_server.embedder)} · chroma ${h.mcp_server.chroma_size_mb}MB`;
+    const task = h.services.scheduled_task || {};
+    $("hTask").textContent = (task.status || "?").toUpperCase();
+    $("hTask").style.color = String(task.status || "").toLowerCase().includes("ready") ? "var(--accent2)" : "var(--warn)";
+    $("hTaskSub").textContent = `next: ${esc(task["next run time"] || "?")} · last result: ${esc(task["last result"] || "?")}`;
+    $("hUptime").textContent = Math.floor(h.services.dashboard.uptime_s / 3600) + "h " + Math.floor(h.services.dashboard.uptime_s % 3600 / 60) + "m";
+    $("hUptimeSub").textContent = `pid ${h.services.dashboard.pid} · started ${esc(h.services.dashboard.started_at)}`;
+
+    $("hMcp").innerHTML =
+      `name: <code>${esc(h.mcp_server.name)}</code> · tools exposed: <b>${h.mcp_server.tools}</b><br>` +
+      `catalog: <b>${h.mcp_server.catalog_size}</b> · indexed: <b>${h.mcp_server.indexed_skills}</b><br>` +
+      `embedder: <b>${esc(h.mcp_server.embedder)}</b>${h.mcp_server.embedder_model ? " (" + esc(h.mcp_server.embedder_model) + ")" : ""}<br>` +
+      `chroma: <code>${esc(h.mcp_server.chroma_dir)}</code> (${h.mcp_server.chroma_size_mb}MB)<br>` +
+      `events: <code>${esc(h.mcp_server.events_file)}</code><br>` +
+      `stdio probe: ${probe.ok ? `<b style="color:var(--accent2)">OK</b> (${probe.tools} tools, ${probe.latency_ms}ms)` : `<b style="color:var(--danger)">FAILED</b> ${esc(probe.error || "")}`}`;
+
+    const rs = h.research || {};
+    $("hResearch").innerHTML =
+      `enabled: <b>${rs.enabled ? "yes" : "no"}</b> · cooldown <b>${rs.cooldown_s}s</b> · budget <b>${rs.budget_s}s</b> · max new <b>${rs.max_new}</b><br>` +
+      `today: <b>${rs.today_runs}</b> runs · <b>${rs.today_added}</b> skills added via research` +
+      (rs.last_added && rs.last_added.length ? `<br>last added: ${rs.last_added.map(esc).join(", ")}` : "");
+
+    const d = h.services.discovery || {};
+    $("hServices").innerHTML =
+      `<b>Dashboard</b><br>pid <code>${h.services.dashboard.pid}</code> · port <code>8787</code> · python <code>${esc(h.system.python)}</code><br><br>` +
+      `<b>Discovery</b><br>last run: <b>${esc(d.last_run_date || "never")}</b>${d.ran_at ? " (" + esc(d.ran_at.replace("T", " ")) + ")" : ""}<br>` +
+      `skills added last run: <b>${d.last_added ?? 0}</b> · sources tracked: <b>${d.sources_tracked}</b> (${d.sources_enabled} enabled)<br>` +
+      `running now: <b>${d.running ? "yes" : "no"}</b>`;
+
+    const s = h.system || {};
+    $("hSystem").innerHTML =
+      `cpu: <b>${s.cpu_percent != null ? s.cpu_percent + "%" : "?"}</b> (${s.cpu_count} cores)<br>` +
+      `memory: <b>${s.memory_percent}%</b> of ${s.memory_gb}GB<br>` +
+      `disk: <b>${s.disk_percent}%</b> used · ${s.disk_free_gb}GB free<br>` +
+      `host: <code>${esc(s.hostname)}</code> · python <code>${esc(s.python)}</code>`;
+
+    const errs = h.recent_errors_24h || [];
+    $("hErrors").innerHTML = errs.length
+      ? errs.map(e => `<div style="color:var(--danger)">[${new Date(e.at * 1000).toLocaleTimeString()}] ${esc(e.source)}: ${esc(e.detail)}</div>`).join("")
+      : '<span style="color:var(--accent2)">no errors in the last 24h</span>';
+  } catch (e) {
+    $("hMcp").innerHTML = '<span style="color:var(--danger)">health load failed: ' + esc(e.message) + "</span>";
+  }
+}
+
+async function loadResearchStatus() {
+  try {
+    const r = await api("/api/research/status");
+    const el = $("researchLast");
+    if (!el) return;
+    if (r.last_run) {
+      const lr = r.last_run;
+      el.innerHTML =
+        `last run: <b>${esc(lr.ran_at || new Date((lr.t || 0) * 1000).toLocaleTimeString())}</b>` +
+        ` · ${lr.elapsed_ms ? Math.round(lr.elapsed_ms / 1000) + "s" : ""}` +
+        ` · sources checked: <b>${lr.sources_checked ?? 0}</b>` +
+        ` · candidates: <b>${lr.candidates_found ?? 0}</b>` +
+        ` · added: <b>${(r.last_added || []).join(", ") || "none"}</b><br>` +
+        `today: <b>${r.today_runs}</b> runs · <b>${r.today_added}</b> skills added via research`;
+    } else {
+      el.innerHTML = "no research run yet · today: " + r.today_runs + " runs";
+    }
+  } catch (e) { /* ignore */ }
+}
+
+/* ---------- events (SSE) ---------- */
+function renderEventLine(ev) {
+  const d = new Date(ev.t * 1000);
+  const ts = d.toLocaleTimeString();
+  const kind = ev.kind || "?";
+  let detail = "";
+  if (kind === "query") detail = `<b>${esc(ev.task)}</b> → ${(ev.results || []).map(esc).join(", ")} (${ev.use_llm ? "llm" : "vector"})`;
+  else if (kind === "sync") detail = `+${ev.added} new, ${ev.updated} updated, ${ev.removed} removed (${ev.total} total)`;
+  else if (kind === "skill_added") detail = `<b>${esc(ev.name)}</b> via ${ev.via || "mcp"} — ${esc((ev.description || "").slice(0, 80))}`;
+  else if (kind === "skill_deleted") detail = `<b>${esc(ev.name)}</b> via ${ev.via || "dashboard"}`;
+  else if (kind === "embedder") detail = `mode ${esc(ev.mode)}${ev.model ? " · " + esc(ev.model) : ""}${ev.reason ? " · " + esc(ev.reason) : ""}`;
+  else if (kind === "server_start" || kind === "dashboard_start") detail = `pid ${ev.pid}`;
+  else if (kind === "error") detail = `<b>${esc(ev.action || "error")}</b>: ${esc(ev.error || "")}`;
+  else detail = JSON.stringify(ev).slice(0, 120);
+  return `<div class="ev ${kind}"><span class="t">${ts}</span>[${esc(kind)}] ${detail}</div>`;
+}
+function renderEvents() {
+  const box = $("events");
+  box.innerHTML = Array.from(Array(eventCount).keys()).slice(-200).length ? box.innerHTML : box.innerHTML;
+}
+async function initEvents() {
+  const ovBox = $("ovEvents");
+  const pushOv = (ev) => {
+    if (!ovBox) return;
+    ovBox.insertAdjacentHTML("beforeend", renderEventLine(ev));
+    while (ovBox.children.length > 30) ovBox.removeChild(ovBox.firstChild);
+    ovBox.scrollTop = ovBox.scrollHeight;
+  };
+  try {
+    const recs = await api("/api/events/latest?n=40");
+    recs.forEach(ev => { $("events").insertAdjacentHTML("beforeend", renderEventLine(ev)); eventCount++; });
+    $("events").scrollTop = $("events").scrollHeight;
+    // fill the home-page Recent Activity panel
+    ovBox.innerHTML = "";
+    recs.slice(-30).forEach(pushOv);
+  } catch (e) { /* feed will catch up */ }
+  const es = new EventSource("/api/events");
+  es.onmessage = e => {
+    try {
+      const ev = JSON.parse(e.data);
+      if (ev.kind === "sync" && document.querySelector(".tab.active") !== $("tab-events")) loadStatus();
+      pushOv(ev);
+      if (paused) return;
+      const box = $("events");
+      box.insertAdjacentHTML("beforeend", renderEventLine(ev));
+      while (box.children.length > 400) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+      if (ev.kind === "sync") { $("ovLastSync").textContent = "+" + (ev.added || 0) + " / -" + (ev.removed || 0); $("ovLastSyncSub").textContent = fmtTime(ev.t); }
+    } catch (err) { /* skip malformed */ }
+  };
+}
+function togglePause() { paused = !paused; $("pauseBtn").textContent = paused ? "Resume" : "Pause"; }
+function clearView() { $("events").innerHTML = ""; eventCount = 0; }
+
+/* ---------- boot ---------- */
+switchTab("overview");
+loadStatus();
+loadDiscoveryStatus();
+initEvents();
+setInterval(loadStatus, 15000);
+</script>
+</body>
+</html>
