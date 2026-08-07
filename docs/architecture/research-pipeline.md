@@ -1,0 +1,57 @@
+# Research & Discovery Pipeline
+
+```mermaid
+flowchart TD
+    TASK[Task from agent / dashboard] --> ENRICH[DeepSeek: angles + keywords + plan]
+    ENRICH --> Q[Search queries]
+    Q --> GH[GitHub search API]
+    Q --> GL[GitLab projects API]
+    Q --> DDG[DuckDuckGo web search]
+
+    GH --> REPOS[New skill repos]
+    GL --> REPOS
+    DDG --> URLS[Web URLs / pages]
+
+    REPOS --> SCAN[Scan repos for task-relevant SKILL.md]
+    URLS --> CONV[Web page -> standard skill]
+    SCAN --> CAND[Candidates]
+    CONV --> CAND
+
+    CAND --> DEDUP[is_junk + is_duplicate vs catalog & staged]
+    DEDUP --> SEL{DeepSeek selects top N}
+    SEL -->|no api key| KW[keyword-overlap fallback]
+    SEL --> WRITE[write skills/ + ~/.claude/skills]
+    KW --> WRITE
+
+    WRITE --> SYNC[_sync_db: chroma + BM25 + IDF]
+    SYNC --> RANK[requested ranking runs on the updated index]
+
+    URLS --> TOOLS[discover MCP servers / agents from web repos]
+    TOOLS --> CATS[add to mcpservers.json / agents.json + sources]
+```
+
+## Daily scheduled pipeline
+
+`python discover.py --run` runs once per day (Windows Task Scheduler:
+`MCP-Skills-Discovery`, 09:00, installable via `--install-scheduler`). It
+follows the same flow over tracked sources (`sources.json`) using per-source
+**offsets** so large repos (e.g. affaan-m/ECC with ~900 skills) are ingested in
+batches across days. Skips itself if already run today (idempotent).
+
+## Source tracking
+
+`sources.json` entries: `{name, url, type (github/gitlab/marketplace), purpose
+(skills/mcp/agents), enabled, last_checked, skills_found, last_offset}`.
+
+- New repos found by research/discovery are **auto-added**.
+- The dashboard **Sources** tab filters by type, purpose, status and searches;
+  sources can be enabled/disabled/removed.
+- `add_mcp_server` / `add_agent` register their source with `purpose: mcp|agents`.
+
+## Deduplication guarantees
+
+1. Name equality (case-insensitive) against catalog + same-run staging.
+2. Near-identical descriptions (token overlap >= 0.9) - keeps genuine
+   variants (e.g. `ms-azure-cosmos-py` vs `-ts`) while dropping vendor copies.
+3. Placeholder/junk rejection (template markers, HTML soup, desc==name).
+4. Per-kind content hashes for incremental sync (new/changed/removed).

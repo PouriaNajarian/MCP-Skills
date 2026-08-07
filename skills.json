@@ -1,0 +1,68 @@
+{
+  "skills": [
+    {
+      "name": "fastmcp-server",
+      "category": "mcp",
+      "description": "Build a FastMCP (Python) server exposing tools, resources, and prompts to any MCP client.",
+      "keywords": ["mcp", "fastmcp", "server", "tool", "resource", "prompt", "protocol"],
+      "when_to_use": "Whenever you need to expose capabilities to an MCP client or build a new MCP server.",
+      "example_task": "Create a FastMCP server with a tool that sums two numbers."
+    },
+    {
+      "name": "web-research",
+      "category": "research",
+      "description": "Fetch and analyze current documentation and web sources before implementing anything.",
+      "keywords": ["research", "docs", "web", "fetch", "latest", "source"],
+      "when_to_use": "Before coding against a framework or API to avoid stale patterns.",
+      "example_task": "Research the latest Stripe API before integrating checkout."
+    },
+    {
+      "name": "test-driven-development",
+      "category": "engineering",
+      "description": "Write a failing test first, then implement the minimum code to make it pass.",
+      "keywords": ["tdd", "test", "unit", "coverage", "verify"],
+      "when_to_use": "Implementing any feature or fixing any bug where correctness matters.",
+      "example_task": "Add a discount calculation with tests written before the implementation."
+    },
+    {
+      "name": "systematic-debugging",
+      "category": "engineering",
+      "description": "Find the root cause of a bug before proposing fixes.",
+      "keywords": ["debug", "bug", "traceback", "root cause", "error", "failure"],
+      "when_to_use": "On any unexpected behavior, crash, or failing test.",
+      "example_task": "Investigate a 500 error in the payment endpoint."
+    },
+    {
+      "name": "code-review",
+      "category": "engineering",
+      "description": "Review code for correctness, security, readability, and maintainability before merging.",
+      "keywords": ["review", "pr", "merge", "quality", "lint"],
+      "when_to_use": "Before merging a change or when asked to assess code quality.",
+      "example_task": "Review the checkout PR for security issues."
+    },
+    {
+      "name": "security-hardening",
+      "category": "security",
+      "description": "Harden code against injection, auth bypass, and data exposure.",
+      "keywords": ["security", "auth", "input", "validation", "injection", "secret"],
+      "when_to_use": "Handling user input, authentication, or external integrations.",
+      "example_task": "Sanitize user input and protect an API endpoint."
+    },
+    {
+      "name": "writing-plans",
+      "category": "planning",
+      "description": "Break a multi-step task into an ordered implementation plan before touching code.",
+      "keywords": ["plan", "spec", "task breakdown", "steps", "estimate"],
+      "when_to_use": "Any task that will span multiple files or steps.",
+      "example_task": "Plan the implementation of a user onboarding flow."
+    },
+    {
+      "name": "verification-before-completion",
+      "category": "engineering",
+      "description": "Run verification commands and confirm output before claiming work is done.",
+      "keywords": ["verify", "done", "complete", "evidence", "check"],
+      "when_to_use": "Before declaring a task complete or creating a PR.",
+      "example_task": "Run tests and lint before reporting success."
+    }
+  ]
+}

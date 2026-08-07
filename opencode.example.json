@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["docs/global-instructions.md"],
+  "experimental": {
+    "mcp_timeout": 180000
+  },
+  "mcp": {
+    "mcp-skills": {
+      "type": "local",
+      "command": ["python", "C:\\PATH\\TO\\YOUR\\CLONE\\mcp_skills_server.py"],
+      "enabled": true
+    }
+  },
+  "agent": {
+    "skill-ranker": {
+      "description": "Ranks a task against the skill catalog and returns the most relevant skills as strict JSON. Used by the mcp-skills server for LLM-powered skill discovery.",
+      "mode": "subagent",
+      "model": "opencode/deepseek-v4-flash-free",
+      "prompt": "You are a skill-ranking engine. Given a task and a skill catalog, you select the skills most relevant to completing that task and reply with ONLY a JSON array, no markdown, no commentary.\n\nEach element must be an object: {\"name\": string, \"reason\": string}.\n\nRules:\n- Rank by semantic relevance to the task, not by keyword overlap alone.\n- Return at most as many skills as requested.\n- Return an empty array [] if no skill applies.\n- Output must be valid JSON on a single line."
+    }
+  }
+}

@@ -1165,6 +1165,28 @@ def stats():
 # ---------------------------------------------------------------------------
 
 
+@app.post("/api/mcp/call")
+def mcp_call():
+    """Invoke any MCP tool server-side (Query tab Tool Runner)."""
+    data = request.get_json(silent=True) or {}
+    tool = (data.get("tool") or "").strip()
+    args = data.get("args") or {}
+    fn = getattr(srv, tool, None)
+    allowed = ("get_", "list_", "add_", "sync_", "status", "create_", "search_", "skill_", "similar_")
+    if fn is None or not callable(fn) or not tool.startswith(allowed):
+        return jsonify({"error": f"unknown tool '{tool}'"}), 400
+    if not isinstance(args, dict):
+        return jsonify({"error": "args must be a JSON object"}), 400
+    t0 = time.time()
+    try:
+        result = fn(**args)
+        return jsonify({"result": result, "tool": tool, "elapsed_ms": round((time.time() - t0) * 1000)})
+    except TypeError as exc:
+        return jsonify({"error": f"bad arguments for {tool}: {exc}"}), 400
+    except Exception as exc:  # noqa: BLE001
+        return jsonify({"error": str(exc)[:300]}), 500
+
+
 @app.get("/api/events")
 def events():
     def generate():

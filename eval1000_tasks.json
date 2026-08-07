@@ -1,0 +1,5002 @@
+[
+ {
+  "id": "0001",
+  "domain": "web",
+  "task": "build a notification service with Vue 3 with error handling"
+ },
+ {
+  "id": "0002",
+  "domain": "backend",
+  "task": "Flask optimize for a fitness tracker with CI/CD"
+ },
+ {
+  "id": "0003",
+  "domain": "mobile",
+  "task": "set up an e-commerce store with Ionic with CI/CD"
+ },
+ {
+  "id": "0004",
+  "domain": "data",
+  "task": "Redis debug for a config management system with a clean structure"
+ },
+ {
+  "id": "0005",
+  "domain": "ml",
+  "task": "scale a XGBoost-based a barcode scanner app with error handling"
+ },
+ {
+  "id": "0006",
+  "domain": "devops",
+  "task": "GitLab CI document for a todo app with documentation"
+ },
+ {
+  "id": "0007",
+  "domain": "cloud",
+  "task": "analyze a notification service with Fly.io with security best practices"
+ },
+ {
+  "id": "0008",
+  "domain": "frontend",
+  "task": "optimize a cli tool with D3.js with realtime updates"
+ },
+ {
+  "id": "0009",
+  "domain": "security",
+  "task": "automate a config management system with TLS/SSL with a plugin system"
+ },
+ {
+  "id": "0010",
+  "domain": "docs",
+  "task": "scale a data pipeline with LaTeX with realtime updates"
+ },
+ {
+  "id": "0011",
+  "domain": "testing",
+  "task": "Mocha package for a feature flag service with a CLI interface"
+ },
+ {
+  "id": "0012",
+  "domain": "payments",
+  "task": "fix a Razorpay-based a blog with error handling"
+ },
+ {
+  "id": "0013",
+  "domain": "automation",
+  "task": "test a Airflow-based a microservice with realtime updates"
+ },
+ {
+  "id": "0014",
+  "domain": "tools",
+  "task": "automate a Cargo-based an inventory system with a CLI interface"
+ },
+ {
+  "id": "0015",
+  "domain": "design",
+  "task": "logo design document for a REST api with retries"
+ },
+ {
+  "id": "0016",
+  "domain": "ops",
+  "task": "scale a alerting-based a payment gateway with documentation"
+ },
+ {
+  "id": "0017",
+  "domain": "games",
+  "task": "Bevy document for a calendar widget with error handling"
+ },
+ {
+  "id": "0018",
+  "domain": "iot",
+  "task": "set up a LoRaWAN-based an auth service with tests"
+ },
+ {
+  "id": "0019",
+  "domain": "blockchain",
+  "task": "Foundry document for a REST api with caching"
+ },
+ {
+  "id": "0020",
+  "domain": "workflow",
+  "task": "git submodules deploy for a leaderboard with realtime updates"
+ },
+ {
+  "id": "0021",
+  "domain": "perf",
+  "task": "migrate an analytics platform with SQL query tuning with security best practices"
+ },
+ {
+  "id": "0022",
+  "domain": "seo",
+  "task": "scale a hreflang-based an analytics platform with telemetry"
+ },
+ {
+  "id": "0023",
+  "domain": "desktop",
+  "task": "integrate a cron job with GTK with error handling"
+ },
+ {
+  "id": "0024",
+  "domain": "ai",
+  "task": "design a cli tool with guardrails with tests"
+ },
+ {
+  "id": "0025",
+  "domain": "web",
+  "task": "secure a map view with SvelteKit with retries"
+ },
+ {
+  "id": "0026",
+  "domain": "backend",
+  "task": "Go chi integrate for a config management system with authentication"
+ },
+ {
+  "id": "0027",
+  "domain": "mobile",
+  "task": "Expo scale for a todo app with monitoring"
+ },
+ {
+  "id": "0028",
+  "domain": "data",
+  "task": "document a DuckDB-based a realtime sync with monitoring"
+ },
+ {
+  "id": "0029",
+  "domain": "ml",
+  "task": "spaCy secure for a form builder with a clean structure"
+ },
+ {
+  "id": "0030",
+  "domain": "devops",
+  "task": "debug a crm with GitHub Actions with migrations"
+ },
+ {
+  "id": "0031",
+  "domain": "cloud",
+  "task": "debug a config management system with Vercel with caching"
+ },
+ {
+  "id": "0032",
+  "domain": "frontend",
+  "task": "secure a fitness tracker with D3.js with migrations"
+ },
+ {
+  "id": "0033",
+  "domain": "security",
+  "task": "analyze a leaderboard with WAF with a clean structure"
+ },
+ {
+  "id": "0034",
+  "domain": "docs",
+  "task": "package a payment gateway with Jupyter with tests"
+ },
+ {
+  "id": "0035",
+  "domain": "testing",
+  "task": "fix a cli tool with TestCafe with rate limiting"
+ },
+ {
+  "id": "0036",
+  "domain": "payments",
+  "task": "Lemon Squeezy migrate for a chat application with rate limiting"
+ },
+ {
+  "id": "0037",
+  "domain": "automation",
+  "task": "document a Zapier-based a weather app with retries"
+ },
+ {
+  "id": "0038",
+  "domain": "tools",
+  "task": "scale a PowerShell-based a cms with configuration files"
+ },
+ {
+  "id": "0039",
+  "domain": "design",
+  "task": "monitor a weather app with typography with authentication"
+ },
+ {
+  "id": "0040",
+  "domain": "ops",
+  "task": "test a REST api with tracing with a REST interface"
+ },
+ {
+  "id": "0041",
+  "domain": "games",
+  "task": "scale an auth service with Babylon.js with telemetry"
+ },
+ {
+  "id": "0042",
+  "domain": "iot",
+  "task": "fix a dashboard with ESP32 with error handling"
+ },
+ {
+  "id": "0043",
+  "domain": "blockchain",
+  "task": "analyze a REST api with Ethereum with migrations"
+ },
+ {
+  "id": "0044",
+  "domain": "workflow",
+  "task": "design a portfolio site with monorepos with a health endpoint"
+ },
+ {
+  "id": "0045",
+  "domain": "perf",
+  "task": "backup a compression-based an admin panel with error handling"
+ },
+ {
+  "id": "0046",
+  "domain": "seo",
+  "task": "OG tags deploy for a microservice with monitoring"
+ },
+ {
+  "id": "0047",
+  "domain": "desktop",
+  "task": "automate a WPF-based a map view with pagination"
+ },
+ {
+  "id": "0048",
+  "domain": "ai",
+  "task": "RAG optimize for a dashboard with realtime updates"
+ },
+ {
+  "id": "0049",
+  "domain": "web",
+  "task": "optimize a payment gateway with Remix with caching"
+ },
+ {
+  "id": "0050",
+  "domain": "backend",
+  "task": "monitor a chat application with Spring Boot with pagination"
+ },
+ {
+  "id": "0051",
+  "domain": "mobile",
+  "task": "monitor a Expo-based a payment gateway with CI/CD"
+ },
+ {
+  "id": "0052",
+  "domain": "data",
+  "task": "optimize a dashboard with DuckDB with a health endpoint"
+ },
+ {
+  "id": "0053",
+  "domain": "ml",
+  "task": "test a TensorFlow-based an inventory system with pagination"
+ },
+ {
+  "id": "0054",
+  "domain": "devops",
+  "task": "deploy an email sender with Helm with tests"
+ },
+ {
+  "id": "0055",
+  "domain": "cloud",
+  "task": "build a Fly.io-based a web scraper with a plugin system"
+ },
+ {
+  "id": "0056",
+  "domain": "frontend",
+  "task": "refactor a calendar widget with Chart.js with rate limiting"
+ },
+ {
+  "id": "0057",
+  "domain": "security",
+  "task": "MFA package for a portfolio site with tests"
+ },
+ {
+  "id": "0058",
+  "domain": "docs",
+  "task": "set up a file upload service with Sphinx with tests"
+ },
+ {
+  "id": "0059",
+  "domain": "testing",
+  "task": "design a multiplayer game lobby with TestCafe with migrations"
+ },
+ {
+  "id": "0060",
+  "domain": "payments",
+  "task": "debug a cli tool with Stripe with documentation"
+ },
+ {
+  "id": "0061",
+  "domain": "automation",
+  "task": "fix a payment gateway with Windows Task Scheduler with realtime updates"
+ },
+ {
+  "id": "0062",
+  "domain": "tools",
+  "task": "test an import/export tool with uv with retries"
+ },
+ {
+  "id": "0063",
+  "domain": "design",
+  "task": "design system fix for a barcode scanner app with telemetry"
+ },
+ {
+  "id": "0064",
+  "domain": "ops",
+  "task": "SLOs analyze for an analytics platform with caching"
+ },
+ {
+  "id": "0065",
+  "domain": "games",
+  "task": "test an analytics platform with Phaser with realtime updates"
+ },
+ {
+  "id": "0066",
+  "domain": "iot",
+  "task": "monitor a file upload service with Zigbee with CI/CD"
+ },
+ {
+  "id": "0067",
+  "domain": "blockchain",
+  "task": "convert a report generator with Solana with monitoring"
+ },
+ {
+  "id": "0068",
+  "domain": "workflow",
+  "task": "deploy a multiplayer game lobby with merge queues with a plugin system"
+ },
+ {
+  "id": "0069",
+  "domain": "perf",
+  "task": "fix a lazy loading-based a payment gateway with a CLI interface"
+ },
+ {
+  "id": "0070",
+  "domain": "seo",
+  "task": "sitemaps monitor for a fitness tracker with configuration files"
+ },
+ {
+  "id": "0071",
+  "domain": "desktop",
+  "task": "JavaFX build for a calendar widget with configuration files"
+ },
+ {
+  "id": "0072",
+  "domain": "ai",
+  "task": "migrate an analytics platform with embeddings with monitoring"
+ },
+ {
+  "id": "0073",
+  "domain": "web",
+  "task": "Vite migrate for a notification service with configuration files"
+ },
+ {
+  "id": "0074",
+  "domain": "backend",
+  "task": "Express analyze for a portfolio site with a plugin system"
+ },
+ {
+  "id": "0075",
+  "domain": "mobile",
+  "task": "Ionic document for a dashboard with CI/CD"
+ },
+ {
+  "id": "0076",
+  "domain": "data",
+  "task": "document a Elasticsearch-based a blog with a clean structure"
+ },
+ {
+  "id": "0077",
+  "domain": "ml",
+  "task": "scikit-learn document for an inventory system with authentication"
+ },
+ {
+  "id": "0078",
+  "domain": "devops",
+  "task": "scale a todo app with Argo CD with monitoring"
+ },
+ {
+  "id": "0079",
+  "domain": "cloud",
+  "task": "GCP scale for a blog with a CLI interface"
+ },
+ {
+  "id": "0080",
+  "domain": "frontend",
+  "task": "migrate a map view with Storybook with security best practices"
+ },
+ {
+  "id": "0081",
+  "domain": "security",
+  "task": "automate a blog with encryption with a CLI interface"
+ },
+ {
+  "id": "0082",
+  "domain": "docs",
+  "task": "optimize a PDF-based a queue worker with a health endpoint"
+ },
+ {
+  "id": "0083",
+  "domain": "testing",
+  "task": "migrate a payment gateway with TestCafe with documentation"
+ },
+ {
+  "id": "0084",
+  "domain": "payments",
+  "task": "build a Mollie-based a crm with a REST interface"
+ },
+ {
+  "id": "0085",
+  "domain": "automation",
+  "task": "document a n8n-based an inventory system with monitoring"
+ },
+ {
+  "id": "0086",
+  "domain": "tools",
+  "task": "design a CLI-based an auth service with caching"
+ },
+ {
+  "id": "0087",
+  "domain": "design",
+  "task": "package an auth service with typography with error handling"
+ },
+ {
+  "id": "0088",
+  "domain": "ops",
+  "task": "integrate a realtime sync with tracing with a plugin system"
+ },
+ {
+  "id": "0089",
+  "domain": "games",
+  "task": "PixiJS automate for a multiplayer game lobby with realtime updates"
+ },
+ {
+  "id": "0090",
+  "domain": "iot",
+  "task": "analyze a ESP-IDF-based an e-commerce store with monitoring"
+ },
+ {
+  "id": "0091",
+  "domain": "blockchain",
+  "task": "backup an analytics platform with web3.js with tests"
+ },
+ {
+  "id": "0092",
+  "domain": "workflow",
+  "task": "refactor a feature flags-based a queue worker with a REST interface"
+ },
+ {
+  "id": "0093",
+  "domain": "perf",
+  "task": "compression debug for a data pipeline with realtime updates"
+ },
+ {
+  "id": "0094",
+  "domain": "seo",
+  "task": "document a blog with analytics with pagination"
+ },
+ {
+  "id": "0095",
+  "domain": "desktop",
+  "task": "scale a JavaFX-based a cms with a CLI interface"
+ },
+ {
+  "id": "0096",
+  "domain": "ai",
+  "task": "embeddings analyze for a feature flag service with a REST interface"
+ },
+ {
+  "id": "0097",
+  "domain": "web",
+  "task": "Vue 3 package for a multiplayer game lobby with configuration files"
+ },
+ {
+  "id": "0098",
+  "domain": "backend",
+  "task": "Go chi analyze for an email sender with configuration files"
+ },
+ {
+  "id": "0099",
+  "domain": "mobile",
+  "task": "Flutter deploy for a barcode scanner app with realtime updates"
+ },
+ {
+  "id": "0100",
+  "domain": "data",
+  "task": "convert a MongoDB-based a report generator with configuration files"
+ },
+ {
+  "id": "0101",
+  "domain": "ml",
+  "task": "build a recommendation engine with Keras with configuration files"
+ },
+ {
+  "id": "0102",
+  "domain": "devops",
+  "task": "backup a Argo CD-based a config management system with a REST interface"
+ },
+ {
+  "id": "0103",
+  "domain": "cloud",
+  "task": "monitor a Heroku-based a portfolio site with migrations"
+ },
+ {
+  "id": "0104",
+  "domain": "frontend",
+  "task": "CSS Grid fix for a search feature with migrations"
+ },
+ {
+  "id": "0105",
+  "domain": "security",
+  "task": "WAF analyze for a cli tool with error handling"
+ },
+ {
+  "id": "0106",
+  "domain": "docs",
+  "task": "test a cms with Markdown with security best practices"
+ },
+ {
+  "id": "0107",
+  "domain": "testing",
+  "task": "test an admin panel with Jest with retries"
+ },
+ {
+  "id": "0108",
+  "domain": "payments",
+  "task": "Paddle refactor for a report generator with caching"
+ },
+ {
+  "id": "0109",
+  "domain": "automation",
+  "task": "design an email sender with Prefect with error handling"
+ },
+ {
+  "id": "0110",
+  "domain": "tools",
+  "task": "optimize a map view with CLI with error handling"
+ },
+ {
+  "id": "0111",
+  "domain": "design",
+  "task": "monitor a dashboard with wireframes with a health endpoint"
+ },
+ {
+  "id": "0112",
+  "domain": "ops",
+  "task": "metrics monitor for a chat application with authentication"
+ },
+ {
+  "id": "0113",
+  "domain": "games",
+  "task": "scale a TIC-80-based a config management system with a REST interface"
+ },
+ {
+  "id": "0114",
+  "domain": "iot",
+  "task": "debug a MicroPython-based a map view with a health endpoint"
+ },
+ {
+  "id": "0115",
+  "domain": "blockchain",
+  "task": "design a video player with web3.js with a plugin system"
+ },
+ {
+  "id": "0116",
+  "domain": "workflow",
+  "task": "debug a monorepos-based a leaderboard with error handling"
+ },
+ {
+  "id": "0117",
+  "domain": "perf",
+  "task": "fix a SQL query tuning-based a search feature with error handling"
+ },
+ {
+  "id": "0118",
+  "domain": "seo",
+  "task": "analyze a fitness tracker with canonical URLs with CI/CD"
+ },
+ {
+  "id": "0119",
+  "domain": "desktop",
+  "task": "WinUI test for a web scraper with security best practices"
+ },
+ {
+  "id": "0120",
+  "domain": "ai",
+  "task": "fix a prompt engineering-based a barcode scanner app with pagination"
+ },
+ {
+  "id": "0121",
+  "domain": "web",
+  "task": "monitor a barcode scanner app with Vite with tests"
+ },
+ {
+  "id": "0122",
+  "domain": "backend",
+  "task": "Go chi integrate for an import/export tool with a clean structure"
+ },
+ {
+  "id": "0123",
+  "domain": "mobile",
+  "task": "design a Ionic-based a todo app with a CLI interface"
+ },
+ {
+  "id": "0124",
+  "domain": "data",
+  "task": "Elasticsearch refactor for a fitness tracker with a health endpoint"
+ },
+ {
+  "id": "0125",
+  "domain": "ml",
+  "task": "design a XGBoost-based an auth service with a plugin system"
+ },
+ {
+  "id": "0126",
+  "domain": "devops",
+  "task": "Helm build for a web scraper with a REST interface"
+ },
+ {
+  "id": "0127",
+  "domain": "cloud",
+  "task": "Fly.io secure for a form builder with security best practices"
+ },
+ {
+  "id": "0128",
+  "domain": "frontend",
+  "task": "Storybook build for an email sender with telemetry"
+ },
+ {
+  "id": "0129",
+  "domain": "security",
+  "task": "fix a OAuth2-based a map view with security best practices"
+ },
+ {
+  "id": "0130",
+  "domain": "docs",
+  "task": "set up a PowerPoint-based an analytics platform with realtime updates"
+ },
+ {
+  "id": "0131",
+  "domain": "testing",
+  "task": "monitor a pytest-based a file upload service with a REST interface"
+ },
+ {
+  "id": "0132",
+  "domain": "payments",
+  "task": "refactor a Adyen-based an analytics platform with CI/CD"
+ },
+ {
+  "id": "0133",
+  "domain": "automation",
+  "task": "scale a dashboard with cron with a CLI interface"
+ },
+ {
+  "id": "0134",
+  "domain": "tools",
+  "task": "set up an e-commerce store with VS Code extension with error handling"
+ },
+ {
+  "id": "0135",
+  "domain": "design",
+  "task": "convert a booking system with Figma with error handling"
+ },
+ {
+  "id": "0136",
+  "domain": "ops",
+  "task": "optimize a on-call-based a report generator with caching"
+ },
+ {
+  "id": "0137",
+  "domain": "games",
+  "task": "PixiJS automate for an inventory system with retries"
+ },
+ {
+  "id": "0138",
+  "domain": "iot",
+  "task": "Arduino secure for a recommendation engine with monitoring"
+ },
+ {
+  "id": "0139",
+  "domain": "blockchain",
+  "task": "package a Ethereum-based a report generator with realtime updates"
+ },
+ {
+  "id": "0140",
+  "domain": "workflow",
+  "task": "fix an import/export tool with changelogs with error handling"
+ },
+ {
+  "id": "0141",
+  "domain": "perf",
+  "task": "convert a data pipeline with CDN with telemetry"
+ },
+ {
+  "id": "0142",
+  "domain": "seo",
+  "task": "scale a map view with canonical URLs with a CLI interface"
+ },
+ {
+  "id": "0143",
+  "domain": "desktop",
+  "task": "analyze a JavaFX-based a todo app with pagination"
+ },
+ {
+  "id": "0144",
+  "domain": "ai",
+  "task": "embeddings refactor for a cron job with authentication"
+ },
+ {
+  "id": "0145",
+  "domain": "web",
+  "task": "SvelteKit refactor for a crm with migrations"
+ },
+ {
+  "id": "0146",
+  "domain": "backend",
+  "task": "convert a NestJS-based a fitness tracker with rate limiting"
+ },
+ {
+  "id": "0147",
+  "domain": "mobile",
+  "task": "backup a notification service with Ionic with a REST interface"
+ },
+ {
+  "id": "0148",
+  "domain": "data",
+  "task": "document a MySQL-based a video player with error handling"
+ },
+ {
+  "id": "0149",
+  "domain": "ml",
+  "task": "convert a web scraper with ONNX with a REST interface"
+ },
+ {
+  "id": "0150",
+  "domain": "devops",
+  "task": "analyze a crm with Helm with rate limiting"
+ },
+ {
+  "id": "0151",
+  "domain": "cloud",
+  "task": "Netlify document for a realtime sync with a plugin system"
+ },
+ {
+  "id": "0152",
+  "domain": "frontend",
+  "task": "scale a todo app with Chart.js with migrations"
+ },
+ {
+  "id": "0153",
+  "domain": "security",
+  "task": "JWT test for a barcode scanner app with rate limiting"
+ },
+ {
+  "id": "0154",
+  "domain": "docs",
+  "task": "design a leaderboard with PDF with authentication"
+ },
+ {
+  "id": "0155",
+  "domain": "testing",
+  "task": "Vitest package for an auth service with realtime updates"
+ },
+ {
+  "id": "0156",
+  "domain": "payments",
+  "task": "package a Razorpay-based an import/export tool with a CLI interface"
+ },
+ {
+  "id": "0157",
+  "domain": "automation",
+  "task": "Dagster debug for a queue worker with pagination"
+ },
+ {
+  "id": "0158",
+  "domain": "tools",
+  "task": "analyze a Poetry-based a queue worker with authentication"
+ },
+ {
+  "id": "0159",
+  "domain": "design",
+  "task": "color palette document for an auth service with monitoring"
+ },
+ {
+  "id": "0160",
+  "domain": "ops",
+  "task": "tracing analyze for a data pipeline with a health endpoint"
+ },
+ {
+  "id": "0161",
+  "domain": "games",
+  "task": "deploy a Godot-based a portfolio site with rate limiting"
+ },
+ {
+  "id": "0162",
+  "domain": "iot",
+  "task": "debug a config management system with MicroPython with configuration files"
+ },
+ {
+  "id": "0163",
+  "domain": "blockchain",
+  "task": "package an auth service with Bitcoin with a CLI interface"
+ },
+ {
+  "id": "0164",
+  "domain": "workflow",
+  "task": "build a monorepos-based a fitness tracker with security best practices"
+ },
+ {
+  "id": "0165",
+  "domain": "perf",
+  "task": "Lighthouse set up for a calendar widget with configuration files"
+ },
+ {
+  "id": "0166",
+  "domain": "seo",
+  "task": "sitemaps design for a microservice with a clean structure"
+ },
+ {
+  "id": "0167",
+  "domain": "desktop",
+  "task": "design a Tkinter-based an admin panel with authentication"
+ },
+ {
+  "id": "0168",
+  "domain": "ai",
+  "task": "set up an analytics platform with fine-tuning with rate limiting"
+ },
+ {
+  "id": "0169",
+  "domain": "web",
+  "task": "Vue 3 integrate for a leaderboard with CI/CD"
+ },
+ {
+  "id": "0170",
+  "domain": "backend",
+  "task": "migrate a FastAPI-based a booking system with telemetry"
+ },
+ {
+  "id": "0171",
+  "domain": "mobile",
+  "task": "test a React Native-based a data pipeline with a health endpoint"
+ },
+ {
+  "id": "0172",
+  "domain": "data",
+  "task": "Cassandra convert for a feature flag service with error handling"
+ },
+ {
+  "id": "0173",
+  "domain": "ml",
+  "task": "spaCy monitor for a video player with configuration files"
+ },
+ {
+  "id": "0174",
+  "domain": "devops",
+  "task": "package a report generator with Argo CD with retries"
+ },
+ {
+  "id": "0175",
+  "domain": "cloud",
+  "task": "optimize a Firebase-based a portfolio site with caching"
+ },
+ {
+  "id": "0176",
+  "domain": "frontend",
+  "task": "Sass secure for a payment gateway with documentation"
+ },
+ {
+  "id": "0177",
+  "domain": "security",
+  "task": "secure a JWT-based a todo app with pagination"
+ },
+ {
+  "id": "0178",
+  "domain": "docs",
+  "task": "design a search feature with MkDocs with tests"
+ },
+ {
+  "id": "0179",
+  "domain": "testing",
+  "task": "Selenium package for a form builder with CI/CD"
+ },
+ {
+  "id": "0180",
+  "domain": "payments",
+  "task": "document a Razorpay-based an import/export tool with caching"
+ },
+ {
+  "id": "0181",
+  "domain": "automation",
+  "task": "scale a Airflow-based an auth service with security best practices"
+ },
+ {
+  "id": "0182",
+  "domain": "tools",
+  "task": "fix a shell scripting-based a dashboard with documentation"
+ },
+ {
+  "id": "0183",
+  "domain": "design",
+  "task": "backup a search feature with design system with authentication"
+ },
+ {
+  "id": "0184",
+  "domain": "ops",
+  "task": "on-call package for an email sender with a plugin system"
+ },
+ {
+  "id": "0185",
+  "domain": "games",
+  "task": "TIC-80 design for a video player with CI/CD"
+ },
+ {
+  "id": "0186",
+  "domain": "iot",
+  "task": "refactor a ESP32-based a file upload service with retries"
+ },
+ {
+  "id": "0187",
+  "domain": "blockchain",
+  "task": "Ethereum fix for an auth service with telemetry"
+ },
+ {
+  "id": "0188",
+  "domain": "workflow",
+  "task": "document a report generator with git branching with tests"
+ },
+ {
+  "id": "0189",
+  "domain": "perf",
+  "task": "debug a video player with SQL query tuning with a plugin system"
+ },
+ {
+  "id": "0190",
+  "domain": "seo",
+  "task": "refactor a page speed-based a leaderboard with CI/CD"
+ },
+ {
+  "id": "0191",
+  "domain": "desktop",
+  "task": "PyQt refactor for a realtime sync with a REST interface"
+ },
+ {
+  "id": "0192",
+  "domain": "ai",
+  "task": "embeddings secure for a realtime sync with pagination"
+ },
+ {
+  "id": "0193",
+  "domain": "web",
+  "task": "package an email sender with Gatsby with a health endpoint"
+ },
+ {
+  "id": "0194",
+  "domain": "backend",
+  "task": "fix a Rust axum-based a file upload service with a plugin system"
+ },
+ {
+  "id": "0195",
+  "domain": "mobile",
+  "task": "React Native integrate for a multiplayer game lobby with a clean structure"
+ },
+ {
+  "id": "0196",
+  "domain": "data",
+  "task": "monitor a barcode scanner app with DuckDB with tests"
+ },
+ {
+  "id": "0197",
+  "domain": "ml",
+  "task": "Keras automate for a feature flag service with rate limiting"
+ },
+ {
+  "id": "0198",
+  "domain": "devops",
+  "task": "Helm set up for a portfolio site with a plugin system"
+ },
+ {
+  "id": "0199",
+  "domain": "cloud",
+  "task": "package a video player with GCP with rate limiting"
+ },
+ {
+  "id": "0200",
+  "domain": "frontend",
+  "task": "convert a Tailwind CSS-based a payment gateway with documentation"
+ },
+ {
+  "id": "0201",
+  "domain": "security",
+  "task": "build a calendar widget with Vault with pagination"
+ },
+ {
+  "id": "0202",
+  "domain": "docs",
+  "task": "PDF optimize for a form builder with monitoring"
+ },
+ {
+  "id": "0203",
+  "domain": "testing",
+  "task": "Playwright design for a search feature with migrations"
+ },
+ {
+  "id": "0204",
+  "domain": "payments",
+  "task": "refactor an admin panel with Adyen with rate limiting"
+ },
+ {
+  "id": "0205",
+  "domain": "automation",
+  "task": "scale a booking system with Luigi with realtime updates"
+ },
+ {
+  "id": "0206",
+  "domain": "tools",
+  "task": "debug a uv-based a chat application with CI/CD"
+ },
+ {
+  "id": "0207",
+  "domain": "design",
+  "task": "analyze a multiplayer game lobby with icon set with a plugin system"
+ },
+ {
+  "id": "0208",
+  "domain": "ops",
+  "task": "backups package for an import/export tool with telemetry"
+ },
+ {
+  "id": "0209",
+  "domain": "games",
+  "task": "migrate a LÖVE-based a video player with a health endpoint"
+ },
+ {
+  "id": "0210",
+  "domain": "iot",
+  "task": "analyze a LoRaWAN-based a calendar widget with a health endpoint"
+ },
+ {
+  "id": "0211",
+  "domain": "blockchain",
+  "task": "Solana analyze for a cms with error handling"
+ },
+ {
+  "id": "0212",
+  "domain": "workflow",
+  "task": "test a release trains-based a barcode scanner app with tests"
+ },
+ {
+  "id": "0213",
+  "domain": "perf",
+  "task": "integrate a SQL query tuning-based a web scraper with security best practices"
+ },
+ {
+  "id": "0214",
+  "domain": "seo",
+  "task": "migrate a meta tags-based a multiplayer game lobby with telemetry"
+ },
+ {
+  "id": "0215",
+  "domain": "desktop",
+  "task": "monitor a Tauri-based a microservice with migrations"
+ },
+ {
+  "id": "0216",
+  "domain": "ai",
+  "task": "migrate a barcode scanner app with RAG with security best practices"
+ },
+ {
+  "id": "0217",
+  "domain": "web",
+  "task": "Gatsby document for a realtime sync with retries"
+ },
+ {
+  "id": "0218",
+  "domain": "backend",
+  "task": "fix a Go chi-based a realtime sync with a health endpoint"
+ },
+ {
+  "id": "0219",
+  "domain": "mobile",
+  "task": "Expo design for a fitness tracker with tests"
+ },
+ {
+  "id": "0220",
+  "domain": "data",
+  "task": "MySQL test for a search feature with error handling"
+ },
+ {
+  "id": "0221",
+  "domain": "ml",
+  "task": "refactor a TensorFlow-based a microservice with monitoring"
+ },
+ {
+  "id": "0222",
+  "domain": "devops",
+  "task": "package a Terraform-based an e-commerce store with tests"
+ },
+ {
+  "id": "0223",
+  "domain": "cloud",
+  "task": "package a AWS-based a queue worker with a CLI interface"
+ },
+ {
+  "id": "0224",
+  "domain": "frontend",
+  "task": "CSS Grid test for a weather app with pagination"
+ },
+ {
+  "id": "0225",
+  "domain": "security",
+  "task": "SAML secure for a crm with CI/CD"
+ },
+ {
+  "id": "0226",
+  "domain": "docs",
+  "task": "Notion convert for a payment gateway with rate limiting"
+ },
+ {
+  "id": "0227",
+  "domain": "testing",
+  "task": "test a Playwright-based a form builder with a plugin system"
+ },
+ {
+  "id": "0228",
+  "domain": "payments",
+  "task": "Adyen build for a form builder with configuration files"
+ },
+ {
+  "id": "0229",
+  "domain": "automation",
+  "task": "secure a Dagster-based a REST api with authentication"
+ },
+ {
+  "id": "0230",
+  "domain": "tools",
+  "task": "package a uv-based a map view with a plugin system"
+ },
+ {
+  "id": "0231",
+  "domain": "design",
+  "task": "deploy a web scraper with color palette with rate limiting"
+ },
+ {
+  "id": "0232",
+  "domain": "ops",
+  "task": "tracing integrate for a report generator with a CLI interface"
+ },
+ {
+  "id": "0233",
+  "domain": "games",
+  "task": "package a PixiJS-based an e-commerce store with realtime updates"
+ },
+ {
+  "id": "0234",
+  "domain": "iot",
+  "task": "ESP32 backup for a dashboard with retries"
+ },
+ {
+  "id": "0235",
+  "domain": "blockchain",
+  "task": "package a Solana-based an auth service with retries"
+ },
+ {
+  "id": "0236",
+  "domain": "workflow",
+  "task": "changelogs deploy for a feature flag service with a plugin system"
+ },
+ {
+  "id": "0237",
+  "domain": "perf",
+  "task": "optimize a profiling-based a blog with configuration files"
+ },
+ {
+  "id": "0238",
+  "domain": "seo",
+  "task": "backup a cron job with meta tags with security best practices"
+ },
+ {
+  "id": "0239",
+  "domain": "desktop",
+  "task": "analyze a barcode scanner app with Tkinter with documentation"
+ },
+ {
+  "id": "0240",
+  "domain": "ai",
+  "task": "fine-tuning scale for a cron job with migrations"
+ },
+ {
+  "id": "0241",
+  "domain": "web",
+  "task": "secure a React-based an analytics platform with rate limiting"
+ },
+ {
+  "id": "0242",
+  "domain": "backend",
+  "task": "optimize a form builder with Fastify with CI/CD"
+ },
+ {
+  "id": "0243",
+  "domain": "mobile",
+  "task": "integrate a calendar widget with Flutter with a CLI interface"
+ },
+ {
+  "id": "0244",
+  "domain": "data",
+  "task": "build an analytics platform with Elasticsearch with a health endpoint"
+ },
+ {
+  "id": "0245",
+  "domain": "ml",
+  "task": "automate a LightGBM-based an analytics platform with telemetry"
+ },
+ {
+  "id": "0246",
+  "domain": "devops",
+  "task": "optimize an auth service with Jenkins with rate limiting"
+ },
+ {
+  "id": "0247",
+  "domain": "cloud",
+  "task": "scale a file upload service with Firebase with retries"
+ },
+ {
+  "id": "0248",
+  "domain": "frontend",
+  "task": "monitor a recommendation engine with Sass with pagination"
+ },
+ {
+  "id": "0249",
+  "domain": "security",
+  "task": "set up a SAML-based a blog with configuration files"
+ },
+ {
+  "id": "0250",
+  "domain": "docs",
+  "task": "optimize a payment gateway with Excel with a health endpoint"
+ },
+ {
+  "id": "0251",
+  "domain": "testing",
+  "task": "monitor a Karma-based a cron job with a health endpoint"
+ },
+ {
+  "id": "0252",
+  "domain": "payments",
+  "task": "migrate a Klarna-based a barcode scanner app with monitoring"
+ },
+ {
+  "id": "0253",
+  "domain": "automation",
+  "task": "Windows Task Scheduler refactor for a notification service with tests"
+ },
+ {
+  "id": "0254",
+  "domain": "tools",
+  "task": "deploy a video player with git hooks with authentication"
+ },
+ {
+  "id": "0255",
+  "domain": "design",
+  "task": "typography optimize for a cron job with a health endpoint"
+ },
+ {
+  "id": "0256",
+  "domain": "ops",
+  "task": "set up an email sender with disaster recovery with a plugin system"
+ },
+ {
+  "id": "0257",
+  "domain": "games",
+  "task": "Unity monitor for a cli tool with caching"
+ },
+ {
+  "id": "0258",
+  "domain": "iot",
+  "task": "build a dashboard with MicroPython with a REST interface"
+ },
+ {
+  "id": "0259",
+  "domain": "blockchain",
+  "task": "web3.js backup for a portfolio site with CI/CD"
+ },
+ {
+  "id": "0260",
+  "domain": "workflow",
+  "task": "backup a changelogs-based a portfolio site with error handling"
+ },
+ {
+  "id": "0261",
+  "domain": "perf",
+  "task": "convert a todo app with profiling with a plugin system"
+ },
+ {
+  "id": "0262",
+  "domain": "seo",
+  "task": "scale an analytics platform with sitemaps with documentation"
+ },
+ {
+  "id": "0263",
+  "domain": "desktop",
+  "task": "migrate a todo app with Electron with a CLI interface"
+ },
+ {
+  "id": "0264",
+  "domain": "ai",
+  "task": "analyze a cost optimization-based an e-commerce store with documentation"
+ },
+ {
+  "id": "0265",
+  "domain": "web",
+  "task": "migrate a barcode scanner app with Next.js with migrations"
+ },
+ {
+  "id": "0266",
+  "domain": "backend",
+  "task": "Django design for a video player with a CLI interface"
+ },
+ {
+  "id": "0267",
+  "domain": "mobile",
+  "task": "optimize a video player with Kotlin Compose with migrations"
+ },
+ {
+  "id": "0268",
+  "domain": "data",
+  "task": "set up a Cassandra-based a weather app with configuration files"
+ },
+ {
+  "id": "0269",
+  "domain": "ml",
+  "task": "set up a PyTorch-based an admin panel with realtime updates"
+ },
+ {
+  "id": "0270",
+  "domain": "devops",
+  "task": "design a video player with Kubernetes with CI/CD"
+ },
+ {
+  "id": "0271",
+  "domain": "cloud",
+  "task": "convert a booking system with Netlify with CI/CD"
+ },
+ {
+  "id": "0272",
+  "domain": "frontend",
+  "task": "Chart.js convert for an import/export tool with a health endpoint"
+ },
+ {
+  "id": "0273",
+  "domain": "security",
+  "task": "integrate a TLS/SSL-based a config management system with migrations"
+ },
+ {
+  "id": "0274",
+  "domain": "docs",
+  "task": "debug a config management system with LaTeX with pagination"
+ },
+ {
+  "id": "0275",
+  "domain": "testing",
+  "task": "scale a Vitest-based a portfolio site with pagination"
+ },
+ {
+  "id": "0276",
+  "domain": "payments",
+  "task": "refactor a Razorpay-based a realtime sync with authentication"
+ },
+ {
+  "id": "0277",
+  "domain": "automation",
+  "task": "optimize a Prefect-based a file upload service with pagination"
+ },
+ {
+  "id": "0278",
+  "domain": "tools",
+  "task": "automate a booking system with Makefile with rate limiting"
+ },
+ {
+  "id": "0279",
+  "domain": "design",
+  "task": "fix a cli tool with brand identity with pagination"
+ },
+ {
+  "id": "0280",
+  "domain": "ops",
+  "task": "disaster recovery migrate for a calendar widget with tests"
+ },
+ {
+  "id": "0281",
+  "domain": "games",
+  "task": "scale a TIC-80-based a realtime sync with monitoring"
+ },
+ {
+  "id": "0282",
+  "domain": "iot",
+  "task": "LoRaWAN refactor for a dashboard with configuration files"
+ },
+ {
+  "id": "0283",
+  "domain": "blockchain",
+  "task": "NFTs automate for a microservice with telemetry"
+ },
+ {
+  "id": "0284",
+  "domain": "workflow",
+  "task": "migrate an admin panel with changelogs with error handling"
+ },
+ {
+  "id": "0285",
+  "domain": "perf",
+  "task": "scale a lazy loading-based a cron job with monitoring"
+ },
+ {
+  "id": "0286",
+  "domain": "seo",
+  "task": "page speed test for a map view with a health endpoint"
+ },
+ {
+  "id": "0287",
+  "domain": "desktop",
+  "task": "GTK scale for an e-commerce store with retries"
+ },
+ {
+  "id": "0288",
+  "domain": "ai",
+  "task": "agents build for a crm with a plugin system"
+ },
+ {
+  "id": "0289",
+  "domain": "web",
+  "task": "analyze a queue worker with React with a clean structure"
+ },
+ {
+  "id": "0290",
+  "domain": "backend",
+  "task": "backup an email sender with Flask with CI/CD"
+ },
+ {
+  "id": "0291",
+  "domain": "mobile",
+  "task": "build a cli tool with SwiftUI with migrations"
+ },
+ {
+  "id": "0292",
+  "domain": "data",
+  "task": "refactor a form builder with Elasticsearch with a REST interface"
+ },
+ {
+  "id": "0293",
+  "domain": "ml",
+  "task": "Hugging Face package for a file upload service with telemetry"
+ },
+ {
+  "id": "0294",
+  "domain": "devops",
+  "task": "Kubernetes set up for a booking system with documentation"
+ },
+ {
+  "id": "0295",
+  "domain": "cloud",
+  "task": "AWS fix for a notification service with authentication"
+ },
+ {
+  "id": "0296",
+  "domain": "frontend",
+  "task": "design a Three.js-based a config management system with authentication"
+ },
+ {
+  "id": "0297",
+  "domain": "security",
+  "task": "deploy a encryption-based a multiplayer game lobby with monitoring"
+ },
+ {
+  "id": "0298",
+  "domain": "docs",
+  "task": "optimize a Notion-based a search feature with telemetry"
+ },
+ {
+  "id": "0299",
+  "domain": "testing",
+  "task": "package a Mocha-based a blog with error handling"
+ },
+ {
+  "id": "0300",
+  "domain": "payments",
+  "task": "set up a Klarna-based a todo app with caching"
+ },
+ {
+  "id": "0301",
+  "domain": "automation",
+  "task": "migrate a n8n-based an analytics platform with configuration files"
+ },
+ {
+  "id": "0302",
+  "domain": "tools",
+  "task": "build a leaderboard with VS Code extension with pagination"
+ },
+ {
+  "id": "0303",
+  "domain": "design",
+  "task": "UI/UX integrate for a fitness tracker with error handling"
+ },
+ {
+  "id": "0304",
+  "domain": "ops",
+  "task": "SLOs automate for a REST api with realtime updates"
+ },
+ {
+  "id": "0305",
+  "domain": "games",
+  "task": "refactor an e-commerce store with pygame with authentication"
+ },
+ {
+  "id": "0306",
+  "domain": "iot",
+  "task": "backup a LoRaWAN-based a map view with telemetry"
+ },
+ {
+  "id": "0307",
+  "domain": "blockchain",
+  "task": "package a data pipeline with Foundry with realtime updates"
+ },
+ {
+  "id": "0308",
+  "domain": "workflow",
+  "task": "git submodules secure for a feature flag service with authentication"
+ },
+ {
+  "id": "0309",
+  "domain": "perf",
+  "task": "fix a map view with lazy loading with monitoring"
+ },
+ {
+  "id": "0310",
+  "domain": "seo",
+  "task": "backup an email sender with OG tags with migrations"
+ },
+ {
+  "id": "0311",
+  "domain": "desktop",
+  "task": "package a WPF-based a realtime sync with error handling"
+ },
+ {
+  "id": "0312",
+  "domain": "ai",
+  "task": "fine-tuning fix for a multiplayer game lobby with monitoring"
+ },
+ {
+  "id": "0313",
+  "domain": "web",
+  "task": "Vite deploy for a queue worker with a CLI interface"
+ },
+ {
+  "id": "0314",
+  "domain": "backend",
+  "task": "test a Flask-based a microservice with security best practices"
+ },
+ {
+  "id": "0315",
+  "domain": "mobile",
+  "task": "Flutter secure for a config management system with security best practices"
+ },
+ {
+  "id": "0316",
+  "domain": "data",
+  "task": "MySQL secure for a leaderboard with authentication"
+ },
+ {
+  "id": "0317",
+  "domain": "ml",
+  "task": "monitor a ONNX-based a report generator with retries"
+ },
+ {
+  "id": "0318",
+  "domain": "devops",
+  "task": "migrate a Jenkins-based a video player with CI/CD"
+ },
+ {
+  "id": "0319",
+  "domain": "cloud",
+  "task": "package a notification service with Heroku with telemetry"
+ },
+ {
+  "id": "0320",
+  "domain": "frontend",
+  "task": "debug a D3.js-based a REST api with configuration files"
+ },
+ {
+  "id": "0321",
+  "domain": "security",
+  "task": "set up a Keycloak-based a dashboard with a CLI interface"
+ },
+ {
+  "id": "0322",
+  "domain": "docs",
+  "task": "Excel fix for a feature flag service with retries"
+ },
+ {
+  "id": "0323",
+  "domain": "testing",
+  "task": "Karma monitor for an import/export tool with a health endpoint"
+ },
+ {
+  "id": "0324",
+  "domain": "payments",
+  "task": "monitor a Stripe-based a report generator with caching"
+ },
+ {
+  "id": "0325",
+  "domain": "automation",
+  "task": "design a multiplayer game lobby with Windows Task Scheduler with security best practices"
+ },
+ {
+  "id": "0326",
+  "domain": "tools",
+  "task": "Cargo optimize for a realtime sync with CI/CD"
+ },
+ {
+  "id": "0327",
+  "domain": "design",
+  "task": "set up a UI/UX-based a payment gateway with authentication"
+ },
+ {
+  "id": "0328",
+  "domain": "ops",
+  "task": "debug a SLOs-based a feature flag service with documentation"
+ },
+ {
+  "id": "0329",
+  "domain": "games",
+  "task": "package a Phaser-based a web scraper with pagination"
+ },
+ {
+  "id": "0330",
+  "domain": "iot",
+  "task": "set up a MicroPython-based a realtime sync with CI/CD"
+ },
+ {
+  "id": "0331",
+  "domain": "blockchain",
+  "task": "scale a Solidity-based a web scraper with configuration files"
+ },
+ {
+  "id": "0332",
+  "domain": "workflow",
+  "task": "feature flags migrate for a realtime sync with CI/CD"
+ },
+ {
+  "id": "0333",
+  "domain": "perf",
+  "task": "automate a recommendation engine with profiling with realtime updates"
+ },
+ {
+  "id": "0334",
+  "domain": "seo",
+  "task": "fix a page speed-based a recommendation engine with a health endpoint"
+ },
+ {
+  "id": "0335",
+  "domain": "desktop",
+  "task": "PyQt migrate for a weather app with CI/CD"
+ },
+ {
+  "id": "0336",
+  "domain": "ai",
+  "task": "debug a semantic search-based a cron job with a clean structure"
+ },
+ {
+  "id": "0337",
+  "domain": "web",
+  "task": "secure a React-based a portfolio site with a REST interface"
+ },
+ {
+  "id": "0338",
+  "domain": "backend",
+  "task": "test a chat application with Express with security best practices"
+ },
+ {
+  "id": "0339",
+  "domain": "mobile",
+  "task": "Expo optimize for a multiplayer game lobby with a health endpoint"
+ },
+ {
+  "id": "0340",
+  "domain": "data",
+  "task": "set up a realtime sync with DuckDB with retries"
+ },
+ {
+  "id": "0341",
+  "domain": "ml",
+  "task": "integrate a booking system with ONNX with documentation"
+ },
+ {
+  "id": "0342",
+  "domain": "devops",
+  "task": "secure a GitLab CI-based a video player with tests"
+ },
+ {
+  "id": "0343",
+  "domain": "cloud",
+  "task": "test a Netlify-based a video player with retries"
+ },
+ {
+  "id": "0344",
+  "domain": "frontend",
+  "task": "test a Alpine.js-based a fitness tracker with error handling"
+ },
+ {
+  "id": "0345",
+  "domain": "security",
+  "task": "deploy a Keycloak-based a cron job with telemetry"
+ },
+ {
+  "id": "0346",
+  "domain": "docs",
+  "task": "LaTeX package for a web scraper with migrations"
+ },
+ {
+  "id": "0347",
+  "domain": "testing",
+  "task": "secure a cms with Karma with retries"
+ },
+ {
+  "id": "0348",
+  "domain": "payments",
+  "task": "Adyen set up for an admin panel with a CLI interface"
+ },
+ {
+  "id": "0349",
+  "domain": "automation",
+  "task": "debug a data pipeline with Airflow with configuration files"
+ },
+ {
+  "id": "0350",
+  "domain": "tools",
+  "task": "document a video player with shell scripting with migrations"
+ },
+ {
+  "id": "0351",
+  "domain": "design",
+  "task": "fix a icon set-based an auth service with authentication"
+ },
+ {
+  "id": "0352",
+  "domain": "ops",
+  "task": "structured logging refactor for a dashboard with realtime updates"
+ },
+ {
+  "id": "0353",
+  "domain": "games",
+  "task": "test a Phaser-based a web scraper with CI/CD"
+ },
+ {
+  "id": "0354",
+  "domain": "iot",
+  "task": "MQTT build for a file upload service with monitoring"
+ },
+ {
+  "id": "0355",
+  "domain": "blockchain",
+  "task": "migrate a Hardhat-based a chat application with tests"
+ },
+ {
+  "id": "0356",
+  "domain": "workflow",
+  "task": "conventional commits migrate for an admin panel with authentication"
+ },
+ {
+  "id": "0357",
+  "domain": "perf",
+  "task": "fix an e-commerce store with Lighthouse with a plugin system"
+ },
+ {
+  "id": "0358",
+  "domain": "seo",
+  "task": "scale a sitemaps-based a config management system with migrations"
+ },
+ {
+  "id": "0359",
+  "domain": "desktop",
+  "task": "package a payment gateway with Tauri with configuration files"
+ },
+ {
+  "id": "0360",
+  "domain": "ai",
+  "task": "test a RAG-based a barcode scanner app with retries"
+ },
+ {
+  "id": "0361",
+  "domain": "web",
+  "task": "Vue 3 optimize for a leaderboard with retries"
+ },
+ {
+  "id": "0362",
+  "domain": "backend",
+  "task": "FastAPI debug for a report generator with error handling"
+ },
+ {
+  "id": "0363",
+  "domain": "mobile",
+  "task": "Flutter package for a map view with a clean structure"
+ },
+ {
+  "id": "0364",
+  "domain": "data",
+  "task": "test a report generator with ClickHouse with pagination"
+ },
+ {
+  "id": "0365",
+  "domain": "ml",
+  "task": "TensorFlow debug for a cron job with CI/CD"
+ },
+ {
+  "id": "0366",
+  "domain": "devops",
+  "task": "debug a multiplayer game lobby with Prometheus with a health endpoint"
+ },
+ {
+  "id": "0367",
+  "domain": "cloud",
+  "task": "design a Fly.io-based a blog with realtime updates"
+ },
+ {
+  "id": "0368",
+  "domain": "frontend",
+  "task": "build a Chart.js-based a queue worker with CI/CD"
+ },
+ {
+  "id": "0369",
+  "domain": "security",
+  "task": "optimize an import/export tool with MFA with a REST interface"
+ },
+ {
+  "id": "0370",
+  "domain": "docs",
+  "task": "Word automate for a fitness tracker with a REST interface"
+ },
+ {
+  "id": "0371",
+  "domain": "testing",
+  "task": "monitor an admin panel with Playwright with documentation"
+ },
+ {
+  "id": "0372",
+  "domain": "payments",
+  "task": "monitor a blog with PayPal with configuration files"
+ },
+ {
+  "id": "0373",
+  "domain": "automation",
+  "task": "deploy a cron-based a blog with a REST interface"
+ },
+ {
+  "id": "0374",
+  "domain": "tools",
+  "task": "integrate a Poetry-based a fitness tracker with rate limiting"
+ },
+ {
+  "id": "0375",
+  "domain": "design",
+  "task": "deploy a search feature with Figma with a CLI interface"
+ },
+ {
+  "id": "0376",
+  "domain": "ops",
+  "task": "document a disaster recovery-based a data pipeline with a CLI interface"
+ },
+ {
+  "id": "0377",
+  "domain": "games",
+  "task": "monitor a web scraper with Bevy with a REST interface"
+ },
+ {
+  "id": "0378",
+  "domain": "iot",
+  "task": "design a Firmata-based a cron job with migrations"
+ },
+ {
+  "id": "0379",
+  "domain": "blockchain",
+  "task": "Solidity refactor for a cli tool with pagination"
+ },
+ {
+  "id": "0380",
+  "domain": "workflow",
+  "task": "scale a search feature with semantic versioning with a REST interface"
+ },
+ {
+  "id": "0381",
+  "domain": "perf",
+  "task": "analyze a Core Web Vitals-based a search feature with configuration files"
+ },
+ {
+  "id": "0382",
+  "domain": "seo",
+  "task": "refactor a page speed-based an inventory system with authentication"
+ },
+ {
+  "id": "0383",
+  "domain": "desktop",
+  "task": "set up a Avalonia-based a queue worker with retries"
+ },
+ {
+  "id": "0384",
+  "domain": "ai",
+  "task": "set up a agents-based a REST api with realtime updates"
+ },
+ {
+  "id": "0385",
+  "domain": "web",
+  "task": "Vite secure for an e-commerce store with security best practices"
+ },
+ {
+  "id": "0386",
+  "domain": "backend",
+  "task": "set up a chat application with Rust axum with CI/CD"
+ },
+ {
+  "id": "0387",
+  "domain": "mobile",
+  "task": "SwiftUI automate for a cron job with realtime updates"
+ },
+ {
+  "id": "0388",
+  "domain": "data",
+  "task": "convert a Postgres-based a booking system with authentication"
+ },
+ {
+  "id": "0389",
+  "domain": "ml",
+  "task": "monitor a REST api with Hugging Face with telemetry"
+ },
+ {
+  "id": "0390",
+  "domain": "devops",
+  "task": "Prometheus automate for an email sender with a REST interface"
+ },
+ {
+  "id": "0391",
+  "domain": "cloud",
+  "task": "Vercel test for a data pipeline with a clean structure"
+ },
+ {
+  "id": "0392",
+  "domain": "frontend",
+  "task": "CSS Grid design for a weather app with realtime updates"
+ },
+ {
+  "id": "0393",
+  "domain": "security",
+  "task": "document an analytics platform with JWT with authentication"
+ },
+ {
+  "id": "0394",
+  "domain": "docs",
+  "task": "package a leaderboard with MkDocs with caching"
+ },
+ {
+  "id": "0395",
+  "domain": "testing",
+  "task": "Playwright fix for a video player with documentation"
+ },
+ {
+  "id": "0396",
+  "domain": "payments",
+  "task": "Paddle fix for a file upload service with a CLI interface"
+ },
+ {
+  "id": "0397",
+  "domain": "automation",
+  "task": "scale a Airflow-based a fitness tracker with configuration files"
+ },
+ {
+  "id": "0398",
+  "domain": "tools",
+  "task": "secure a cron job with shell scripting with migrations"
+ },
+ {
+  "id": "0399",
+  "domain": "design",
+  "task": "deploy a brand identity-based a chat application with error handling"
+ },
+ {
+  "id": "0400",
+  "domain": "ops",
+  "task": "automate a structured logging-based a calendar widget with telemetry"
+ },
+ {
+  "id": "0401",
+  "domain": "games",
+  "task": "scale a chat application with LÖVE with retries"
+ },
+ {
+  "id": "0402",
+  "domain": "iot",
+  "task": "Arduino package for an email sender with rate limiting"
+ },
+ {
+  "id": "0403",
+  "domain": "blockchain",
+  "task": "refactor a report generator with Foundry with CI/CD"
+ },
+ {
+  "id": "0404",
+  "domain": "workflow",
+  "task": "git submodules fix for a video player with authentication"
+ },
+ {
+  "id": "0405",
+  "domain": "perf",
+  "task": "worker threads automate for a chat application with a health endpoint"
+ },
+ {
+  "id": "0406",
+  "domain": "seo",
+  "task": "page speed secure for a chat application with pagination"
+ },
+ {
+  "id": "0407",
+  "domain": "desktop",
+  "task": "optimize a Electron-based a weather app with security best practices"
+ },
+ {
+  "id": "0408",
+  "domain": "ai",
+  "task": "secure a fine-tuning-based a file upload service with error handling"
+ },
+ {
+  "id": "0409",
+  "domain": "web",
+  "task": "package a cli tool with Vite with a plugin system"
+ },
+ {
+  "id": "0410",
+  "domain": "backend",
+  "task": "Spring Boot document for a chat application with configuration files"
+ },
+ {
+  "id": "0411",
+  "domain": "mobile",
+  "task": "Kotlin Compose fix for a multiplayer game lobby with documentation"
+ },
+ {
+  "id": "0412",
+  "domain": "data",
+  "task": "Cassandra migrate for an inventory system with retries"
+ },
+ {
+  "id": "0413",
+  "domain": "ml",
+  "task": "analyze a report generator with ONNX with tests"
+ },
+ {
+  "id": "0414",
+  "domain": "devops",
+  "task": "Kubernetes set up for a report generator with a plugin system"
+ },
+ {
+  "id": "0415",
+  "domain": "cloud",
+  "task": "Cloudflare backup for a barcode scanner app with retries"
+ },
+ {
+  "id": "0416",
+  "domain": "frontend",
+  "task": "Tailwind CSS design for a fitness tracker with configuration files"
+ },
+ {
+  "id": "0417",
+  "domain": "security",
+  "task": "design a encryption-based a payment gateway with realtime updates"
+ },
+ {
+  "id": "0418",
+  "domain": "docs",
+  "task": "fix a LaTeX-based a dashboard with documentation"
+ },
+ {
+  "id": "0419",
+  "domain": "testing",
+  "task": "design a Karma-based a form builder with caching"
+ },
+ {
+  "id": "0420",
+  "domain": "payments",
+  "task": "Klarna migrate for a file upload service with a REST interface"
+ },
+ {
+  "id": "0421",
+  "domain": "automation",
+  "task": "Celery integrate for a chat application with a CLI interface"
+ },
+ {
+  "id": "0422",
+  "domain": "tools",
+  "task": "optimize a Poetry-based a file upload service with error handling"
+ },
+ {
+  "id": "0423",
+  "domain": "design",
+  "task": "document a video player with brand identity with error handling"
+ },
+ {
+  "id": "0424",
+  "domain": "ops",
+  "task": "metrics set up for a search feature with realtime updates"
+ },
+ {
+  "id": "0425",
+  "domain": "games",
+  "task": "Bevy test for an inventory system with a REST interface"
+ },
+ {
+  "id": "0426",
+  "domain": "iot",
+  "task": "LoRaWAN deploy for an inventory system with rate limiting"
+ },
+ {
+  "id": "0427",
+  "domain": "blockchain",
+  "task": "design a recommendation engine with Solana with rate limiting"
+ },
+ {
+  "id": "0428",
+  "domain": "workflow",
+  "task": "integrate a multiplayer game lobby with code review with authentication"
+ },
+ {
+  "id": "0429",
+  "domain": "perf",
+  "task": "backup a queue worker with caching with tests"
+ },
+ {
+  "id": "0430",
+  "domain": "seo",
+  "task": "design a backlinks-based a config management system with rate limiting"
+ },
+ {
+  "id": "0431",
+  "domain": "desktop",
+  "task": "build a microservice with JavaFX with pagination"
+ },
+ {
+  "id": "0432",
+  "domain": "ai",
+  "task": "automate an email sender with agents with a CLI interface"
+ },
+ {
+  "id": "0433",
+  "domain": "web",
+  "task": "set up a report generator with Nuxt with a health endpoint"
+ },
+ {
+  "id": "0434",
+  "domain": "backend",
+  "task": "scale a Fastify-based a search feature with CI/CD"
+ },
+ {
+  "id": "0435",
+  "domain": "mobile",
+  "task": "Kotlin Compose monitor for a calendar widget with a plugin system"
+ },
+ {
+  "id": "0436",
+  "domain": "data",
+  "task": "optimize a Cassandra-based a chat application with monitoring"
+ },
+ {
+  "id": "0437",
+  "domain": "ml",
+  "task": "analyze a calendar widget with Hugging Face with a CLI interface"
+ },
+ {
+  "id": "0438",
+  "domain": "devops",
+  "task": "Ansible convert for a multiplayer game lobby with realtime updates"
+ },
+ {
+  "id": "0439",
+  "domain": "cloud",
+  "task": "AWS set up for a blog with security best practices"
+ },
+ {
+  "id": "0440",
+  "domain": "frontend",
+  "task": "design a weather app with D3.js with authentication"
+ },
+ {
+  "id": "0441",
+  "domain": "security",
+  "task": "WAF debug for a chat application with a REST interface"
+ },
+ {
+  "id": "0442",
+  "domain": "docs",
+  "task": "Jupyter secure for an email sender with retries"
+ },
+ {
+  "id": "0443",
+  "domain": "testing",
+  "task": "Selenium backup for a realtime sync with migrations"
+ },
+ {
+  "id": "0444",
+  "domain": "payments",
+  "task": "design a Lemon Squeezy-based a report generator with configuration files"
+ },
+ {
+  "id": "0445",
+  "domain": "automation",
+  "task": "automate a cron-based a realtime sync with monitoring"
+ },
+ {
+  "id": "0446",
+  "domain": "tools",
+  "task": "package a uv-based an e-commerce store with retries"
+ },
+ {
+  "id": "0447",
+  "domain": "design",
+  "task": "color palette backup for a report generator with error handling"
+ },
+ {
+  "id": "0448",
+  "domain": "ops",
+  "task": "structured logging backup for an admin panel with documentation"
+ },
+ {
+  "id": "0449",
+  "domain": "games",
+  "task": "integrate a booking system with Babylon.js with error handling"
+ },
+ {
+  "id": "0450",
+  "domain": "iot",
+  "task": "optimize a MicroPython-based a cms with a clean structure"
+ },
+ {
+  "id": "0451",
+  "domain": "blockchain",
+  "task": "Hardhat refactor for a booking system with pagination"
+ },
+ {
+  "id": "0452",
+  "domain": "workflow",
+  "task": "refactor a changelogs-based a multiplayer game lobby with retries"
+ },
+ {
+  "id": "0453",
+  "domain": "perf",
+  "task": "Lighthouse migrate for a weather app with caching"
+ },
+ {
+  "id": "0454",
+  "domain": "seo",
+  "task": "design a canonical URLs-based a weather app with realtime updates"
+ },
+ {
+  "id": "0455",
+  "domain": "desktop",
+  "task": "WinUI monitor for a fitness tracker with a REST interface"
+ },
+ {
+  "id": "0456",
+  "domain": "ai",
+  "task": "document a feature flag service with vector search with rate limiting"
+ },
+ {
+  "id": "0457",
+  "domain": "web",
+  "task": "document a calendar widget with Astro with configuration files"
+ },
+ {
+  "id": "0458",
+  "domain": "backend",
+  "task": "package a NestJS-based a portfolio site with rate limiting"
+ },
+ {
+  "id": "0459",
+  "domain": "mobile",
+  "task": "automate a Ionic-based a calendar widget with a plugin system"
+ },
+ {
+  "id": "0460",
+  "domain": "data",
+  "task": "backup a MySQL-based a fitness tracker with realtime updates"
+ },
+ {
+  "id": "0461",
+  "domain": "ml",
+  "task": "migrate a Hugging Face-based a search feature with tests"
+ },
+ {
+  "id": "0462",
+  "domain": "devops",
+  "task": "Kubernetes automate for a video player with a plugin system"
+ },
+ {
+  "id": "0463",
+  "domain": "cloud",
+  "task": "deploy a Heroku-based a cms with a health endpoint"
+ },
+ {
+  "id": "0464",
+  "domain": "frontend",
+  "task": "Storybook document for a chat application with monitoring"
+ },
+ {
+  "id": "0465",
+  "domain": "security",
+  "task": "WAF test for a payment gateway with tests"
+ },
+ {
+  "id": "0466",
+  "domain": "docs",
+  "task": "test an auth service with Sphinx with tests"
+ },
+ {
+  "id": "0467",
+  "domain": "testing",
+  "task": "Karma analyze for an admin panel with monitoring"
+ },
+ {
+  "id": "0468",
+  "domain": "payments",
+  "task": "build a Square-based a calendar widget with documentation"
+ },
+ {
+  "id": "0469",
+  "domain": "automation",
+  "task": "design a Luigi-based a cms with configuration files"
+ },
+ {
+  "id": "0470",
+  "domain": "tools",
+  "task": "set up a cli tool with Makefile with telemetry"
+ },
+ {
+  "id": "0471",
+  "domain": "design",
+  "task": "set up a crm with wireframes with pagination"
+ },
+ {
+  "id": "0472",
+  "domain": "ops",
+  "task": "structured logging integrate for a leaderboard with documentation"
+ },
+ {
+  "id": "0473",
+  "domain": "games",
+  "task": "PixiJS set up for a todo app with configuration files"
+ },
+ {
+  "id": "0474",
+  "domain": "iot",
+  "task": "optimize a MicroPython-based a realtime sync with configuration files"
+ },
+ {
+  "id": "0475",
+  "domain": "blockchain",
+  "task": "Polygon debug for a leaderboard with security best practices"
+ },
+ {
+  "id": "0476",
+  "domain": "workflow",
+  "task": "document a conventional commits-based a cms with monitoring"
+ },
+ {
+  "id": "0477",
+  "domain": "perf",
+  "task": "monitor an analytics platform with profiling with documentation"
+ },
+ {
+  "id": "0478",
+  "domain": "seo",
+  "task": "package a report generator with canonical URLs with caching"
+ },
+ {
+  "id": "0479",
+  "domain": "desktop",
+  "task": "integrate a GTK-based a map view with migrations"
+ },
+ {
+  "id": "0480",
+  "domain": "ai",
+  "task": "integrate a microservice with embeddings with documentation"
+ },
+ {
+  "id": "0481",
+  "domain": "web",
+  "task": "analyze a Gatsby-based a payment gateway with a clean structure"
+ },
+ {
+  "id": "0482",
+  "domain": "backend",
+  "task": "test a Go chi-based a video player with a plugin system"
+ },
+ {
+  "id": "0483",
+  "domain": "mobile",
+  "task": "backup a Expo-based a report generator with a clean structure"
+ },
+ {
+  "id": "0484",
+  "domain": "data",
+  "task": "test a ClickHouse-based a dashboard with monitoring"
+ },
+ {
+  "id": "0485",
+  "domain": "ml",
+  "task": "LangChain secure for an email sender with migrations"
+ },
+ {
+  "id": "0486",
+  "domain": "devops",
+  "task": "GitHub Actions optimize for a search feature with a CLI interface"
+ },
+ {
+  "id": "0487",
+  "domain": "cloud",
+  "task": "test a chat application with Cloudflare with rate limiting"
+ },
+ {
+  "id": "0488",
+  "domain": "frontend",
+  "task": "Alpine.js convert for a cron job with pagination"
+ },
+ {
+  "id": "0489",
+  "domain": "security",
+  "task": "design a fitness tracker with Vault with caching"
+ },
+ {
+  "id": "0490",
+  "domain": "docs",
+  "task": "MkDocs fix for a weather app with authentication"
+ },
+ {
+  "id": "0491",
+  "domain": "testing",
+  "task": "fix a report generator with Cypress with monitoring"
+ },
+ {
+  "id": "0492",
+  "domain": "payments",
+  "task": "Lemon Squeezy debug for a cms with telemetry"
+ },
+ {
+  "id": "0493",
+  "domain": "automation",
+  "task": "secure a Zapier-based a file upload service with migrations"
+ },
+ {
+  "id": "0494",
+  "domain": "tools",
+  "task": "deploy an import/export tool with VS Code extension with rate limiting"
+ },
+ {
+  "id": "0495",
+  "domain": "design",
+  "task": "monitor a dashboard with wireframes with authentication"
+ },
+ {
+  "id": "0496",
+  "domain": "ops",
+  "task": "refactor a form builder with SLOs with telemetry"
+ },
+ {
+  "id": "0497",
+  "domain": "games",
+  "task": "monitor a TIC-80-based a recommendation engine with a clean structure"
+ },
+ {
+  "id": "0498",
+  "domain": "iot",
+  "task": "build a portfolio site with Zigbee with telemetry"
+ },
+ {
+  "id": "0499",
+  "domain": "blockchain",
+  "task": "Ethereum refactor for a queue worker with CI/CD"
+ },
+ {
+  "id": "0500",
+  "domain": "workflow",
+  "task": "fix a git branching-based an admin panel with tests"
+ },
+ {
+  "id": "0501",
+  "domain": "perf",
+  "task": "secure a bundle splitting-based a chat application with pagination"
+ },
+ {
+  "id": "0502",
+  "domain": "seo",
+  "task": "monitor a web scraper with OG tags with realtime updates"
+ },
+ {
+  "id": "0503",
+  "domain": "desktop",
+  "task": "migrate a queue worker with JavaFX with monitoring"
+ },
+ {
+  "id": "0504",
+  "domain": "ai",
+  "task": "guardrails integrate for a weather app with security best practices"
+ },
+ {
+  "id": "0505",
+  "domain": "web",
+  "task": "build a Astro-based an e-commerce store with configuration files"
+ },
+ {
+  "id": "0506",
+  "domain": "backend",
+  "task": "refactor a fitness tracker with Spring Boot with realtime updates"
+ },
+ {
+  "id": "0507",
+  "domain": "mobile",
+  "task": "monitor a Flutter-based a queue worker with security best practices"
+ },
+ {
+  "id": "0508",
+  "domain": "data",
+  "task": "Redis optimize for a blog with pagination"
+ },
+ {
+  "id": "0509",
+  "domain": "ml",
+  "task": "test a portfolio site with PyTorch with CI/CD"
+ },
+ {
+  "id": "0510",
+  "domain": "devops",
+  "task": "GitLab CI set up for a video player with retries"
+ },
+ {
+  "id": "0511",
+  "domain": "cloud",
+  "task": "test a AWS-based a blog with realtime updates"
+ },
+ {
+  "id": "0512",
+  "domain": "frontend",
+  "task": "scale a portfolio site with Framer Motion with tests"
+ },
+ {
+  "id": "0513",
+  "domain": "security",
+  "task": "package a Vault-based an auth service with telemetry"
+ },
+ {
+  "id": "0514",
+  "domain": "docs",
+  "task": "convert a MkDocs-based a file upload service with error handling"
+ },
+ {
+  "id": "0515",
+  "domain": "testing",
+  "task": "debug a Playwright-based an auth service with pagination"
+ },
+ {
+  "id": "0516",
+  "domain": "payments",
+  "task": "Adyen set up for a calendar widget with telemetry"
+ },
+ {
+  "id": "0517",
+  "domain": "automation",
+  "task": "refactor a calendar widget with Zapier with rate limiting"
+ },
+ {
+  "id": "0518",
+  "domain": "tools",
+  "task": "git hooks integrate for a weather app with a REST interface"
+ },
+ {
+  "id": "0519",
+  "domain": "design",
+  "task": "refactor a icon set-based a booking system with configuration files"
+ },
+ {
+  "id": "0520",
+  "domain": "ops",
+  "task": "scale an admin panel with alerting with error handling"
+ },
+ {
+  "id": "0521",
+  "domain": "games",
+  "task": "PixiJS migrate for a form builder with tests"
+ },
+ {
+  "id": "0522",
+  "domain": "iot",
+  "task": "refactor a calendar widget with Home Assistant with migrations"
+ },
+ {
+  "id": "0523",
+  "domain": "blockchain",
+  "task": "test a Foundry-based an analytics platform with caching"
+ },
+ {
+  "id": "0524",
+  "domain": "workflow",
+  "task": "code review monitor for a cron job with CI/CD"
+ },
+ {
+  "id": "0525",
+  "domain": "perf",
+  "task": "caching set up for a notification service with realtime updates"
+ },
+ {
+  "id": "0526",
+  "domain": "seo",
+  "task": "convert a blog with page speed with CI/CD"
+ },
+ {
+  "id": "0527",
+  "domain": "desktop",
+  "task": "scale a portfolio site with GTK with rate limiting"
+ },
+ {
+  "id": "0528",
+  "domain": "ai",
+  "task": "package a todo app with vector search with caching"
+ },
+ {
+  "id": "0529",
+  "domain": "web",
+  "task": "Vue 3 design for a payment gateway with retries"
+ },
+ {
+  "id": "0530",
+  "domain": "backend",
+  "task": "integrate a Express-based a payment gateway with a health endpoint"
+ },
+ {
+  "id": "0531",
+  "domain": "mobile",
+  "task": "Expo integrate for a form builder with a health endpoint"
+ },
+ {
+  "id": "0532",
+  "domain": "data",
+  "task": "ClickHouse package for an analytics platform with a CLI interface"
+ },
+ {
+  "id": "0533",
+  "domain": "ml",
+  "task": "monitor a LightGBM-based a microservice with rate limiting"
+ },
+ {
+  "id": "0534",
+  "domain": "devops",
+  "task": "automate a file upload service with Ansible with pagination"
+ },
+ {
+  "id": "0535",
+  "domain": "cloud",
+  "task": "test a Firebase-based a booking system with a clean structure"
+ },
+ {
+  "id": "0536",
+  "domain": "frontend",
+  "task": "backup a Storybook-based an import/export tool with pagination"
+ },
+ {
+  "id": "0537",
+  "domain": "security",
+  "task": "deploy a SAML-based a realtime sync with error handling"
+ },
+ {
+  "id": "0538",
+  "domain": "docs",
+  "task": "MkDocs test for a leaderboard with a health endpoint"
+ },
+ {
+  "id": "0539",
+  "domain": "testing",
+  "task": "document a Cypress-based a leaderboard with rate limiting"
+ },
+ {
+  "id": "0540",
+  "domain": "payments",
+  "task": "Square automate for an inventory system with security best practices"
+ },
+ {
+  "id": "0541",
+  "domain": "automation",
+  "task": "Dagster design for a crm with a health endpoint"
+ },
+ {
+  "id": "0542",
+  "domain": "tools",
+  "task": "CLI debug for a blog with CI/CD"
+ },
+ {
+  "id": "0543",
+  "domain": "design",
+  "task": "Figma build for a barcode scanner app with security best practices"
+ },
+ {
+  "id": "0544",
+  "domain": "ops",
+  "task": "fix a booking system with tracing with a clean structure"
+ },
+ {
+  "id": "0545",
+  "domain": "games",
+  "task": "TIC-80 monitor for a cron job with tests"
+ },
+ {
+  "id": "0546",
+  "domain": "iot",
+  "task": "design a leaderboard with MicroPython with a clean structure"
+ },
+ {
+  "id": "0547",
+  "domain": "blockchain",
+  "task": "scale a barcode scanner app with Polygon with a clean structure"
+ },
+ {
+  "id": "0548",
+  "domain": "workflow",
+  "task": "document a fitness tracker with merge queues with configuration files"
+ },
+ {
+  "id": "0549",
+  "domain": "perf",
+  "task": "refactor a crm with worker threads with monitoring"
+ },
+ {
+  "id": "0550",
+  "domain": "seo",
+  "task": "hreflang migrate for a payment gateway with caching"
+ },
+ {
+  "id": "0551",
+  "domain": "desktop",
+  "task": "document a JavaFX-based a queue worker with a plugin system"
+ },
+ {
+  "id": "0552",
+  "domain": "ai",
+  "task": "embeddings automate for an email sender with authentication"
+ },
+ {
+  "id": "0553",
+  "domain": "web",
+  "task": "Astro test for a recommendation engine with CI/CD"
+ },
+ {
+  "id": "0554",
+  "domain": "backend",
+  "task": "fix a FastAPI-based an email sender with realtime updates"
+ },
+ {
+  "id": "0555",
+  "domain": "mobile",
+  "task": "Kotlin Compose design for a dashboard with a clean structure"
+ },
+ {
+  "id": "0556",
+  "domain": "data",
+  "task": "MongoDB fix for a leaderboard with pagination"
+ },
+ {
+  "id": "0557",
+  "domain": "ml",
+  "task": "backup a microservice with Hugging Face with migrations"
+ },
+ {
+  "id": "0558",
+  "domain": "devops",
+  "task": "deploy a Ansible-based a report generator with rate limiting"
+ },
+ {
+  "id": "0559",
+  "domain": "cloud",
+  "task": "AWS fix for a notification service with a health endpoint"
+ },
+ {
+  "id": "0560",
+  "domain": "frontend",
+  "task": "secure a file upload service with Tailwind CSS with a clean structure"
+ },
+ {
+  "id": "0561",
+  "domain": "security",
+  "task": "migrate a WAF-based an email sender with CI/CD"
+ },
+ {
+  "id": "0562",
+  "domain": "docs",
+  "task": "backup a PowerPoint-based a payment gateway with telemetry"
+ },
+ {
+  "id": "0563",
+  "domain": "testing",
+  "task": "Mocha analyze for a web scraper with security best practices"
+ },
+ {
+  "id": "0564",
+  "domain": "payments",
+  "task": "debug a queue worker with PayPal with tests"
+ },
+ {
+  "id": "0565",
+  "domain": "automation",
+  "task": "Prefect test for a REST api with a REST interface"
+ },
+ {
+  "id": "0566",
+  "domain": "tools",
+  "task": "convert an email sender with uv with a REST interface"
+ },
+ {
+  "id": "0567",
+  "domain": "design",
+  "task": "monitor a color palette-based a leaderboard with error handling"
+ },
+ {
+  "id": "0568",
+  "domain": "ops",
+  "task": "SLOs integrate for a map view with documentation"
+ },
+ {
+  "id": "0569",
+  "domain": "games",
+  "task": "integrate a Babylon.js-based a cli tool with retries"
+ },
+ {
+  "id": "0570",
+  "domain": "iot",
+  "task": "fix a cli tool with MQTT with a plugin system"
+ },
+ {
+  "id": "0571",
+  "domain": "blockchain",
+  "task": "migrate a Foundry-based a web scraper with a REST interface"
+ },
+ {
+  "id": "0572",
+  "domain": "workflow",
+  "task": "fix a code review-based a todo app with configuration files"
+ },
+ {
+  "id": "0573",
+  "domain": "perf",
+  "task": "document a microservice with lazy loading with security best practices"
+ },
+ {
+  "id": "0574",
+  "domain": "seo",
+  "task": "sitemaps refactor for a video player with a health endpoint"
+ },
+ {
+  "id": "0575",
+  "domain": "desktop",
+  "task": "refactor a microservice with JavaFX with a clean structure"
+ },
+ {
+  "id": "0576",
+  "domain": "ai",
+  "task": "vector search scale for a cli tool with retries"
+ },
+ {
+  "id": "0577",
+  "domain": "web",
+  "task": "integrate a Remix-based a todo app with configuration files"
+ },
+ {
+  "id": "0578",
+  "domain": "backend",
+  "task": "Go chi fix for a calendar widget with error handling"
+ },
+ {
+  "id": "0579",
+  "domain": "mobile",
+  "task": "secure a web scraper with Kotlin Compose with documentation"
+ },
+ {
+  "id": "0580",
+  "domain": "data",
+  "task": "package a notification service with SQLite with rate limiting"
+ },
+ {
+  "id": "0581",
+  "domain": "ml",
+  "task": "secure a TensorFlow-based a map view with a plugin system"
+ },
+ {
+  "id": "0582",
+  "domain": "devops",
+  "task": "design a GitHub Actions-based a REST api with a CLI interface"
+ },
+ {
+  "id": "0583",
+  "domain": "cloud",
+  "task": "design a config management system with Cloudflare with retries"
+ },
+ {
+  "id": "0584",
+  "domain": "frontend",
+  "task": "optimize a chat application with Alpine.js with configuration files"
+ },
+ {
+  "id": "0585",
+  "domain": "security",
+  "task": "analyze a OWASP-based a feature flag service with realtime updates"
+ },
+ {
+  "id": "0586",
+  "domain": "docs",
+  "task": "analyze a map view with LaTeX with retries"
+ },
+ {
+  "id": "0587",
+  "domain": "testing",
+  "task": "analyze a Selenium-based a config management system with caching"
+ },
+ {
+  "id": "0588",
+  "domain": "payments",
+  "task": "secure a Braintree-based an email sender with a REST interface"
+ },
+ {
+  "id": "0589",
+  "domain": "automation",
+  "task": "backup a Luigi-based a payment gateway with a REST interface"
+ },
+ {
+  "id": "0590",
+  "domain": "tools",
+  "task": "Makefile integrate for a cron job with monitoring"
+ },
+ {
+  "id": "0591",
+  "domain": "design",
+  "task": "logo design backup for a fitness tracker with documentation"
+ },
+ {
+  "id": "0592",
+  "domain": "ops",
+  "task": "build a SLOs-based a form builder with caching"
+ },
+ {
+  "id": "0593",
+  "domain": "games",
+  "task": "fix a barcode scanner app with PixiJS with rate limiting"
+ },
+ {
+  "id": "0594",
+  "domain": "iot",
+  "task": "Zigbee test for an analytics platform with security best practices"
+ },
+ {
+  "id": "0595",
+  "domain": "blockchain",
+  "task": "Foundry integrate for a REST api with authentication"
+ },
+ {
+  "id": "0596",
+  "domain": "workflow",
+  "task": "conventional commits backup for an email sender with a health endpoint"
+ },
+ {
+  "id": "0597",
+  "domain": "perf",
+  "task": "bundle splitting scale for a blog with a CLI interface"
+ },
+ {
+  "id": "0598",
+  "domain": "seo",
+  "task": "convert a cli tool with hreflang with monitoring"
+ },
+ {
+  "id": "0599",
+  "domain": "desktop",
+  "task": "PyQt secure for a feature flag service with tests"
+ },
+ {
+  "id": "0600",
+  "domain": "ai",
+  "task": "analyze a map view with semantic search with monitoring"
+ },
+ {
+  "id": "0601",
+  "domain": "web",
+  "task": "Vue 3 document for an auth service with migrations"
+ },
+ {
+  "id": "0602",
+  "domain": "backend",
+  "task": "scale an import/export tool with Spring Boot with telemetry"
+ },
+ {
+  "id": "0603",
+  "domain": "mobile",
+  "task": "Ionic automate for an email sender with authentication"
+ },
+ {
+  "id": "0604",
+  "domain": "data",
+  "task": "debug a booking system with Cassandra with a CLI interface"
+ },
+ {
+  "id": "0605",
+  "domain": "ml",
+  "task": "optimize a search feature with LightGBM with pagination"
+ },
+ {
+  "id": "0606",
+  "domain": "devops",
+  "task": "migrate a Kubernetes-based a queue worker with configuration files"
+ },
+ {
+  "id": "0607",
+  "domain": "cloud",
+  "task": "deploy a Heroku-based a weather app with rate limiting"
+ },
+ {
+  "id": "0608",
+  "domain": "frontend",
+  "task": "optimize a Alpine.js-based a video player with authentication"
+ },
+ {
+  "id": "0609",
+  "domain": "security",
+  "task": "package a blog with JWT with monitoring"
+ },
+ {
+  "id": "0610",
+  "domain": "docs",
+  "task": "Jupyter optimize for an inventory system with error handling"
+ },
+ {
+  "id": "0611",
+  "domain": "testing",
+  "task": "Playwright scale for an inventory system with a REST interface"
+ },
+ {
+  "id": "0612",
+  "domain": "payments",
+  "task": "Mollie monitor for an auth service with realtime updates"
+ },
+ {
+  "id": "0613",
+  "domain": "automation",
+  "task": "secure a map view with Zapier with realtime updates"
+ },
+ {
+  "id": "0614",
+  "domain": "tools",
+  "task": "deploy a uv-based a video player with telemetry"
+ },
+ {
+  "id": "0615",
+  "domain": "design",
+  "task": "build a icon set-based a portfolio site with caching"
+ },
+ {
+  "id": "0616",
+  "domain": "ops",
+  "task": "backup a microservice with metrics with a health endpoint"
+ },
+ {
+  "id": "0617",
+  "domain": "games",
+  "task": "analyze a cms with Phaser with authentication"
+ },
+ {
+  "id": "0618",
+  "domain": "iot",
+  "task": "Zigbee design for a weather app with a REST interface"
+ },
+ {
+  "id": "0619",
+  "domain": "blockchain",
+  "task": "convert an email sender with Foundry with telemetry"
+ },
+ {
+  "id": "0620",
+  "domain": "workflow",
+  "task": "automate a form builder with git submodules with retries"
+ },
+ {
+  "id": "0621",
+  "domain": "perf",
+  "task": "CDN convert for an import/export tool with CI/CD"
+ },
+ {
+  "id": "0622",
+  "domain": "seo",
+  "task": "analyze a sitemaps-based a data pipeline with error handling"
+ },
+ {
+  "id": "0623",
+  "domain": "desktop",
+  "task": "Tauri secure for a cron job with security best practices"
+ },
+ {
+  "id": "0624",
+  "domain": "ai",
+  "task": "semantic search refactor for a config management system with security best practices"
+ },
+ {
+  "id": "0625",
+  "domain": "web",
+  "task": "Nuxt refactor for a crm with rate limiting"
+ },
+ {
+  "id": "0626",
+  "domain": "backend",
+  "task": "secure a Spring Boot-based a calendar widget with documentation"
+ },
+ {
+  "id": "0627",
+  "domain": "mobile",
+  "task": "migrate a Expo-based a crm with a REST interface"
+ },
+ {
+  "id": "0628",
+  "domain": "data",
+  "task": "set up a Cassandra-based a queue worker with a clean structure"
+ },
+ {
+  "id": "0629",
+  "domain": "ml",
+  "task": "scikit-learn deploy for a web scraper with a health endpoint"
+ },
+ {
+  "id": "0630",
+  "domain": "devops",
+  "task": "Helm refactor for a leaderboard with pagination"
+ },
+ {
+  "id": "0631",
+  "domain": "cloud",
+  "task": "Heroku design for an inventory system with CI/CD"
+ },
+ {
+  "id": "0632",
+  "domain": "frontend",
+  "task": "test a Tailwind CSS-based a search feature with tests"
+ },
+ {
+  "id": "0633",
+  "domain": "security",
+  "task": "scale a MFA-based a search feature with documentation"
+ },
+ {
+  "id": "0634",
+  "domain": "docs",
+  "task": "design a calendar widget with MkDocs with migrations"
+ },
+ {
+  "id": "0635",
+  "domain": "testing",
+  "task": "optimize a TestCafe-based a notification service with a health endpoint"
+ },
+ {
+  "id": "0636",
+  "domain": "payments",
+  "task": "set up a video player with Lemon Squeezy with a health endpoint"
+ },
+ {
+  "id": "0637",
+  "domain": "automation",
+  "task": "optimize a payment gateway with Prefect with configuration files"
+ },
+ {
+  "id": "0638",
+  "domain": "tools",
+  "task": "document a Cargo-based a queue worker with CI/CD"
+ },
+ {
+  "id": "0639",
+  "domain": "design",
+  "task": "brand identity test for a portfolio site with telemetry"
+ },
+ {
+  "id": "0640",
+  "domain": "ops",
+  "task": "disaster recovery convert for a map view with documentation"
+ },
+ {
+  "id": "0641",
+  "domain": "games",
+  "task": "Godot deploy for a portfolio site with tests"
+ },
+ {
+  "id": "0642",
+  "domain": "iot",
+  "task": "LoRaWAN scale for a notification service with retries"
+ },
+ {
+  "id": "0643",
+  "domain": "blockchain",
+  "task": "web3.js analyze for a search feature with configuration files"
+ },
+ {
+  "id": "0644",
+  "domain": "workflow",
+  "task": "debug a monorepos-based a microservice with security best practices"
+ },
+ {
+  "id": "0645",
+  "domain": "perf",
+  "task": "document a chat application with Lighthouse with security best practices"
+ },
+ {
+  "id": "0646",
+  "domain": "seo",
+  "task": "analyze a sitemaps-based a payment gateway with realtime updates"
+ },
+ {
+  "id": "0647",
+  "domain": "desktop",
+  "task": "backup a WinUI-based a notification service with pagination"
+ },
+ {
+  "id": "0648",
+  "domain": "ai",
+  "task": "LLM evaluation fix for a cli tool with realtime updates"
+ },
+ {
+  "id": "0649",
+  "domain": "web",
+  "task": "automate a React-based a form builder with rate limiting"
+ },
+ {
+  "id": "0650",
+  "domain": "backend",
+  "task": "Rails build for a cli tool with authentication"
+ },
+ {
+  "id": "0651",
+  "domain": "mobile",
+  "task": "automate a SwiftUI-based a REST api with a health endpoint"
+ },
+ {
+  "id": "0652",
+  "domain": "data",
+  "task": "refactor a Redis-based a portfolio site with rate limiting"
+ },
+ {
+  "id": "0653",
+  "domain": "ml",
+  "task": "Hugging Face package for a realtime sync with a health endpoint"
+ },
+ {
+  "id": "0654",
+  "domain": "devops",
+  "task": "Terraform backup for a leaderboard with a REST interface"
+ },
+ {
+  "id": "0655",
+  "domain": "cloud",
+  "task": "set up a microservice with AWS with authentication"
+ },
+ {
+  "id": "0656",
+  "domain": "frontend",
+  "task": "secure a video player with Sass with authentication"
+ },
+ {
+  "id": "0657",
+  "domain": "security",
+  "task": "deploy a chat application with OWASP with configuration files"
+ },
+ {
+  "id": "0658",
+  "domain": "docs",
+  "task": "fix a cron job with Markdown with a plugin system"
+ },
+ {
+  "id": "0659",
+  "domain": "testing",
+  "task": "Cypress secure for a dashboard with realtime updates"
+ },
+ {
+  "id": "0660",
+  "domain": "payments",
+  "task": "Adyen test for a map view with CI/CD"
+ },
+ {
+  "id": "0661",
+  "domain": "automation",
+  "task": "build a portfolio site with Airflow with rate limiting"
+ },
+ {
+  "id": "0662",
+  "domain": "tools",
+  "task": "shell scripting backup for an auth service with migrations"
+ },
+ {
+  "id": "0663",
+  "domain": "design",
+  "task": "build a todo app with motion design with a REST interface"
+ },
+ {
+  "id": "0664",
+  "domain": "ops",
+  "task": "migrate an admin panel with incident response with CI/CD"
+ },
+ {
+  "id": "0665",
+  "domain": "games",
+  "task": "fix a Bevy-based a microservice with monitoring"
+ },
+ {
+  "id": "0666",
+  "domain": "iot",
+  "task": "package a chat application with LoRaWAN with realtime updates"
+ },
+ {
+  "id": "0667",
+  "domain": "blockchain",
+  "task": "fix a weather app with web3.js with telemetry"
+ },
+ {
+  "id": "0668",
+  "domain": "workflow",
+  "task": "feature flags secure for a video player with a CLI interface"
+ },
+ {
+  "id": "0669",
+  "domain": "perf",
+  "task": "caching migrate for a barcode scanner app with retries"
+ },
+ {
+  "id": "0670",
+  "domain": "seo",
+  "task": "deploy a cli tool with robots.txt with monitoring"
+ },
+ {
+  "id": "0671",
+  "domain": "desktop",
+  "task": "backup a Tauri-based a web scraper with a CLI interface"
+ },
+ {
+  "id": "0672",
+  "domain": "ai",
+  "task": "vector search migrate for a payment gateway with a plugin system"
+ },
+ {
+  "id": "0673",
+  "domain": "web",
+  "task": "Vue 3 test for a calendar widget with retries"
+ },
+ {
+  "id": "0674",
+  "domain": "backend",
+  "task": "package an e-commerce store with Rails with configuration files"
+ },
+ {
+  "id": "0675",
+  "domain": "mobile",
+  "task": "Kotlin Compose convert for a multiplayer game lobby with caching"
+ },
+ {
+  "id": "0676",
+  "domain": "data",
+  "task": "package a Elasticsearch-based a dashboard with error handling"
+ },
+ {
+  "id": "0677",
+  "domain": "ml",
+  "task": "spaCy optimize for a payment gateway with rate limiting"
+ },
+ {
+  "id": "0678",
+  "domain": "devops",
+  "task": "fix a GitLab CI-based a weather app with a clean structure"
+ },
+ {
+  "id": "0679",
+  "domain": "cloud",
+  "task": "migrate a Netlify-based a web scraper with telemetry"
+ },
+ {
+  "id": "0680",
+  "domain": "frontend",
+  "task": "scale a crm with D3.js with rate limiting"
+ },
+ {
+  "id": "0681",
+  "domain": "security",
+  "task": "backup a OAuth2-based a REST api with a clean structure"
+ },
+ {
+  "id": "0682",
+  "domain": "docs",
+  "task": "PDF set up for a dashboard with realtime updates"
+ },
+ {
+  "id": "0683",
+  "domain": "testing",
+  "task": "Selenium debug for a barcode scanner app with pagination"
+ },
+ {
+  "id": "0684",
+  "domain": "payments",
+  "task": "Mollie fix for a fitness tracker with a health endpoint"
+ },
+ {
+  "id": "0685",
+  "domain": "automation",
+  "task": "document a cli tool with Zapier with configuration files"
+ },
+ {
+  "id": "0686",
+  "domain": "tools",
+  "task": "deploy a Poetry-based a booking system with a health endpoint"
+ },
+ {
+  "id": "0687",
+  "domain": "design",
+  "task": "icon set backup for a REST api with configuration files"
+ },
+ {
+  "id": "0688",
+  "domain": "ops",
+  "task": "test a dashboard with incident response with error handling"
+ },
+ {
+  "id": "0689",
+  "domain": "games",
+  "task": "Bevy optimize for a form builder with retries"
+ },
+ {
+  "id": "0690",
+  "domain": "iot",
+  "task": "package a crm with ESP32 with monitoring"
+ },
+ {
+  "id": "0691",
+  "domain": "blockchain",
+  "task": "build a web3.js-based an inventory system with rate limiting"
+ },
+ {
+  "id": "0692",
+  "domain": "workflow",
+  "task": "debug a merge queues-based an analytics platform with documentation"
+ },
+ {
+  "id": "0693",
+  "domain": "perf",
+  "task": "document a profiling-based a data pipeline with a clean structure"
+ },
+ {
+  "id": "0694",
+  "domain": "seo",
+  "task": "document a OG tags-based a weather app with CI/CD"
+ },
+ {
+  "id": "0695",
+  "domain": "desktop",
+  "task": "GTK fix for a leaderboard with authentication"
+ },
+ {
+  "id": "0696",
+  "domain": "ai",
+  "task": "set up a leaderboard with vector search with telemetry"
+ },
+ {
+  "id": "0697",
+  "domain": "web",
+  "task": "Remix secure for an analytics platform with monitoring"
+ },
+ {
+  "id": "0698",
+  "domain": "backend",
+  "task": "test a multiplayer game lobby with Django with a clean structure"
+ },
+ {
+  "id": "0699",
+  "domain": "mobile",
+  "task": "test a React Native-based a blog with rate limiting"
+ },
+ {
+  "id": "0700",
+  "domain": "data",
+  "task": "Elasticsearch migrate for a crm with tests"
+ },
+ {
+  "id": "0701",
+  "domain": "ml",
+  "task": "test a spaCy-based a file upload service with error handling"
+ },
+ {
+  "id": "0702",
+  "domain": "devops",
+  "task": "document a Jenkins-based a REST api with telemetry"
+ },
+ {
+  "id": "0703",
+  "domain": "cloud",
+  "task": "debug a dashboard with Azure with documentation"
+ },
+ {
+  "id": "0704",
+  "domain": "frontend",
+  "task": "set up a Storybook-based an email sender with CI/CD"
+ },
+ {
+  "id": "0705",
+  "domain": "security",
+  "task": "encryption package for a file upload service with CI/CD"
+ },
+ {
+  "id": "0706",
+  "domain": "docs",
+  "task": "build a LaTeX-based a cron job with caching"
+ },
+ {
+  "id": "0707",
+  "domain": "testing",
+  "task": "package a TestCafe-based a feature flag service with error handling"
+ },
+ {
+  "id": "0708",
+  "domain": "payments",
+  "task": "Braintree backup for a leaderboard with caching"
+ },
+ {
+  "id": "0709",
+  "domain": "automation",
+  "task": "test a Dagster-based a booking system with a clean structure"
+ },
+ {
+  "id": "0710",
+  "domain": "tools",
+  "task": "CLI test for a fitness tracker with a CLI interface"
+ },
+ {
+  "id": "0711",
+  "domain": "design",
+  "task": "Figma analyze for a todo app with realtime updates"
+ },
+ {
+  "id": "0712",
+  "domain": "ops",
+  "task": "optimize a portfolio site with backups with migrations"
+ },
+ {
+  "id": "0713",
+  "domain": "games",
+  "task": "Bevy design for a dashboard with security best practices"
+ },
+ {
+  "id": "0714",
+  "domain": "iot",
+  "task": "Zigbee fix for a blog with error handling"
+ },
+ {
+  "id": "0715",
+  "domain": "blockchain",
+  "task": "Foundry automate for a form builder with CI/CD"
+ },
+ {
+  "id": "0716",
+  "domain": "workflow",
+  "task": "debug a chat application with code review with realtime updates"
+ },
+ {
+  "id": "0717",
+  "domain": "perf",
+  "task": "compression backup for a dashboard with pagination"
+ },
+ {
+  "id": "0718",
+  "domain": "seo",
+  "task": "test a sitemaps-based a search feature with a plugin system"
+ },
+ {
+  "id": "0719",
+  "domain": "desktop",
+  "task": "analyze a WPF-based a file upload service with authentication"
+ },
+ {
+  "id": "0720",
+  "domain": "ai",
+  "task": "prompt engineering fix for a cms with security best practices"
+ },
+ {
+  "id": "0721",
+  "domain": "web",
+  "task": "migrate a Vue 3-based a microservice with documentation"
+ },
+ {
+  "id": "0722",
+  "domain": "backend",
+  "task": "Rust axum analyze for a barcode scanner app with monitoring"
+ },
+ {
+  "id": "0723",
+  "domain": "mobile",
+  "task": "deploy a Expo-based a video player with configuration files"
+ },
+ {
+  "id": "0724",
+  "domain": "data",
+  "task": "SQLite optimize for a cli tool with documentation"
+ },
+ {
+  "id": "0725",
+  "domain": "ml",
+  "task": "convert a LangChain-based a blog with caching"
+ },
+ {
+  "id": "0726",
+  "domain": "devops",
+  "task": "fix a Terraform-based a payment gateway with a CLI interface"
+ },
+ {
+  "id": "0727",
+  "domain": "cloud",
+  "task": "set up a recommendation engine with Supabase with a plugin system"
+ },
+ {
+  "id": "0728",
+  "domain": "frontend",
+  "task": "Tailwind CSS integrate for a video player with a health endpoint"
+ },
+ {
+  "id": "0729",
+  "domain": "security",
+  "task": "test a microservice with Vault with authentication"
+ },
+ {
+  "id": "0730",
+  "domain": "docs",
+  "task": "optimize a todo app with PowerPoint with tests"
+ },
+ {
+  "id": "0731",
+  "domain": "testing",
+  "task": "Playwright deploy for an email sender with a CLI interface"
+ },
+ {
+  "id": "0732",
+  "domain": "payments",
+  "task": "backup an import/export tool with PayPal with a plugin system"
+ },
+ {
+  "id": "0733",
+  "domain": "automation",
+  "task": "fix a cms with cron with authentication"
+ },
+ {
+  "id": "0734",
+  "domain": "tools",
+  "task": "analyze a VS Code extension-based a data pipeline with tests"
+ },
+ {
+  "id": "0735",
+  "domain": "design",
+  "task": "Figma secure for a report generator with pagination"
+ },
+ {
+  "id": "0736",
+  "domain": "ops",
+  "task": "incident response design for an e-commerce store with realtime updates"
+ },
+ {
+  "id": "0737",
+  "domain": "games",
+  "task": "secure a queue worker with Bevy with caching"
+ },
+ {
+  "id": "0738",
+  "domain": "iot",
+  "task": "document a video player with Zigbee with security best practices"
+ },
+ {
+  "id": "0739",
+  "domain": "blockchain",
+  "task": "Chainlink convert for a feature flag service with error handling"
+ },
+ {
+  "id": "0740",
+  "domain": "workflow",
+  "task": "design a monorepos-based a barcode scanner app with a health endpoint"
+ },
+ {
+  "id": "0741",
+  "domain": "perf",
+  "task": "fix a notification service with Lighthouse with realtime updates"
+ },
+ {
+  "id": "0742",
+  "domain": "seo",
+  "task": "OG tags deploy for a weather app with error handling"
+ },
+ {
+  "id": "0743",
+  "domain": "desktop",
+  "task": "build a JavaFX-based a web scraper with a CLI interface"
+ },
+ {
+  "id": "0744",
+  "domain": "ai",
+  "task": "guardrails design for a queue worker with telemetry"
+ },
+ {
+  "id": "0745",
+  "domain": "web",
+  "task": "integrate a notification service with Remix with documentation"
+ },
+ {
+  "id": "0746",
+  "domain": "backend",
+  "task": "convert a Fastify-based an auth service with a clean structure"
+ },
+ {
+  "id": "0747",
+  "domain": "mobile",
+  "task": "React Native design for a weather app with a CLI interface"
+ },
+ {
+  "id": "0748",
+  "domain": "data",
+  "task": "Redis secure for a microservice with error handling"
+ },
+ {
+  "id": "0749",
+  "domain": "ml",
+  "task": "document a fitness tracker with XGBoost with tests"
+ },
+ {
+  "id": "0750",
+  "domain": "devops",
+  "task": "integrate a queue worker with GitLab CI with documentation"
+ },
+ {
+  "id": "0751",
+  "domain": "cloud",
+  "task": "Cloudflare backup for a file upload service with a CLI interface"
+ },
+ {
+  "id": "0752",
+  "domain": "frontend",
+  "task": "automate a report generator with Tailwind CSS with telemetry"
+ },
+ {
+  "id": "0753",
+  "domain": "security",
+  "task": "deploy a WAF-based a leaderboard with a health endpoint"
+ },
+ {
+  "id": "0754",
+  "domain": "docs",
+  "task": "design a blog with PowerPoint with CI/CD"
+ },
+ {
+  "id": "0755",
+  "domain": "testing",
+  "task": "pytest convert for an auth service with a clean structure"
+ },
+ {
+  "id": "0756",
+  "domain": "payments",
+  "task": "build a realtime sync with Paddle with retries"
+ },
+ {
+  "id": "0757",
+  "domain": "automation",
+  "task": "analyze a crm with Zapier with a REST interface"
+ },
+ {
+  "id": "0758",
+  "domain": "tools",
+  "task": "migrate an import/export tool with CLI with security best practices"
+ },
+ {
+  "id": "0759",
+  "domain": "design",
+  "task": "wireframes automate for a REST api with a CLI interface"
+ },
+ {
+  "id": "0760",
+  "domain": "ops",
+  "task": "backup a incident response-based a microservice with a REST interface"
+ },
+ {
+  "id": "0761",
+  "domain": "games",
+  "task": "Phaser migrate for an inventory system with pagination"
+ },
+ {
+  "id": "0762",
+  "domain": "iot",
+  "task": "Firmata analyze for a crm with a health endpoint"
+ },
+ {
+  "id": "0763",
+  "domain": "blockchain",
+  "task": "automate an auth service with Chainlink with telemetry"
+ },
+ {
+  "id": "0764",
+  "domain": "workflow",
+  "task": "package a search feature with release trains with security best practices"
+ },
+ {
+  "id": "0765",
+  "domain": "perf",
+  "task": "backup an email sender with Lighthouse with telemetry"
+ },
+ {
+  "id": "0766",
+  "domain": "seo",
+  "task": "convert a file upload service with sitemaps with retries"
+ },
+ {
+  "id": "0767",
+  "domain": "desktop",
+  "task": "optimize a GTK-based a leaderboard with security best practices"
+ },
+ {
+  "id": "0768",
+  "domain": "ai",
+  "task": "test a queue worker with embeddings with a REST interface"
+ },
+ {
+  "id": "0769",
+  "domain": "web",
+  "task": "analyze a Vue 3-based a video player with a clean structure"
+ },
+ {
+  "id": "0770",
+  "domain": "backend",
+  "task": "test a Express-based a REST api with a CLI interface"
+ },
+ {
+  "id": "0771",
+  "domain": "mobile",
+  "task": "build a React Native-based a dashboard with realtime updates"
+ },
+ {
+  "id": "0772",
+  "domain": "data",
+  "task": "secure a Elasticsearch-based a barcode scanner app with rate limiting"
+ },
+ {
+  "id": "0773",
+  "domain": "ml",
+  "task": "scale a Hugging Face-based a web scraper with monitoring"
+ },
+ {
+  "id": "0774",
+  "domain": "devops",
+  "task": "test an inventory system with GitLab CI with authentication"
+ },
+ {
+  "id": "0775",
+  "domain": "cloud",
+  "task": "package a AWS-based an e-commerce store with a REST interface"
+ },
+ {
+  "id": "0776",
+  "domain": "frontend",
+  "task": "fix a Sass-based a realtime sync with documentation"
+ },
+ {
+  "id": "0777",
+  "domain": "security",
+  "task": "fix a SAML-based a calendar widget with CI/CD"
+ },
+ {
+  "id": "0778",
+  "domain": "docs",
+  "task": "convert a MkDocs-based an admin panel with a clean structure"
+ },
+ {
+  "id": "0779",
+  "domain": "testing",
+  "task": "convert a map view with Playwright with documentation"
+ },
+ {
+  "id": "0780",
+  "domain": "payments",
+  "task": "analyze a PayPal-based a portfolio site with caching"
+ },
+ {
+  "id": "0781",
+  "domain": "automation",
+  "task": "scale a Dagster-based an analytics platform with configuration files"
+ },
+ {
+  "id": "0782",
+  "domain": "tools",
+  "task": "PowerShell optimize for a dashboard with realtime updates"
+ },
+ {
+  "id": "0783",
+  "domain": "design",
+  "task": "design a wireframes-based a booking system with tests"
+ },
+ {
+  "id": "0784",
+  "domain": "ops",
+  "task": "structured logging refactor for a cli tool with configuration files"
+ },
+ {
+  "id": "0785",
+  "domain": "games",
+  "task": "design a cms with Babylon.js with monitoring"
+ },
+ {
+  "id": "0786",
+  "domain": "iot",
+  "task": "secure a MQTT-based a search feature with CI/CD"
+ },
+ {
+  "id": "0787",
+  "domain": "blockchain",
+  "task": "package a Solidity-based an email sender with rate limiting"
+ },
+ {
+  "id": "0788",
+  "domain": "workflow",
+  "task": "fix a fitness tracker with monorepos with realtime updates"
+ },
+ {
+  "id": "0789",
+  "domain": "perf",
+  "task": "integrate a lazy loading-based a cron job with documentation"
+ },
+ {
+  "id": "0790",
+  "domain": "seo",
+  "task": "document a meta tags-based a video player with authentication"
+ },
+ {
+  "id": "0791",
+  "domain": "desktop",
+  "task": "document a report generator with Qt with tests"
+ },
+ {
+  "id": "0792",
+  "domain": "ai",
+  "task": "fix a embeddings-based a queue worker with a health endpoint"
+ },
+ {
+  "id": "0793",
+  "domain": "web",
+  "task": "test a HTMX-based a calendar widget with tests"
+ },
+ {
+  "id": "0794",
+  "domain": "backend",
+  "task": "Spring Boot refactor for a fitness tracker with rate limiting"
+ },
+ {
+  "id": "0795",
+  "domain": "mobile",
+  "task": "design a Flutter-based a recommendation engine with CI/CD"
+ },
+ {
+  "id": "0796",
+  "domain": "data",
+  "task": "Postgres debug for a report generator with migrations"
+ },
+ {
+  "id": "0797",
+  "domain": "ml",
+  "task": "migrate a data pipeline with ONNX with authentication"
+ },
+ {
+  "id": "0798",
+  "domain": "devops",
+  "task": "deploy a cms with Terraform with security best practices"
+ },
+ {
+  "id": "0799",
+  "domain": "cloud",
+  "task": "Fly.io fix for a map view with caching"
+ },
+ {
+  "id": "0800",
+  "domain": "frontend",
+  "task": "CSS Grid convert for an analytics platform with a REST interface"
+ },
+ {
+  "id": "0801",
+  "domain": "security",
+  "task": "fix a JWT-based a web scraper with a health endpoint"
+ },
+ {
+  "id": "0802",
+  "domain": "docs",
+  "task": "analyze a Sphinx-based a notification service with migrations"
+ },
+ {
+  "id": "0803",
+  "domain": "testing",
+  "task": "convert a Jest-based an import/export tool with migrations"
+ },
+ {
+  "id": "0804",
+  "domain": "payments",
+  "task": "PayPal refactor for a booking system with security best practices"
+ },
+ {
+  "id": "0805",
+  "domain": "automation",
+  "task": "Windows Task Scheduler backup for a microservice with monitoring"
+ },
+ {
+  "id": "0806",
+  "domain": "tools",
+  "task": "package a VS Code extension-based a fitness tracker with a CLI interface"
+ },
+ {
+  "id": "0807",
+  "domain": "design",
+  "task": "color palette integrate for a leaderboard with telemetry"
+ },
+ {
+  "id": "0808",
+  "domain": "ops",
+  "task": "set up a on-call-based a crm with a plugin system"
+ },
+ {
+  "id": "0809",
+  "domain": "games",
+  "task": "convert a config management system with Godot with realtime updates"
+ },
+ {
+  "id": "0810",
+  "domain": "iot",
+  "task": "Home Assistant analyze for a payment gateway with tests"
+ },
+ {
+  "id": "0811",
+  "domain": "blockchain",
+  "task": "document a Solana-based a cron job with a clean structure"
+ },
+ {
+  "id": "0812",
+  "domain": "workflow",
+  "task": "monorepos package for a notification service with rate limiting"
+ },
+ {
+  "id": "0813",
+  "domain": "perf",
+  "task": "Core Web Vitals test for a chat application with configuration files"
+ },
+ {
+  "id": "0814",
+  "domain": "seo",
+  "task": "robots.txt analyze for a notification service with pagination"
+ },
+ {
+  "id": "0815",
+  "domain": "desktop",
+  "task": "deploy a Tauri-based a video player with caching"
+ },
+ {
+  "id": "0816",
+  "domain": "ai",
+  "task": "LLM evaluation debug for a cron job with tests"
+ },
+ {
+  "id": "0817",
+  "domain": "web",
+  "task": "fix a SvelteKit-based a recommendation engine with migrations"
+ },
+ {
+  "id": "0818",
+  "domain": "backend",
+  "task": "debug a report generator with Flask with a clean structure"
+ },
+ {
+  "id": "0819",
+  "domain": "mobile",
+  "task": "deploy a dashboard with Flutter with error handling"
+ },
+ {
+  "id": "0820",
+  "domain": "data",
+  "task": "set up a Snowflake-based a cron job with caching"
+ },
+ {
+  "id": "0821",
+  "domain": "ml",
+  "task": "Hugging Face monitor for a multiplayer game lobby with realtime updates"
+ },
+ {
+  "id": "0822",
+  "domain": "devops",
+  "task": "build a Kubernetes-based a payment gateway with a CLI interface"
+ },
+ {
+  "id": "0823",
+  "domain": "cloud",
+  "task": "Firebase monitor for a crm with rate limiting"
+ },
+ {
+  "id": "0824",
+  "domain": "frontend",
+  "task": "automate a Storybook-based a queue worker with documentation"
+ },
+ {
+  "id": "0825",
+  "domain": "security",
+  "task": "package an e-commerce store with JWT with realtime updates"
+ },
+ {
+  "id": "0826",
+  "domain": "docs",
+  "task": "PowerPoint backup for a portfolio site with error handling"
+ },
+ {
+  "id": "0827",
+  "domain": "testing",
+  "task": "pytest deploy for a notification service with pagination"
+ },
+ {
+  "id": "0828",
+  "domain": "payments",
+  "task": "Stripe build for an admin panel with security best practices"
+ },
+ {
+  "id": "0829",
+  "domain": "automation",
+  "task": "convert a Zapier-based a todo app with error handling"
+ },
+ {
+  "id": "0830",
+  "domain": "tools",
+  "task": "package a uv-based a notification service with pagination"
+ },
+ {
+  "id": "0831",
+  "domain": "design",
+  "task": "monitor a typography-based an analytics platform with caching"
+ },
+ {
+  "id": "0832",
+  "domain": "ops",
+  "task": "backups debug for a feature flag service with realtime updates"
+ },
+ {
+  "id": "0833",
+  "domain": "games",
+  "task": "Unity build for a multiplayer game lobby with a CLI interface"
+ },
+ {
+  "id": "0834",
+  "domain": "iot",
+  "task": "MicroPython convert for a search feature with configuration files"
+ },
+ {
+  "id": "0835",
+  "domain": "blockchain",
+  "task": "design a Solidity-based a REST api with a REST interface"
+ },
+ {
+  "id": "0836",
+  "domain": "workflow",
+  "task": "document an analytics platform with git submodules with configuration files"
+ },
+ {
+  "id": "0837",
+  "domain": "perf",
+  "task": "profiling debug for a payment gateway with tests"
+ },
+ {
+  "id": "0838",
+  "domain": "seo",
+  "task": "OG tags analyze for a chat application with a clean structure"
+ },
+ {
+  "id": "0839",
+  "domain": "desktop",
+  "task": "package a Avalonia-based an analytics platform with pagination"
+ },
+ {
+  "id": "0840",
+  "domain": "ai",
+  "task": "set up an import/export tool with semantic search with telemetry"
+ },
+ {
+  "id": "0841",
+  "domain": "web",
+  "task": "Remix test for a fitness tracker with rate limiting"
+ },
+ {
+  "id": "0842",
+  "domain": "backend",
+  "task": "Fastify debug for a recommendation engine with documentation"
+ },
+ {
+  "id": "0843",
+  "domain": "mobile",
+  "task": "secure a Kotlin Compose-based a search feature with monitoring"
+ },
+ {
+  "id": "0844",
+  "domain": "data",
+  "task": "MongoDB document for a calendar widget with documentation"
+ },
+ {
+  "id": "0845",
+  "domain": "ml",
+  "task": "fix an auth service with Hugging Face with a CLI interface"
+ },
+ {
+  "id": "0846",
+  "domain": "devops",
+  "task": "refactor a GitHub Actions-based a realtime sync with a CLI interface"
+ },
+ {
+  "id": "0847",
+  "domain": "cloud",
+  "task": "package a Firebase-based a form builder with monitoring"
+ },
+ {
+  "id": "0848",
+  "domain": "frontend",
+  "task": "backup an import/export tool with Tailwind CSS with retries"
+ },
+ {
+  "id": "0849",
+  "domain": "security",
+  "task": "Keycloak deploy for a multiplayer game lobby with monitoring"
+ },
+ {
+  "id": "0850",
+  "domain": "docs",
+  "task": "debug a recommendation engine with Notion with pagination"
+ },
+ {
+  "id": "0851",
+  "domain": "testing",
+  "task": "migrate a Playwright-based a cms with a REST interface"
+ },
+ {
+  "id": "0852",
+  "domain": "payments",
+  "task": "Klarna monitor for a booking system with a REST interface"
+ },
+ {
+  "id": "0853",
+  "domain": "automation",
+  "task": "Zapier fix for a leaderboard with a REST interface"
+ },
+ {
+  "id": "0854",
+  "domain": "tools",
+  "task": "analyze a shell scripting-based a dashboard with a clean structure"
+ },
+ {
+  "id": "0855",
+  "domain": "design",
+  "task": "deploy an inventory system with color palette with telemetry"
+ },
+ {
+  "id": "0856",
+  "domain": "ops",
+  "task": "fix a on-call-based a chat application with retries"
+ },
+ {
+  "id": "0857",
+  "domain": "games",
+  "task": "integrate a Bevy-based a map view with rate limiting"
+ },
+ {
+  "id": "0858",
+  "domain": "iot",
+  "task": "ESP32 set up for a fitness tracker with caching"
+ },
+ {
+  "id": "0859",
+  "domain": "blockchain",
+  "task": "build a file upload service with Hardhat with migrations"
+ },
+ {
+  "id": "0860",
+  "domain": "workflow",
+  "task": "git branching build for a payment gateway with error handling"
+ },
+ {
+  "id": "0861",
+  "domain": "perf",
+  "task": "package a lazy loading-based a chat application with monitoring"
+ },
+ {
+  "id": "0862",
+  "domain": "seo",
+  "task": "backup a recommendation engine with hreflang with documentation"
+ },
+ {
+  "id": "0863",
+  "domain": "desktop",
+  "task": "Electron package for a search feature with authentication"
+ },
+ {
+  "id": "0864",
+  "domain": "ai",
+  "task": "convert a guardrails-based a weather app with a REST interface"
+ },
+ {
+  "id": "0865",
+  "domain": "web",
+  "task": "analyze a leaderboard with SvelteKit with a CLI interface"
+ },
+ {
+  "id": "0866",
+  "domain": "backend",
+  "task": "integrate an e-commerce store with Flask with error handling"
+ },
+ {
+  "id": "0867",
+  "domain": "mobile",
+  "task": "SwiftUI migrate for a portfolio site with a clean structure"
+ },
+ {
+  "id": "0868",
+  "domain": "data",
+  "task": "DuckDB secure for a data pipeline with a CLI interface"
+ },
+ {
+  "id": "0869",
+  "domain": "ml",
+  "task": "PyTorch integrate for an analytics platform with a health endpoint"
+ },
+ {
+  "id": "0870",
+  "domain": "devops",
+  "task": "Docker convert for a dashboard with monitoring"
+ },
+ {
+  "id": "0871",
+  "domain": "cloud",
+  "task": "set up a AWS-based a data pipeline with pagination"
+ },
+ {
+  "id": "0872",
+  "domain": "frontend",
+  "task": "optimize a Three.js-based a calendar widget with a plugin system"
+ },
+ {
+  "id": "0873",
+  "domain": "security",
+  "task": "deploy a SAML-based a todo app with configuration files"
+ },
+ {
+  "id": "0874",
+  "domain": "docs",
+  "task": "Excel debug for a notification service with retries"
+ },
+ {
+  "id": "0875",
+  "domain": "testing",
+  "task": "Playwright refactor for a microservice with migrations"
+ },
+ {
+  "id": "0876",
+  "domain": "payments",
+  "task": "optimize a search feature with Klarna with monitoring"
+ },
+ {
+  "id": "0877",
+  "domain": "automation",
+  "task": "deploy a Luigi-based a config management system with caching"
+ },
+ {
+  "id": "0878",
+  "domain": "tools",
+  "task": "deploy a Poetry-based a queue worker with pagination"
+ },
+ {
+  "id": "0879",
+  "domain": "design",
+  "task": "set up a calendar widget with UI/UX with rate limiting"
+ },
+ {
+  "id": "0880",
+  "domain": "ops",
+  "task": "analyze a payment gateway with on-call with a clean structure"
+ },
+ {
+  "id": "0881",
+  "domain": "games",
+  "task": "optimize a report generator with Unity with rate limiting"
+ },
+ {
+  "id": "0882",
+  "domain": "iot",
+  "task": "debug a Arduino-based a REST api with monitoring"
+ },
+ {
+  "id": "0883",
+  "domain": "blockchain",
+  "task": "monitor a Bitcoin-based a search feature with a plugin system"
+ },
+ {
+  "id": "0884",
+  "domain": "workflow",
+  "task": "optimize a git branching-based a crm with tests"
+ },
+ {
+  "id": "0885",
+  "domain": "perf",
+  "task": "analyze a map view with lazy loading with monitoring"
+ },
+ {
+  "id": "0886",
+  "domain": "seo",
+  "task": "build a meta tags-based a chat application with documentation"
+ },
+ {
+  "id": "0887",
+  "domain": "desktop",
+  "task": "PyQt monitor for a feature flag service with a plugin system"
+ },
+ {
+  "id": "0888",
+  "domain": "ai",
+  "task": "automate a realtime sync with embeddings with documentation"
+ },
+ {
+  "id": "0889",
+  "domain": "web",
+  "task": "integrate a Nuxt-based a form builder with a plugin system"
+ },
+ {
+  "id": "0890",
+  "domain": "backend",
+  "task": "refactor an inventory system with Rust axum with monitoring"
+ },
+ {
+  "id": "0891",
+  "domain": "mobile",
+  "task": "set up a SwiftUI-based an inventory system with monitoring"
+ },
+ {
+  "id": "0892",
+  "domain": "data",
+  "task": "design a report generator with Cassandra with authentication"
+ },
+ {
+  "id": "0893",
+  "domain": "ml",
+  "task": "integrate a queue worker with ONNX with retries"
+ },
+ {
+  "id": "0894",
+  "domain": "devops",
+  "task": "design a Terraform-based a leaderboard with monitoring"
+ },
+ {
+  "id": "0895",
+  "domain": "cloud",
+  "task": "Heroku set up for a REST api with a plugin system"
+ },
+ {
+  "id": "0896",
+  "domain": "frontend",
+  "task": "D3.js build for a weather app with telemetry"
+ },
+ {
+  "id": "0897",
+  "domain": "security",
+  "task": "WAF test for a realtime sync with migrations"
+ },
+ {
+  "id": "0898",
+  "domain": "docs",
+  "task": "optimize a MkDocs-based a map view with error handling"
+ },
+ {
+  "id": "0899",
+  "domain": "testing",
+  "task": "Cypress integrate for a booking system with a health endpoint"
+ },
+ {
+  "id": "0900",
+  "domain": "payments",
+  "task": "build a Stripe-based an inventory system with migrations"
+ },
+ {
+  "id": "0901",
+  "domain": "automation",
+  "task": "secure a Luigi-based a REST api with rate limiting"
+ },
+ {
+  "id": "0902",
+  "domain": "tools",
+  "task": "PowerShell analyze for a notification service with tests"
+ },
+ {
+  "id": "0903",
+  "domain": "design",
+  "task": "scale a web scraper with logo design with realtime updates"
+ },
+ {
+  "id": "0904",
+  "domain": "ops",
+  "task": "monitor a metrics-based a video player with telemetry"
+ },
+ {
+  "id": "0905",
+  "domain": "games",
+  "task": "design a video player with Unity with a REST interface"
+ },
+ {
+  "id": "0906",
+  "domain": "iot",
+  "task": "build a Firmata-based a microservice with realtime updates"
+ },
+ {
+  "id": "0907",
+  "domain": "blockchain",
+  "task": "scale a calendar widget with Ethereum with a clean structure"
+ },
+ {
+  "id": "0908",
+  "domain": "workflow",
+  "task": "feature flags convert for a recommendation engine with migrations"
+ },
+ {
+  "id": "0909",
+  "domain": "perf",
+  "task": "monitor a realtime sync with caching with a CLI interface"
+ },
+ {
+  "id": "0910",
+  "domain": "seo",
+  "task": "analytics monitor for a realtime sync with a health endpoint"
+ },
+ {
+  "id": "0911",
+  "domain": "desktop",
+  "task": "design a cron job with GTK with authentication"
+ },
+ {
+  "id": "0912",
+  "domain": "ai",
+  "task": "test a embeddings-based a todo app with a REST interface"
+ },
+ {
+  "id": "0913",
+  "domain": "web",
+  "task": "React scale for a weather app with a CLI interface"
+ },
+ {
+  "id": "0914",
+  "domain": "backend",
+  "task": "set up an inventory system with Django with rate limiting"
+ },
+ {
+  "id": "0915",
+  "domain": "mobile",
+  "task": "SwiftUI refactor for a microservice with a plugin system"
+ },
+ {
+  "id": "0916",
+  "domain": "data",
+  "task": "deploy a data pipeline with Redis with realtime updates"
+ },
+ {
+  "id": "0917",
+  "domain": "ml",
+  "task": "deploy a LightGBM-based a realtime sync with monitoring"
+ },
+ {
+  "id": "0918",
+  "domain": "devops",
+  "task": "backup a Docker-based a data pipeline with authentication"
+ },
+ {
+  "id": "0919",
+  "domain": "cloud",
+  "task": "debug a chat application with Firebase with rate limiting"
+ },
+ {
+  "id": "0920",
+  "domain": "frontend",
+  "task": "Storybook set up for a calendar widget with pagination"
+ },
+ {
+  "id": "0921",
+  "domain": "security",
+  "task": "debug a crm with Keycloak with telemetry"
+ },
+ {
+  "id": "0922",
+  "domain": "docs",
+  "task": "PowerPoint optimize for a web scraper with retries"
+ },
+ {
+  "id": "0923",
+  "domain": "testing",
+  "task": "Cypress debug for a web scraper with pagination"
+ },
+ {
+  "id": "0924",
+  "domain": "payments",
+  "task": "document a Razorpay-based an email sender with a REST interface"
+ },
+ {
+  "id": "0925",
+  "domain": "automation",
+  "task": "Luigi migrate for a chat application with pagination"
+ },
+ {
+  "id": "0926",
+  "domain": "tools",
+  "task": "Poetry package for a calendar widget with a REST interface"
+ },
+ {
+  "id": "0927",
+  "domain": "design",
+  "task": "wireframes deploy for a cms with caching"
+ },
+ {
+  "id": "0928",
+  "domain": "ops",
+  "task": "backups automate for a chat application with documentation"
+ },
+ {
+  "id": "0929",
+  "domain": "games",
+  "task": "TIC-80 analyze for a data pipeline with a CLI interface"
+ },
+ {
+  "id": "0930",
+  "domain": "iot",
+  "task": "Firmata backup for a report generator with pagination"
+ },
+ {
+  "id": "0931",
+  "domain": "blockchain",
+  "task": "Polygon package for a map view with a clean structure"
+ },
+ {
+  "id": "0932",
+  "domain": "workflow",
+  "task": "build a web scraper with code review with security best practices"
+ },
+ {
+  "id": "0933",
+  "domain": "perf",
+  "task": "deploy a Lighthouse-based a notification service with documentation"
+ },
+ {
+  "id": "0934",
+  "domain": "seo",
+  "task": "migrate a dashboard with backlinks with configuration files"
+ },
+ {
+  "id": "0935",
+  "domain": "desktop",
+  "task": "set up a queue worker with JavaFX with authentication"
+ },
+ {
+  "id": "0936",
+  "domain": "ai",
+  "task": "scale a cost optimization-based an auth service with a health endpoint"
+ },
+ {
+  "id": "0937",
+  "domain": "web",
+  "task": "debug a Astro-based a search feature with tests"
+ },
+ {
+  "id": "0938",
+  "domain": "backend",
+  "task": "refactor a file upload service with Go chi with a health endpoint"
+ },
+ {
+  "id": "0939",
+  "domain": "mobile",
+  "task": "document a React Native-based a cms with retries"
+ },
+ {
+  "id": "0940",
+  "domain": "data",
+  "task": "Redis automate for an import/export tool with a health endpoint"
+ },
+ {
+  "id": "0941",
+  "domain": "ml",
+  "task": "deploy a ONNX-based a cms with configuration files"
+ },
+ {
+  "id": "0942",
+  "domain": "devops",
+  "task": "Terraform fix for a crm with documentation"
+ },
+ {
+  "id": "0943",
+  "domain": "cloud",
+  "task": "optimize a Supabase-based a web scraper with tests"
+ },
+ {
+  "id": "0944",
+  "domain": "frontend",
+  "task": "scale an analytics platform with Chart.js with security best practices"
+ },
+ {
+  "id": "0945",
+  "domain": "security",
+  "task": "document a WAF-based a todo app with a REST interface"
+ },
+ {
+  "id": "0946",
+  "domain": "docs",
+  "task": "PowerPoint set up for a booking system with a REST interface"
+ },
+ {
+  "id": "0947",
+  "domain": "testing",
+  "task": "Jest convert for a recommendation engine with rate limiting"
+ },
+ {
+  "id": "0948",
+  "domain": "payments",
+  "task": "Lemon Squeezy automate for a REST api with a REST interface"
+ },
+ {
+  "id": "0949",
+  "domain": "automation",
+  "task": "n8n secure for a weather app with CI/CD"
+ },
+ {
+  "id": "0950",
+  "domain": "tools",
+  "task": "refactor a shell scripting-based a fitness tracker with a health endpoint"
+ },
+ {
+  "id": "0951",
+  "domain": "design",
+  "task": "brand identity automate for an auth service with caching"
+ },
+ {
+  "id": "0952",
+  "domain": "ops",
+  "task": "analyze a cron job with disaster recovery with configuration files"
+ },
+ {
+  "id": "0953",
+  "domain": "games",
+  "task": "Babylon.js debug for an admin panel with a health endpoint"
+ },
+ {
+  "id": "0954",
+  "domain": "iot",
+  "task": "optimize a queue worker with ESP32 with authentication"
+ },
+ {
+  "id": "0955",
+  "domain": "blockchain",
+  "task": "Chainlink convert for a payment gateway with tests"
+ },
+ {
+  "id": "0956",
+  "domain": "workflow",
+  "task": "integrate a git submodules-based a data pipeline with realtime updates"
+ },
+ {
+  "id": "0957",
+  "domain": "perf",
+  "task": "package a worker threads-based an e-commerce store with migrations"
+ },
+ {
+  "id": "0958",
+  "domain": "seo",
+  "task": "debug a video player with hreflang with rate limiting"
+ },
+ {
+  "id": "0959",
+  "domain": "desktop",
+  "task": "deploy a file upload service with Tkinter with migrations"
+ },
+ {
+  "id": "0960",
+  "domain": "ai",
+  "task": "secure a fitness tracker with embeddings with a health endpoint"
+ },
+ {
+  "id": "0961",
+  "domain": "web",
+  "task": "deploy a portfolio site with Vue 3 with pagination"
+ },
+ {
+  "id": "0962",
+  "domain": "backend",
+  "task": "Express scale for a map view with CI/CD"
+ },
+ {
+  "id": "0963",
+  "domain": "mobile",
+  "task": "SwiftUI migrate for an e-commerce store with authentication"
+ },
+ {
+  "id": "0964",
+  "domain": "data",
+  "task": "set up a cli tool with ClickHouse with CI/CD"
+ },
+ {
+  "id": "0965",
+  "domain": "ml",
+  "task": "scikit-learn document for a calendar widget with CI/CD"
+ },
+ {
+  "id": "0966",
+  "domain": "devops",
+  "task": "document a Ansible-based a barcode scanner app with realtime updates"
+ },
+ {
+  "id": "0967",
+  "domain": "cloud",
+  "task": "refactor a Fly.io-based a file upload service with a clean structure"
+ },
+ {
+  "id": "0968",
+  "domain": "frontend",
+  "task": "scale a todo app with Sass with retries"
+ },
+ {
+  "id": "0969",
+  "domain": "security",
+  "task": "WAF set up for a REST api with a CLI interface"
+ },
+ {
+  "id": "0970",
+  "domain": "docs",
+  "task": "package a recommendation engine with Excel with retries"
+ },
+ {
+  "id": "0971",
+  "domain": "testing",
+  "task": "Selenium monitor for a web scraper with realtime updates"
+ },
+ {
+  "id": "0972",
+  "domain": "payments",
+  "task": "design an inventory system with Stripe with a health endpoint"
+ },
+ {
+  "id": "0973",
+  "domain": "automation",
+  "task": "Zapier integrate for a fitness tracker with configuration files"
+ },
+ {
+  "id": "0974",
+  "domain": "tools",
+  "task": "shell scripting package for a cron job with a clean structure"
+ },
+ {
+  "id": "0975",
+  "domain": "design",
+  "task": "migrate a data pipeline with wireframes with tests"
+ },
+ {
+  "id": "0976",
+  "domain": "ops",
+  "task": "runbooks convert for an email sender with a health endpoint"
+ },
+ {
+  "id": "0977",
+  "domain": "games",
+  "task": "package a portfolio site with Unity with a CLI interface"
+ },
+ {
+  "id": "0978",
+  "domain": "iot",
+  "task": "debug a booking system with Home Assistant with documentation"
+ },
+ {
+  "id": "0979",
+  "domain": "blockchain",
+  "task": "convert an analytics platform with Bitcoin with caching"
+ },
+ {
+  "id": "0980",
+  "domain": "workflow",
+  "task": "backup a semantic versioning-based a dashboard with a health endpoint"
+ },
+ {
+  "id": "0981",
+  "domain": "perf",
+  "task": "fix a worker threads-based a search feature with CI/CD"
+ },
+ {
+  "id": "0982",
+  "domain": "seo",
+  "task": "deploy a structured data-based an import/export tool with rate limiting"
+ },
+ {
+  "id": "0983",
+  "domain": "desktop",
+  "task": "migrate a PyQt-based a payment gateway with monitoring"
+ },
+ {
+  "id": "0984",
+  "domain": "ai",
+  "task": "fix a cost optimization-based a cms with a REST interface"
+ },
+ {
+  "id": "0985",
+  "domain": "web",
+  "task": "Gatsby analyze for a feature flag service with configuration files"
+ },
+ {
+  "id": "0986",
+  "domain": "backend",
+  "task": "migrate a Rails-based a report generator with telemetry"
+ },
+ {
+  "id": "0987",
+  "domain": "mobile",
+  "task": "refactor a Expo-based an inventory system with a clean structure"
+ },
+ {
+  "id": "0988",
+  "domain": "data",
+  "task": "test a Redis-based a map view with a plugin system"
+ },
+ {
+  "id": "0989",
+  "domain": "ml",
+  "task": "analyze a scikit-learn-based an admin panel with authentication"
+ },
+ {
+  "id": "0990",
+  "domain": "devops",
+  "task": "package a leaderboard with Jenkins with a health endpoint"
+ },
+ {
+  "id": "0991",
+  "domain": "cloud",
+  "task": "convert a cli tool with GCP with a plugin system"
+ },
+ {
+  "id": "0992",
+  "domain": "frontend",
+  "task": "Storybook deploy for an analytics platform with CI/CD"
+ },
+ {
+  "id": "0993",
+  "domain": "security",
+  "task": "JWT build for a multiplayer game lobby with a clean structure"
+ },
+ {
+  "id": "0994",
+  "domain": "docs",
+  "task": "integrate an import/export tool with MkDocs with caching"
+ },
+ {
+  "id": "0995",
+  "domain": "testing",
+  "task": "document a Mocha-based a fitness tracker with a health endpoint"
+ },
+ {
+  "id": "0996",
+  "domain": "payments",
+  "task": "Square automate for an email sender with error handling"
+ },
+ {
+  "id": "0997",
+  "domain": "automation",
+  "task": "Make migrate for a form builder with migrations"
+ },
+ {
+  "id": "0998",
+  "domain": "tools",
+  "task": "integrate a cron job with VS Code extension with migrations"
+ },
+ {
+  "id": "0999",
+  "domain": "design",
+  "task": "convert an inventory system with logo design with migrations"
+ },
+ {
+  "id": "1000",
+  "domain": "ops",
+  "task": "on-call secure for a crm with telemetry"
+ }
+]

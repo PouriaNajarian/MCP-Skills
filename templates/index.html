@@ -446,12 +446,21 @@
   <!-- QUERY -->
   <section class="tab" id="tab-query">
     <div class="panel">
-      <h2>Test Skill Discovery</h2>
+      <h2>Test Discovery & Search <span style="font-weight:400;font-size:12px;color:var(--muted)">- search any catalog with any ranker</span></h2>
       <label>Task description</label>
       <textarea id="qTask" rows="2" placeholder="e.g. implement a next.js checkout page with stripe payments"></textarea>
       <div class="row">
         <div><label>Limit</label><input id="qLimit" type="number" value="5" min="1" max="10"></div>
-        <div style="flex:0 0 200px"><label>Ranking</label>
+        <div style="flex:0 0 180px"><label>Catalog</label>
+          <select id="qCatalog" onchange="qCatalogChanged()">
+            <option value="skills">Skills</option>
+            <option value="workflows">Workflows</option>
+            <option value="mcpservers">MCP Servers</option>
+            <option value="agents">Agents</option>
+            <option value="all">All catalogs</option>
+          </select>
+        </div>
+        <div style="flex:0 0 230px" id="qModeBox"><label>Ranking</label>
           <select id="qMode">
             <option value="vector">Vector (fast ~10ms)</option>
             <option value="llm">DeepSeek LLM (~10-30s)</option>
@@ -463,7 +472,20 @@
     </div>
     <div class="panel">
       <h2>Results <span id="qMeta" style="color:var(--muted); font-weight:400; font-size:12px"></span></h2>
-      <div class="results" id="qResults"><div class="empty">Run a query to see ranked skills.</div></div>
+      <div class="results" id="qResults"><div class="empty">Run a query to see results.</div></div>
+    </div>
+    <div class="panel">
+      <h2>Tool Runner <span style="font-weight:400;font-size:12px;color:var(--muted)">- call any MCP tool directly with JSON arguments</span></h2>
+      <div class="row">
+        <div><label>Tool</label>
+          <select id="trTool" onchange="fillToolArgs()"><option value="">Loading tools...</option></select>
+        </div>
+        <div style="flex:2"><label>Arguments (JSON)</label>
+          <textarea id="trArgs" rows="4" style="font-family:Consolas,monospace">{"task": "deploy a fastapi app to azure", "limit": 3}</textarea>
+        </div>
+        <div style="flex:0 0 auto;padding-bottom:2px"><button class="btn" onclick="runTool()">Run Tool</button></div>
+      </div>
+      <div id="trResult" style="margin-top:10px"></div>
     </div>
   </section>
 
@@ -506,8 +528,28 @@
         <div id="mcpStats" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
       </div>
       <div class="panel">
-        <h2>MCP Tools</h2>
-        <div id="mcpTools" style="display:flex; flex-direction:column; gap:10px; max-height:520px; overflow:auto"></div>
+        <h2>MCP Tools <span id="mcpToolCount" style="color:var(--muted);font-weight:400;font-size:12px"></span></h2>
+        <div class="toolbar">
+          <input id="mcpToolSearch" placeholder="Search tools..." oninput="debouncedMcpTools()">
+          <select id="mcpToolCat" onchange="renderMcpTools()">
+            <option value="">All groups</option>
+            <option value="skills">Skills</option>
+            <option value="workflows">Workflows</option>
+            <option value="mcpservers">MCP Servers</option>
+            <option value="agents">Agents</option>
+            <option value="admin">Admin</option>
+            <option value="help">Help</option>
+          </select>
+        </div>
+        <table id="mcpToolTable">
+          <thead><tr>
+            <th class="sortable" data-key="name" style="width:230px">Tool <span class="caret"></span></th>
+            <th class="sortable" data-key="group" style="width:100px">Group <span class="caret"></span></th>
+            <th class="sortable" data-key="params" style="width:220px">Params <span class="caret"></span></th>
+            <th>Description</th>
+          </tr></thead>
+          <tbody><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+        </table>
       </div>
     </div>
     <div class="panel">
@@ -612,6 +654,7 @@ function switchTab(name) {
   if (name === "mcpservers") { loadCatalogFilters("mcpservers"); loadCatalog("mcpservers"); }
   if (name === "agents") { loadCatalogFilters("agents"); loadCatalog("agents"); }
   if (name === "sources") { loadSourceTypes(); loadSources(); }
+  if (name === "query") loadToolRunner();
   if (name === "mcp") loadMcpInfo();
   if (name === "stats") loadStats();
   if (name === "health") loadHealth();
@@ -900,31 +943,101 @@ async function runOverviewQuery() {
 }
 
 /* ---------- query ---------- */
+function qCatalogChanged() {
+  $("qModeBox").style.display = $("qCatalog").value === "skills" ? "" : "none";
+}
+const TOOL_EXAMPLES = {
+  "get_skills_for_task": '{"task": "deploy a fastapi app to azure", "limit": 3}',
+  "get_skills_vector": '{"task": "query a kusto database", "limit": 3}',
+  "get_skills_llm": '{"task": "make a powerpoint presentation about sales", "limit": 3}',
+  "get_skills_combined": '{"task": "compare competitors for my saas product", "limit": 4}',
+  "get_skills_batch": '{"tasks": ["build a dockerfile", "write jest tests", "terraform aws"], "limit": 2}',
+  "get_workflows_for_task": '{"task": "debug a production outage", "limit": 3}',
+  "get_workflow": '{"name": "debug-production-issue"}',
+  "list_workflows": '{"category": "security"}',
+  "create_workflow": '{"task": "fix a slow checkout page"}',
+  "search_mcp_servers": '{"query": "vector database for rag", "platform": "linux", "limit": 4}',
+  "get_mcp_server": '{"name": "playwright"}',
+  "search_agents": '{"usage_area": "video", "limit": 4}',
+  "get_agent": '{"name": "comfyui"}',
+  "get_skill": '{"name": "pygame-game-development"}',
+  "similar_skills": '{"name": "claude-docx", "limit": 4}',
+  "list_all_skills": '{"category": "claude"}',
+  "list_categories": "{}",
+  "skill_health": "{}",
+  "status": "{}",
+  "sync_skills": "{}",
+  "add_skill": '{"name": "test-skill", "description": "A test skill", "category": "testing"}',
+  "add_mcp_server": '{"name": "test-server", "description": "A test mcp server"}',
+  "add_agent": '{"name": "test-agent", "description": "A test agent", "usage_areas": ["coding"]}',
+  "get_help": '{"topic": "workflow"}',
+  "get_skills_for_task": '{"task": "deploy a fastapi app to azure", "limit": 3}',
+};
+async function loadToolRunner() {
+  try {
+    const info = await api("/api/mcp/info");
+    const sel = $("trTool");
+    sel.innerHTML = info.tools.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("");
+    fillToolArgs();
+  } catch (e) { /* ignore */ }
+}
+function fillToolArgs() {
+  const t = $("trTool").value;
+  if (TOOL_EXAMPLES[t]) $("trArgs").value = TOOL_EXAMPLES[t];
+}
+async function runTool() {
+  const tool = $("trTool").value;
+  let args;
+  try { args = JSON.parse($("trArgs").value || "{}"); }
+  catch (e) { toast("invalid JSON args: " + e.message, "error"); return; }
+  $("trResult").innerHTML = '<div class="empty">running ' + esc(tool) + '...</div>';
+  try {
+    const r = await api("/api/mcp/call", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool, args }) });
+    $("trResult").innerHTML =
+      `<div style="color:var(--muted);font-size:12px;margin-bottom:6px">${esc(tool)} · ${r.elapsed_ms}ms</div>` +
+      `<pre style="background:#0a0d12;border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px;overflow:auto;max-height:60vh">${esc(JSON.stringify(r.result, null, 2))}</pre>`;
+  } catch (e) { $("trResult").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; }
+}
 async function runQuery() {
   const task = $("qTask").value.trim();
   if (!task) { toast("enter a task", "error"); return; }
   const limit = parseInt($("qLimit").value) || 5;
+  const catalog = $("qCatalog").value;
   const mode = $("qMode").value;
   const btn = $("qBtn");
   btn.disabled = true; btn.textContent = "Running...";
-  $("qResults").innerHTML = '<div class="empty">' + (mode === "vector" ? "Searching vector DB..." : "Asking DeepSeek (10-30s)...") + "</div>";
+  $("qResults").innerHTML = '<div class="empty">' + (catalog === "skills" && mode !== "vector" ? "Asking DeepSeek (10-30s)..." : "Searching...") + "</div>";
   try {
-    const r = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit, mode }) });
-    $("qMeta").textContent = `· ${r.mode} · ${r.elapsed_ms / 1000}s`;
-    if (!r.results.length) { $("qResults").innerHTML = '<div class="empty">No skills found</div>'; return; }
-    $("qResults").innerHTML = r.results.map((s, i) => `
+    const r = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit, mode, catalog }) });
+    const meta = catalog === "all" ? `· all catalogs · ${Math.round(r.elapsed_ms / 1000)}s` : (catalog === "skills" ? `· ${r.mode} · ${r.elapsed_ms / 1000}s` : `· ${catalog} · ${r.elapsed_ms}ms`);
+    $("qMeta").textContent = meta;
+    const render = (s, i, color) => `
       <div class="result">
         <div class="rank">${i + 1}</div>
         <div style="flex:1">
           <span class="rname">${esc(s.name)}</span>
-          <span class="rcat">${esc(s.category)}</span>
-          <span class="tag ${s.ranking === 'llm' ? 'llm' : 'vector'}">${s.ranking}</span>
+          <span class="rcat">${esc(s.catalog || s.category || "")}</span>
+          <span class="tag ${s.ranking === 'llm' ? 'llm' : 'vector'}" style="background:${color || 'rgba(79,140,255,.15)'}">${s.ranking || ""}</span>
           ${s.engines ? `<span class="tag vector" style="background:rgba(167,139,250,.12);color:var(--violet)">${esc(s.engines.join("+"))}</span>` : ""}
-          <span class="rrel">${mode === "vector" ? "score " + s.relevance : ""}</span>
           ${s.llm_reason ? `<div class="rdesc" style="color:var(--accent2);margin-top:3px">llm: ${esc(s.llm_reason.slice(0, 140))}</div>` : ""}
           <div class="rdesc">${esc((s.description || "").slice(0, 180))}</div>
+          ${s.install ? `<div class="rdesc" style="color:var(--muted);font-size:11px">install: ${esc(s.install.slice(0, 80))}</div>` : ""}
         </div>
-      </div>`).join("");
+      </div>`;
+    if (catalog === "all") {
+      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
+      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
+      let html = "";
+      for (const kind of ["skills", "workflows", "mcpservers", "agents"]) {
+        const items = (r.results && r.results[kind]) || [];
+        html += `<h3 style="margin:12px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
+          (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
+      }
+      $("qResults").innerHTML = html;
+    } else {
+      const items = r.results || [];
+      $("qResults").innerHTML = items.length ? items.map((s, i) => render(s, i + 1)).join("") : '<div class="empty">No results</div>';
+    }
   } catch (e) { $("qResults").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; }
   finally { btn.disabled = false; btn.textContent = "Run Query"; }
 }
@@ -1270,6 +1383,74 @@ async function loadStats() {
 }
 
 /* ---------- MCP tab ---------- */
+let mcpToolsData = [], mcpToolSort = { key: "name", dir: "asc" };
+let mcpToolTimer;
+function debouncedMcpTools() { clearTimeout(mcpToolTimer); mcpToolTimer = setTimeout(renderMcpTools, 250); }
+function toolGroup(name) {
+  if (name.includes("workflow")) return "workflows";
+  if (name.includes("mcp_server")) return "mcpservers";
+  if (name.includes("agent")) return "agents";
+  if (name === "get_help") return "help";
+  if (["status", "sync_skills", "skill_health", "add_skill", "add_mcp_server", "add_agent", "list_all_skills", "list_categories", "get_skill", "similar_skills"].includes(name)) return "admin";
+  return "skills";
+}
+function renderMcpTools() {
+  const q = $("mcpToolSearch").value.trim().toLowerCase();
+  const cat = $("mcpToolCat").value;
+  let items = mcpToolsData.filter(t =>
+    (!cat || toolGroup(t.name) === cat) &&
+    (!q || t.name.toLowerCase().includes(q) || (t.description || "").toLowerCase().includes(q)));
+  $("mcpToolCount").textContent = `(${items.length}/${mcpToolsData.length})`;
+  const tb = $("mcpToolTable").querySelector("tbody");
+  if (!items.length) { tb.innerHTML = '<tr><td colspan="4" class="empty">No tools match</td></tr>'; return; }
+  const mul = mcpToolSort.dir === "asc" ? 1 : -1;
+  items.sort((a, b) => {
+    let va = a[mcpToolSort.key], vb = b[mcpToolSort.key];
+    if (mcpToolSort.key === "params") { va = (a.parameters && a.parameters.properties ? Object.keys(a.parameters.properties).length : 0); vb = (b.parameters && b.parameters.properties ? Object.keys(b.parameters.properties).length : 0); return (va - vb) * mul; }
+    va = String(va == null ? "" : va).toLowerCase(); vb = String(vb == null ? "" : vb).toLowerCase();
+    return va < vb ? -1 * mul : va > vb ? 1 * mul : 0;
+  });
+  document.querySelectorAll("#mcpToolTable th.sortable").forEach(th => {
+    th.classList.toggle("active", th.dataset.key === mcpToolSort.key);
+    th.classList.toggle("asc", th.dataset.key === mcpToolSort.key && mcpToolSort.dir === "asc");
+    th.classList.toggle("desc", th.dataset.key === mcpToolSort.key && mcpToolSort.dir === "desc");
+  });
+  tb.innerHTML = items.map(t => {
+    const props = Object.entries((t.parameters && t.parameters.properties) || {})
+      .map(([k, v]) => `${esc(k)}${(v && v.type) ? ":" + esc(v.type) : ""}`).join(", ");
+    return `<tr>
+      <td><span class="name" onclick="showToolHelp('${esc(t.name)}')">${esc(t.name)}</span></td>
+      <td><span class="cat">${esc(toolGroup(t.name))}</span></td>
+      <td class="desc" style="color:var(--muted);font-size:12px">${props || "<code>none</code>"}</td>
+      <td class="desc">${esc((t.description || "").slice(0, 150))}</td>
+    </tr>`;
+  }).join("");
+}
+document.querySelectorAll("#mcpToolTable th.sortable").forEach(th => {
+  th.onclick = () => {
+    if (mcpToolSort.key === th.dataset.key) mcpToolSort.dir = mcpToolSort.dir === "asc" ? "desc" : "asc";
+    else mcpToolSort = { key: th.dataset.key, dir: "asc" };
+    renderMcpTools();
+  };
+});
+function showToolHelp(name) {
+  currentSkill = name;
+  $("modalTitle").textContent = name;
+  $("modalBody").innerHTML = '<div class="empty">loading...</div>';
+  $("modal").style.display = "block";
+  $("modalBg").style.display = "block";
+  api("/api/mcp/info").then(info => {
+    const t = info.tools.find(x => x.name === name);
+    if (!t) { $("modalBody").innerHTML = '<div class="empty">not found</div>'; return; }
+    const props = Object.entries((t.parameters && t.parameters.properties) || {})
+      .map(([k, v]) => `<li><code>${esc(k)}</code>${(v && v.type) ? " : " + esc(v.type) : ""}${(v && v.description) ? " - " + esc(v.description) : ""}</li>`).join("");
+    $("modalBody").innerHTML = `
+      <p style="color:var(--muted)">${esc(t.description || "")}</p>
+      <h3 style="margin-top:14px">Parameters</h3>
+      <ul style="color:var(--muted);font-size:13px;line-height:1.9;padding-left:18px">${props || "<li>none</li>"}</ul>
+      <p style="margin-top:10px;color:var(--muted);font-size:12px">Try it in the <b style="color:var(--accent)">Query</b> tab (Tool Runner).</p>`;
+  }).catch(e => { $("modalBody").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
+}
 async function loadMcpInfo() {
   try {
     const info = await api("/api/mcp/info");
@@ -1325,24 +1506,15 @@ async function loadMcpInfo() {
       ` · categories: <b>${Object.keys(h.categories || {}).length}</b>` +
       (h.near_duplicate_pairs && h.near_duplicate_pairs.length
         ? `<br><span style="font-size:11px">pairs: ${h.near_duplicate_pairs.map(p => esc(p.join(" ≈ "))).join(" · ")}</span>` : "");
-    $("mcpTools").innerHTML = info.tools.map(t => {
-      const props = Object.entries((t.parameters && t.parameters.properties) || {})
-        .map(([k, v]) => `<code>${esc(k)}${(v && v.type) ? ": " + esc(v.type) : ""}</code>`).join(" ");
-      return `<div class="result">
-        <div style="flex:1">
-          <span class="rname">${esc(t.name)}</span>
-          <span class="rcat">mcp tool</span>
-          <div class="rdesc">${esc((t.description || "").slice(0, 200))}</div>
-          <div class="rdesc" style="margin-top:4px">params: ${props || "<code>none</code>"}</div>
-        </div>
-      </div>`;
-    }).join("");
+    mcpToolsData = info.tools || [];
+    renderMcpTools();
     for (const key of ["opencode.json", ".cascade/mcp.json"]) {
       const el = $("cfg-" + key);
       if (el) el.textContent = info.configs[key] || "(not found)";
     }
   } catch (e) {
-    $("mcpTools").innerHTML = '<div class="empty">failed to load: ' + esc(e.message) + "</div>";
+    const tb = $("mcpToolTable").querySelector("tbody");
+    if (tb) tb.innerHTML = '<tr><td colspan="4" class="empty">failed to load: ' + esc(e.message) + "</td></tr>";
   }
 }
 async function copyConfig(key) {
