@@ -1,0 +1,2258 @@
+"""MCP Skills Server.
+
+A FastMCP server that an agent calls to discover the right skills for its
+current task. Every time the agent is about to start work, it asks this MCP
+for a ranked list of relevant skills, then applies them.
+
+Architecture
+------------
+- Vector DB: chromadb (persistent, HNSW, cosine). Search is ~30ms.
+- Embeddings: OpenAI-compatible `/embeddings` API client, env-configurable
+  (EMBED_BASE_URL / EMBED_API_KEY / EMBED_MODEL). The configured endpoint is
+  probed at startup. NOTE: DeepSeek's API does not expose an embeddings
+  endpoint (only deepseek-v4-flash / deepseek-v4-pro chat models), so with a
+  DeepSeek key the server falls back to the built-in hashing embedder.
+- Fallback embedder: pure-numpy hashing (character n-grams -> 512-dim), ~1s
+  for the whole catalog, offline and deterministic.
+- Accuracy boost: optional LLM re-ranking of the top vector hits via
+  opencode's 'skill-ranker' subagent (DeepSeek free model).
+- Sync: on startup (background thread) and via the sync_skills tool, new
+  skills are embedded+added, changed skills re-embedded, removed skills
+  deleted. Change detection uses a content hash stored in vector metadata.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+BASE_DIR = Path(__file__).parent
+SKILLS_DIR = BASE_DIR / "skills"
+DATA_FILE = BASE_DIR / "skills.json"
+CHROMA_DIR = BASE_DIR / ".chroma"
+CLAUDE_SKILLS_DIR = Path(os.path.expanduser("~/.claude/skills"))
+OPENCODE_BIN = "opencode"
+
+_STOPWORDS = {
+    "a", "an", "the", "and", "or", "but", "if", "then", "of", "to", "for",
+    "with", "without", "on", "in", "at", "by", "from", "into", "about",
+    "is", "are", "was", "were", "be", "been", "it", "its", "this", "that",
+    "these", "those", "as", "do", "does", "did", "use", "using", "uses",
+    "you", "your", "we", "our", "how", "what", "when", "where", "which",
+    "who", "can", "will", "would", "should", "must", "very", "any", "all",
+    "each", "both", "not", "no", "only", "work", "need", "want", "help",
+    "please", "project", "something", "anything", "thing", "stuff", "just",
+    "also", "like", "make", "made", "get", "got", "go", "going", "way",
+    "ways", "well", "good", "great", "one", "two", "first", "second", "new",
+}
+
+
+def emit_event(kind: str, **data: Any) -> None:
+    """Append an event to events.jsonl (shared with the dashboard)."""
+    try:
+        record = {"t": time.time(), "kind": kind, **data}
+        with _events_lock:
+            with EVENTS_FILE.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        pass
+
+
+def _load_dotenv() -> None:
+    """Load KEY=VALUE pairs from a .env file next to the server.
+
+    MCP clients (e.g. the Python MCP SDK) spawn stdio servers with a filtered
+    environment, so API keys must be read from a file. Existing environment
+    variables take precedence.
+    """
+    env_file = BASE_DIR / ".env"
+    if not env_file.is_file():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip().strip("\"'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+_load_dotenv()
+
+EMBED_BASE_URL = os.environ.get("EMBED_BASE_URL", "https://api.deepseek.com/v1")
+EMBED_API_KEY = os.environ.get("EMBED_API_KEY", os.environ.get("DEEPSEEK_API_KEY", ""))
+EMBED_MODEL = os.environ.get("EMBED_MODEL", "deepseek-embedding")
+EMBED_BATCH = int(os.environ.get("EMBED_BATCH", "64"))
+EMBED_DIM = int(os.environ.get("EMBED_DIM", "512"))
+IDF_FILE = BASE_DIR / "skills_idf.json"
+EVENTS_FILE = BASE_DIR / "events.jsonl"
+_events_lock = threading.Lock()
+
+# --- multi-catalog (workflows / MCP servers / agents) ---
+CATALOG_FILES = {
+    "workflows": BASE_DIR / "workflows.json",
+    "mcpservers": BASE_DIR / "mcpservers.json",
+    "agents": BASE_DIR / "agents.json",
+}
+CATALOG_KEY = {"workflows": "workflows", "mcpservers": "servers", "agents": "agents"}
+_bm25_indexes: dict[str, "Bm25Index | None"] = {}
+
+# chromadb and numpy are imported lazily (first use) so the server finishes
+# its MCP handshake fast - important because MCP clients (opencode) impose
+# a startup timeout before tools/list is exposed.
+
+mcp = None
+from fastmcp import FastMCP  # noqa: E402
+
+mcp = FastMCP(
+    "mcp-skills",
+    instructions=(
+        "Skill-discovery MCP. Every request first triggers live research "
+        "(DeepSeek + GitHub search finds new relevant skills, writes and "
+        "indexes them), then ranks with the requested method. Call "
+        "get_skills_combined (or get_skills_vector for speed / get_skills_llm "
+        "for semantics) with the task description. Call get_help() to see how "
+        "to use this server, get_skill(name) for full instructions, "
+        "list_all_skills to browse, add_skill to grow the catalog."
+    ),
+)
+
+_collection: Any = None
+_collections: dict[str, Any] = {}
+_collection_lock = threading.RLock()
+_sync_done = threading.Event()
+_embedder: Any = None
+
+
+# ---------------------------------------------------------------------------
+# Catalog scanning
+# ---------------------------------------------------------------------------
+
+
+def _parse_frontmatter(text: str) -> dict[str, str]:
+    """Extract frontmatter, handling folded/block descriptions (>-, |, >)."""
+    meta: dict[str, str] = {}
+    match = re.match(r"^---\s*\n(.*?)\n---\s*\n?", text, re.DOTALL)
+    if not match:
+        return meta
+    lines = match.group(1).splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if ":" not in line:
+            i += 1
+            continue
+        key, _, rest = line.partition(":")
+        key = key.strip().lower()
+        value = rest.strip().strip("\"'")
+        if key == "description" and value in ("|", "|-", ">", ">-"):
+            parts: list[str] = []
+            i += 1
+            while i < len(lines) and (lines[i].startswith(" ") or lines[i].startswith("\t")):
+                parts.append(lines[i].strip())
+                i += 1
+            if parts:
+                meta[key] = " ".join(parts)
+            continue
+        if key in ("name", "description", "license"):
+            meta[key] = value
+        i += 1
+    return meta
+
+
+def _derive_category(name: str) -> str:
+    """Group skills by their family prefix: 'claude-docx' -> 'claude',
+    'ms-azure-cost' -> 'ms', 'stripe-*' -> 'stripe', 'graphify' -> 'graphify'."""
+    if "-" in name:
+        return name.split("-", 1)[0]
+    return name
+
+
+def _scan_skill_folder() -> list[dict[str, Any]]:
+    skills: list[dict[str, Any]] = []
+    if not SKILLS_DIR.is_dir():
+        return skills
+    for skill_md in sorted(SKILLS_DIR.rglob("SKILL.md")):
+        parts = skill_md.relative_to(SKILLS_DIR).parts
+        if any(p.startswith(".") for p in parts):
+            continue
+        meta = _parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+        name = meta.get("name") or skill_md.parent.name
+        description = meta.get("description") or f"Skill at {skill_md.parent}"
+        try:
+            added_at = dt.datetime.fromtimestamp(skill_md.stat().st_ctime).isoformat(
+                timespec="seconds"
+            )
+        except OSError:
+            added_at = None
+        skills.append(
+            {
+                "name": name,
+                "category": _derive_category(name),
+                "description": description,
+                "keywords": [],
+                "when_to_use": description,
+                "example_task": "",
+                "source": str(skill_md.relative_to(BASE_DIR)),
+                "added_at": added_at,
+            }
+        )
+    return skills
+
+
+def _load_manual_entries() -> list[dict[str, Any]]:
+    try:
+        with DATA_FILE.open("r", encoding="utf-8") as fh:
+            return json.load(fh).get("skills", [])
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+_catalog_cache: list[dict[str, Any]] | None = None
+_catalog_cache_key: tuple[float, float] | None = None
+
+
+def _catalog_mtime_key() -> tuple[float, float]:
+    try:
+        return (SKILLS_DIR.stat().st_mtime, DATA_FILE.stat().st_mtime)
+    except OSError:
+        return (0.0, 0.0)
+
+
+def _load_catalog() -> list[dict[str, Any]]:
+    """Cached catalog; auto-refreshes when the skills folder changes on disk
+    (e.g. while the discovery pipeline is writing new skills) and is
+    explicitly refreshed by every sync."""
+    global _catalog_cache, _catalog_cache_key
+    key = _catalog_mtime_key()
+    if _catalog_cache is None or key != _catalog_cache_key:
+        _catalog_cache = _scan_catalog_uncached()
+        _catalog_cache_key = key
+    return _catalog_cache
+
+
+def _scan_catalog_uncached() -> list[dict[str, Any]]:
+    merged: dict[str, dict[str, Any]] = {}
+    for skill in _scan_skill_folder() + _load_manual_entries():
+        name = skill.get("name", "")
+        if name and name not in merged:
+            merged[name] = skill
+    return list(merged.values())
+
+
+def _content_hash(skill: dict[str, Any]) -> str:
+    payload = "|".join(
+        str(skill.get(k, ""))
+        for k in ("name", "category", "description", "keywords", "when_to_use", "source")
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _embedding_text(skill: dict[str, Any]) -> str:
+    """Text used for embedding: name + first 200 chars of the description.
+
+    Long enough to capture phrase signals, short enough to avoid diluting
+    the vector with rare terms (empirically the best trade-off).
+    """
+    return f"{skill.get('name', '')}. {skill.get('description', '')[:200]}"
+
+
+# ---------------------------------------------------------------------------
+# Embedders
+# ---------------------------------------------------------------------------
+
+
+def _post_json(url: str, key: str, payload: dict[str, Any], timeout: int = 60) -> dict[str, Any]:
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+class ApiEmbedder:
+    """OpenAI-compatible /embeddings client (batched)."""
+
+    def __init__(self, base_url: str, api_key: str, model: str):
+        self.url = base_url.rstrip("/") + "/embeddings"
+        self.api_key = api_key
+        self.model = model
+
+    def embed_batch(self, texts: list[str]) -> list[list[float]]:
+        vectors: list[list[float]] = []
+        for i in range(0, len(texts), EMBED_BATCH):
+            chunk = texts[i : i + EMBED_BATCH]
+            data = _post_json(
+                self.url,
+                self.api_key,
+                {"model": self.model, "input": chunk},
+            )
+            vectors.extend(item["embedding"] for item in data["data"])
+        return vectors
+
+
+class HashEmbedder:
+    """Offline fallback: character n-gram hashing into a dense vector.
+
+    Features are weighted by corpus IDF so discriminative terms (e.g.
+    'stripe', 'terraform') dominate over ubiquitous substrings ('ent',
+    'men'). Vectors are L2-normalized.
+    """
+
+    def __init__(self, dim: int = EMBED_DIM, n_min: int = 3, n_max: int = 3, idf_cap: float = 6.0):
+        self.dim = dim
+        self.n_min = n_min
+        self.n_max = n_max
+        self.idf_cap = idf_cap
+        self.idf: dict[str, float] = {}
+        self.idf_default = 1.0
+
+    def _features(self, text: str) -> list[str]:
+        text = text.lower()
+        words = re.findall(r"[a-z0-9]+", text)
+        words = [w for w in words if w not in _STOPWORDS and len(w) >= 3]
+        feats: list[str] = []
+        for i, word in enumerate(words):
+            feats.append(word)
+            if len(word) >= 5:
+                feats.append(word[:4])
+            if i > 0:
+                feats.append(f"{words[i-1]} {word}")  # phrase feature
+            for size in range(self.n_min, min(self.n_max, len(word)) + 1):
+                for j in range(len(word) - size + 1):
+                    feats.append(word[j : j + size])
+        return feats
+
+    def fit(self, texts: list[str]) -> None:
+        """Compute capped IDF weights over the corpus."""
+        n = len(texts)
+        df: dict[str, int] = {}
+        for text in texts:
+            for feat in set(self._features(text)):
+                df[feat] = df.get(feat, 0) + 1
+        raw = {feat: math.log(1.0 + n / (1.0 + count)) for feat, count in df.items()}
+        self.idf = {feat: min(value, self.idf_cap) for feat, value in raw.items()}
+        self.idf_default = min(math.log(1.0 + n), self.idf_cap)
+
+    def load_idf(self, path: Path | None = None) -> None:
+        target = path or IDF_FILE
+        try:
+            data = json.loads(target.read_text(encoding="utf-8"))
+            self.idf = {str(k): float(v) for k, v in data.get("idf", {}).items()}
+            self.idf_default = float(data.get("default", 1.0))
+        except (OSError, json.JSONDecodeError, ValueError):
+            self.idf = {}
+            self.idf_default = 1.0
+
+    def embed_batch(self, texts: list[str]) -> list[list[float]]:
+        import numpy as np
+
+        vectors = np.zeros((len(texts), self.dim), dtype=np.float32)
+        for row, text in enumerate(texts):
+            counts: dict[int, float] = {}
+            for feat in self._features(text):
+                h = int(hashlib.md5(feat.encode("utf-8")).hexdigest(), 16) % self.dim
+                weight = self.idf.get(feat, self.idf_default)
+                counts[h] = counts.get(h, 0.0) + weight
+            if counts:
+                for h, c in counts.items():
+                    vectors[row, h] = c
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        vectors /= norms
+        return [v.tolist() for v in vectors]
+
+
+def _create_embedder() -> Any:
+    """Probe the configured API endpoint; fall back to the hashing embedder."""
+    if not EMBED_API_KEY:
+        print("No EMBED_API_KEY set - using built-in hashing embedder (offline)", file=sys.stderr)
+        embedder = HashEmbedder()
+        embedder.load_idf()
+        emit_event("embedder", mode="hashing", reason="no api key")
+        return embedder
+    try:
+        t0 = time.time()
+        _post_json(
+            EMBED_BASE_URL.rstrip("/") + "/embeddings",
+            EMBED_API_KEY,
+            {"model": EMBED_MODEL, "input": ["probe"]},
+            timeout=30,
+        )
+        print(
+            f"Embedding via API: {EMBED_MODEL} @ {EMBED_BASE_URL} ({(time.time()-t0)*1000:.0f}ms probe)",
+            file=sys.stderr,
+        )
+        emit_event("embedder", mode="api", model=EMBED_MODEL, url=EMBED_BASE_URL)
+        return ApiEmbedder(EMBED_BASE_URL, EMBED_API_KEY, EMBED_MODEL)
+    except Exception as exc:  # noqa: BLE001
+        print(
+            f"Embedding API probe failed ({exc}); using built-in hashing embedder (offline). "
+            "To enable API embeddings set EMBED_BASE_URL/EMBED_API_KEY/EMBED_MODEL.",
+            file=sys.stderr,
+        )
+        embedder = HashEmbedder()
+        embedder.load_idf()
+        emit_event("embedder", mode="hashing", reason=str(exc)[:200])
+        return embedder
+
+
+def _get_embedder() -> Any:
+    global _embedder
+    if _embedder is None:
+        _embedder = _create_embedder()
+    return _embedder
+
+
+# ---------------------------------------------------------------------------
+# BM25 index (hybrid re-ranking)
+# ---------------------------------------------------------------------------
+
+_BM25_K1 = 1.5
+_BM25_B = 0.75
+_BM25_POOL = 50
+
+
+class Bm25Index:
+    """Word-level BM25 statistics over the catalog, built at sync time.
+
+    Used to re-rank the vector cosine top pool: hybrid = 0.6*cosine +
+    0.4*bm25/max_bm25.
+    """
+
+    def __init__(self, texts: list[str], names: list[str]):
+        self.doc_features: dict[str, list[str]] = {}
+        self.idf: dict[str, float] = {}
+        self.dl: dict[str, int] = {}
+        self.avgdl = 1.0
+        n = max(len(texts), 1)
+        df: dict[str, int] = {}
+        for text, name in zip(texts, names):
+            feats = [
+                w
+                for w in HashEmbedder._features(HashEmbedder(), text)
+                if len(w) >= 4
+            ][:80]
+            # boost skill-name words, but only for compound names - single-word
+            # names like 'brand', 'slides' or 'design' are too generic and
+            # would otherwise hijack unrelated queries
+            name_parts = name.replace("-", " ").split()
+            if len(name_parts) >= 2:
+                for nw in name_parts:
+                    if len(nw) >= 4:
+                        feats.append(nw)
+                        feats.append(nw)
+            self.doc_features[name] = feats
+            self.dl[name] = len(feats)
+            for f in set(feats):
+                df[f] = df.get(f, 0) + 1
+        self.avgdl = float(sum(self.dl.values()) / n)
+        self.idf = {f: math.log(1.0 + (n - d + 0.5) / (d + 0.5)) for f, d in df.items()}
+        self._default_idf = math.log(1.0 + n)
+
+    def score(self, query_features: list[str], name: str) -> float:
+        feats = self.doc_features.get(name, [])
+        if not feats:
+            return 0.0
+        dl = self.dl.get(name, 1)
+        denom = self.avgdl or 1.0
+        total = 0.0
+        for f in query_features:
+            tf = feats.count(f)
+            if tf:
+                w = self.idf.get(f, self._default_idf)
+                if " " in f:
+                    w *= 2.0  # phrase matches are much stronger signals
+                total += w * (tf * (_BM25_K1 + 1)) / (
+                    tf + _BM25_K1 * (1 - _BM25_B + _BM25_B * dl / denom)
+                )
+        return total
+
+
+_bm25_index: Bm25Index | None = None
+
+
+# ---------------------------------------------------------------------------
+# Vector DB
+# ---------------------------------------------------------------------------
+
+
+def _get_collection(name: str = "skills") -> Any:
+    global _collection
+    if name == "skills" and _collection is not None:
+        return _collection
+    if name != "skills" and name in _collections:
+        return _collections[name]
+    from chromadb import PersistentClient  # lazy: fast startup
+
+    client = PersistentClient(path=str(CHROMA_DIR))
+    col = client.get_or_create_collection(name, metadata={"hnsw:space": "cosine"})
+    if name == "skills":
+        _collection = col
+    else:
+        _collections[name] = col
+    return col
+
+
+def _sync_db() -> dict[str, Any]:
+    """Index the skills folder into the vector DB.
+
+    New skills are embedded and added, changed skills re-embedded, and skills
+    that were removed from the folder are deleted from the index.
+    """
+    with _collection_lock:
+        return _sync_db_locked()
+
+
+def _sync_db_locked() -> dict[str, Any]:
+    global _catalog_cache, _catalog_cache_key, _bm25_index
+    col = _get_collection()
+    catalog = _scan_catalog_uncached()
+    _catalog_cache = catalog
+    _catalog_cache_key = _catalog_mtime_key()
+    scan_hashes = {s["name"]: _content_hash(s) for s in catalog}
+    existing = col.get(include=["metadatas"]) or {}
+    db_hashes = {
+        id_: (meta or {}).get("hash", "")
+        for id_, meta in zip(existing.get("ids", []), existing.get("metadatas", []))
+    }
+
+    to_add = [s for s in catalog if s["name"] not in db_hashes]
+    to_update = [
+        s for s in catalog
+        if s["name"] in db_hashes and db_hashes[s["name"]] != scan_hashes[s["name"]]
+    ]
+    to_delete = [name for name in db_hashes if name not in scan_hashes]
+
+    embedder = _get_embedder()
+    corpus_hash = hashlib.sha256(
+        "\n".join(_embedding_text(s) for s in catalog).encode("utf-8")
+    ).hexdigest()
+    full_reindex = False
+    if isinstance(embedder, HashEmbedder):
+        try:
+            stored_corpus = json.loads(IDF_FILE.read_text(encoding="utf-8")).get("corpus_hash", "")
+        except (OSError, json.JSONDecodeError, AttributeError):
+            stored_corpus = ""
+        if stored_corpus != corpus_hash:
+            embedder.fit([_embedding_text(s) for s in catalog])
+            IDF_FILE.write_text(
+                json.dumps(
+                    {
+                        "corpus_hash": corpus_hash,
+                        "idf": embedder.idf,
+                        "default": embedder.idf_default,
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            full_reindex = True
+
+    to_embed = catalog if full_reindex else to_add + to_update
+    texts = [_embedding_text(s) for s in to_embed]
+    if texts:
+        vectors = embedder.embed_batch(texts)
+        ids = [s["name"] for s in to_embed]
+        docs = [s["description"] for s in to_embed]
+        metas = [
+            {
+                "hash": scan_hashes[s["name"]],
+                "category": s.get("category", ""),
+                "source": s.get("source", ""),
+            }
+            for s in to_embed
+        ]
+        col.upsert(ids=ids, embeddings=vectors, documents=docs, metadatas=metas)
+
+        if to_delete:
+            col.delete(ids=to_delete)
+
+    try:
+        _bm25_index = Bm25Index(
+            [_embedding_text(s) for s in catalog],
+            [s["name"] for s in catalog],
+        )
+    except Exception as exc:  # noqa: BLE001 - BM25 is an enhancement
+        print(f"BM25 index build failed ({exc}); using cosine only", file=sys.stderr)
+        _bm25_index = None
+    _sync_done.set()
+    stats = {
+        "total": len(catalog),
+        "added": len(to_add),
+        "updated": len(to_update),
+        "removed": len(to_delete),
+        "reindexed": len(to_embed) if full_reindex else 0,
+        "unchanged": len(catalog) - len(to_add) - len(to_update),
+    }
+    emit_event("sync", **stats)
+    return stats
+
+
+def _ensure_synced() -> None:
+    if not _sync_done.is_set():
+        _sync_db()
+    if not _sync_done.wait(timeout=1):
+        _sync_db()
+
+
+# ---------------------------------------------------------------------------
+# Multi-catalog: workflows / MCP servers / AI agents
+# ---------------------------------------------------------------------------
+
+
+def _load_kind(kind: str) -> list[dict[str, Any]]:
+    try:
+        data = json.loads(CATALOG_FILES[kind].read_text(encoding="utf-8"))
+        return data.get(CATALOG_KEY[kind], [])
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def _save_kind(kind: str, items: list[dict[str, Any]]) -> None:
+    CATALOG_FILES[kind].write_text(
+        json.dumps({CATALOG_KEY[kind]: items}, indent=1, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
+def _kind_text(kind: str, item: dict[str, Any]) -> str:
+    parts = [
+        item.get("name", ""),
+        item.get("description", ""),
+        item.get("category", ""),
+        " ".join(item.get("keywords", []) or []),
+    ]
+    if kind == "workflows":
+        for step in item.get("steps", []) or []:
+            parts.append(str(step.get("skill", "")))
+            parts.append(str(step.get("instruction", "")))
+    else:
+        parts.append(" ".join(item.get("platforms", []) or []))
+        parts.append(" ".join(item.get("ides", []) or []))
+        parts.append(" ".join(item.get("usage_areas", []) or []))
+    return ". ".join(p for p in parts if p)
+
+
+def _kind_idf_file(kind: str) -> Path:
+    return BASE_DIR / f"{kind}_idf.json"
+
+
+def _sync_kind(kind: str) -> dict[str, Any]:
+    """Index one catalog kind (workflows/mcpservers/agents) into chroma."""
+    items = _load_kind(kind)
+    col = _get_collection(kind)
+    hashes = {i["name"]: _content_hash(i) for i in items}
+    existing = col.get(include=["metadatas"]) or {}
+    db = {
+        id_: (meta or {}).get("hash", "")
+        for id_, meta in zip(existing.get("ids", []), existing.get("metadatas", []))
+    }
+    to_add = [i for i in items if i["name"] not in db]
+    to_update = [
+        i for i in items
+        if i["name"] in db and db[i["name"]] != hashes[i["name"]]
+    ]
+    to_delete = [n for n in db if n not in hashes]
+
+    texts = [_kind_text(kind, i) for i in items]
+    corpus_hash = hashlib.sha256("\n".join(texts).encode("utf-8")).hexdigest()
+    embedder = HashEmbedder()
+    full_reindex = False
+    try:
+        stored = json.loads(_kind_idf_file(kind).read_text(encoding="utf-8")).get("corpus_hash", "")
+    except (OSError, json.JSONDecodeError, AttributeError):
+        stored = ""
+    if stored != corpus_hash:
+        embedder.fit(texts)
+        _kind_idf_file(kind).write_text(
+            json.dumps({"corpus_hash": corpus_hash, "idf": embedder.idf, "default": embedder.idf_default},
+                       ensure_ascii=False),
+            encoding="utf-8",
+        )
+        full_reindex = True
+
+    to_embed = items if full_reindex else to_add + to_update
+    if to_embed:
+        vectors = embedder.embed_batch([_kind_text(kind, i) for i in to_embed])
+        col.upsert(
+            ids=[i["name"] for i in to_embed],
+            embeddings=vectors,
+            documents=[i.get("description", "") for i in to_embed],
+            metadatas=[
+                {"hash": hashes[i["name"]], "category": i.get("category", ""), "kind": kind}
+                for i in to_embed
+            ],
+        )
+    if to_delete:
+        col.delete(ids=to_delete)
+    _bm25_indexes[kind] = Bm25Index(texts, [i["name"] for i in items])
+    return {"kind": kind, "total": len(items), "added": len(to_add),
+            "updated": len(to_update), "removed": len(to_delete)}
+
+
+def _sync_all_kinds() -> dict[str, Any]:
+    return {kind: _sync_kind(kind) for kind in CATALOG_FILES}
+
+
+def _search_kind(kind: str, task: str, limit: int) -> list[tuple[dict[str, Any], float]]:
+    """Vector + BM25 hybrid search over one catalog kind (contention-retried)."""
+    for attempt in range(3):
+        try:
+            return _search_kind_once(kind, task, limit)
+        except Exception as exc:  # noqa: BLE001
+            if attempt == 2:
+                print(f"search {kind} failed: {str(exc)[:120]}", file=sys.stderr)
+                return []
+            time.sleep(0.6)
+    return []
+
+
+def _search_kind_once(kind: str, task: str, limit: int) -> list[tuple[dict[str, Any], float]]:
+    with _collection_lock:
+        col = _get_collection(kind)
+        embedder = HashEmbedder()
+        embedder.load_idf(_kind_idf_file(kind))
+        query_vec = embedder.embed_batch([_clean_task(task)])[0]
+        pool = max(_BM25_POOL, limit)
+        res = col.query(query_embeddings=[query_vec], n_results=pool) or {}
+        ids = (res.get("ids") or [[]])[0]
+        distances = (res.get("distances") or [[]])[0]
+        query_features = [
+            w for w in HashEmbedder._features(HashEmbedder(), task) if len(w) >= 4
+        ]
+        bm25 = _bm25_indexes.get(kind)
+        bm25_scores = [bm25.score(query_features, name) if bm25 else 0.0 for name in ids]
+        bm25_max = max(bm25_scores) if bm25_scores else 1.0
+        if bm25_max <= 0:
+            bm25_max = 1.0
+        scored = []
+        for i, (name, dist) in enumerate(zip(ids, distances)):
+            cosine = max(0.0, 1.0 - dist)
+            hybrid = 0.6 * cosine + 0.4 * bm25_scores[i] / bm25_max
+            scored.append((name, round(hybrid, 4)))
+    by_name = {i["name"]: i for i in _load_kind(kind)}
+    return [
+        (by_name[name], score)
+        for name, score in sorted(scored, key=lambda x: x[1], reverse=True)[:limit]
+        if name in by_name
+    ]
+
+
+def _item_matches(item: dict[str, Any], **filters: str) -> bool:
+    field_map = {"platform": "platforms", "ide": "ides", "usage_area": "usage_areas"}
+    for field, value in filters.items():
+        if not value:
+            continue
+        actual = item.get(field_map.get(field, field))
+        vals = actual if isinstance(actual, list) else ([actual] if actual else [])
+        if not any(str(v).lower() == value.lower() for v in vals):
+            return False
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Query expansion (brand/abbreviation synonyms)
+# ---------------------------------------------------------------------------
+
+_QUERY_SYNONYMS = {
+    "powerpoint": "pptx",
+    "excel": "xlsx",
+    "spreadsheet": "xlsx",
+    "machinelearning": "ml",
+    "auth": "authentication",
+    "e2e": "end to end testing",
+    "rest": "api rest",
+    "k8s": "kubernetes",
+}
+
+
+def _expand_query(task: str) -> str:
+    """Expand brand/abbreviation terms in a query to corpus vocabulary."""
+    words = re.findall(r"[a-z0-9]+", task.lower())
+    replaced: dict[str, str] = {}
+    for word in words:
+        if word in _QUERY_SYNONYMS and word not in replaced:
+            replaced[word] = _QUERY_SYNONYMS[word]
+    if not replaced:
+        return task
+    expanded = task
+    for word, syn in replaced.items():
+        expanded = re.sub(rf"\b{word}\b", syn, expanded, flags=re.IGNORECASE)
+    return expanded
+
+
+# ---------------------------------------------------------------------------
+# Retrieval
+# ---------------------------------------------------------------------------
+
+
+def _clean_task(task: str) -> str:
+    """Remove query noise that corrupts lexical ranking: file paths, URLs,
+    drive letters, version pins. The vector/BM25 engines match on words, so
+    path fragments like 'd:\\projects\\games\\snake' or 'C:/Users/...' inject
+    generic tokens ('projects', 'games', 'users') that rank unrelated skills.
+    """
+    cleaned = re.sub(r"[a-zA-Z]:[\\/][^\s,;]+", " ", task)
+    cleaned = re.sub(r"https?://[^\s,;]+", " ", cleaned)
+    cleaned = re.sub(r"[\\/][a-zA-Z0-9_.-]+[\\/]", " ", cleaned)
+    cleaned = re.sub(r"[^\w\s.-]", " ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned or task
+
+
+def _vector_search(task: str, limit: int) -> list[tuple[dict[str, Any], float]]:
+    _ensure_synced()
+    task = _clean_task(task)
+    task = _expand_query(task)
+    with _collection_lock:
+        col = _get_collection()
+        query_vec = _get_embedder().embed_batch([task])[0]
+        pool = max(_BM25_POOL, limit)
+        res = col.query(query_embeddings=[query_vec], n_results=pool) or {}
+        ids = (res.get("ids") or [[]])[0]
+        distances = (res.get("distances") or [[]])[0]
+        metas = (res.get("metadatas") or [[]])[0]
+        docs = (res.get("documents") or [[]])[0]
+
+        query_features = [
+            w
+            for w in HashEmbedder._features(HashEmbedder(), task)
+            if len(w) >= 4
+        ]
+        bm25 = _bm25_index
+        bm25_scores = []
+        for name in ids:
+            if bm25 is not None:
+                bm25_scores.append(bm25.score(query_features, name))
+            else:
+                bm25_scores.append(0.0)
+        bm25_max = max(bm25_scores) if bm25_scores else 0.0
+        if bm25_max <= 0:
+            bm25_max = 1.0
+
+        scored: list[tuple[str, float, dict[str, Any], str]] = []
+        for name, dist, meta, doc in zip(ids, distances, metas, docs):
+            cosine = max(0.0, 1.0 - dist)
+            hybrid = 0.6 * cosine + 0.4 * bm25_scores[len(scored)] / bm25_max
+            scored.append((name, round(hybrid, 4), meta or {}, doc or ""))
+
+    catalog = {s["name"]: s for s in _load_catalog()}
+    results: list[tuple[dict[str, Any], float]] = []
+    for name, hybrid, meta, doc in sorted(scored, key=lambda x: x[1], reverse=True)[:limit]:
+        skill = catalog.get(name)
+        if skill is None:
+            skill = {
+                "name": name,
+                "category": meta.get("category", ""),
+                "description": doc,
+                "keywords": [],
+                "when_to_use": "",
+                "example_task": "",
+            }
+        results.append((skill, hybrid))
+    return results
+
+
+def _chat_completions(
+    messages: list[dict[str, str]], timeout: int = 120, max_tokens: int = 3000
+) -> dict[str, Any]:
+    payload = {
+        "model": "deepseek-v4-flash",
+        "messages": messages,
+        "temperature": 0,
+        "max_tokens": max_tokens,
+    }
+    return _post_json(
+        "https://api.deepseek.com/chat/completions",
+        EMBED_API_KEY,
+        payload,
+        timeout=timeout,
+    )
+
+
+def _rank_llm_deepseek(task: str, catalog: list[dict[str, Any]], limit: int) -> list[str]:
+    """Rank the FULL catalog semantically via the DeepSeek API."""
+    compact = [
+        {"name": s["name"], "description": s["description"][:80]}
+        for s in catalog
+    ]
+    prompt = (
+        "TASK: "
+        + task
+        + "\n\nSKILL CATALOG (JSON): "
+        + json.dumps(compact, ensure_ascii=False)
+        + f"\n\nReturn the {limit} most relevant skill names as a JSON array of "
+        '{"name": "...", "reason": "..."} objects. ONLY the JSON array, no markdown.'
+    )
+
+    def parse(content: str) -> list[tuple[str, str]]:
+        fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL)
+        if fenced:
+            content = fenced.group(1)
+        start, end = content.find("["), content.rfind("]")
+        if start == -1 or end == -1:
+            raise RuntimeError(f"no JSON array in answer: {content[:200]}")
+        items = json.loads(content[start : end + 1])
+        return [
+            (str(item["name"]), str(item.get("reason", "")))
+            for item in items
+            if isinstance(item, dict) and item.get("name")
+        ]
+
+    data = _chat_completions([{"role": "user", "content": prompt}])
+    content = data["choices"][0]["message"].get("content", "")
+    try:
+        return parse(content)
+    except Exception:  # noqa: BLE001 - retry once with a stricter prompt
+        data = _chat_completions(
+            [
+                {"role": "user", "content": prompt},
+                {
+                    "role": "assistant",
+                    "content": content[:500] or "[]",
+                },
+                {
+                    "role": "user",
+                    "content": "That was invalid. Reply with ONLY a valid JSON array "
+                    f'of {limit} objects like [{{"name": "...", "reason": "..."}}].',
+                },
+            ]
+        )
+        return parse(data["choices"][0]["message"].get("content", ""))
+
+
+def _rank_llm_subagent(task: str, catalog: list[dict[str, Any]], limit: int) -> list[tuple[str, str]]:
+    """Fallback: rank candidates via opencode's skill-ranker subagent (free model)."""
+    compact = [
+        {
+            "name": s["name"],
+            "description": s["description"][:120],
+            "category": s.get("category", ""),
+        }
+        for s in catalog[:5]
+    ]
+    prompt = (
+        "TASK: "
+        + task
+        + "\n\nSKILL CATALOG (JSON): "
+        + json.dumps(compact, ensure_ascii=False)
+        + f"\n\nYou MUST pick ONLY from the provided catalog. Return the {limit} "
+        "most relevant skill names as a JSON array of "
+        '{"name": "...", "reason": "..."} objects. ONLY valid JSON, no markdown.'
+    )
+    env = dict(os.environ)
+    env["OPENCODE_DISABLE_PROJECT_CONFIG"] = "1"
+    result = subprocess.run(
+        [OPENCODE_BIN, "run", "--agent", "skill-ranker", "--format", "default", prompt],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=env,
+        encoding="utf-8",
+        errors="replace",
+    )
+    output = (result.stdout or "").strip()
+    if not output:
+        raise RuntimeError(f"opencode produced no output: {result.stderr[:200]}")
+    fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", output, re.DOTALL)
+    if fenced:
+        output = fenced.group(1)
+    start, end = output.find("["), output.rfind("]")
+    if start == -1 or end == -1:
+        raise RuntimeError(f"no JSON array in output: {output[:200]}")
+    items = json.loads(output[start : end + 1])
+    return [
+        (str(item["name"]), str(item.get("reason", "")))
+        for item in items
+        if isinstance(item, dict) and item.get("name")
+    ]
+
+
+def _rank_llm(task: str, catalog: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Semantic ranking of the full catalog, DeepSeek API first, subagent fallback."""
+    picks: list[tuple[str, str]] = []
+    if EMBED_API_KEY:
+        picks = _rank_llm_deepseek(task, catalog, limit)
+    else:
+        picks = _rank_llm_subagent(task, catalog, limit)
+    by_name = {s["name"].lower(): s for s in catalog}
+    ranked = []
+    for name, reason in picks:
+        skill = by_name.get(name.lower())
+        if skill:
+            ranked.append(
+                {
+                    **skill,
+                    "relevance": 1.0,
+                    "ranking": "llm",
+                    "llm_reason": reason or "",
+                }
+            )
+        if len(ranked) >= limit:
+            break
+    return ranked
+
+
+# ---------------------------------------------------------------------------
+# Live research (triggered by every skill request)
+# ---------------------------------------------------------------------------
+
+RESEARCH_ENABLED = os.environ.get("RESEARCH_ENABLED", "1").lower() not in ("0", "false", "no")
+RESEARCH_COOLDOWN = float(os.environ.get("RESEARCH_COOLDOWN", "300"))
+RESEARCH_BUDGET = float(os.environ.get("RESEARCH_BUDGET", "25"))
+RESEARCH_MAX_NEW = int(os.environ.get("RESEARCH_MAX_NEW", "4"))
+
+_research_lock = threading.Lock()
+_research_last_at = 0.0
+
+
+def _research_for_task(task: str, force: bool = False) -> dict:
+    """Run the live research pipeline for a task (budget guarded).
+
+    force=True (used by get_skills_combined) bypasses the cooldown so every
+    combined request triggers discovery; a running research is still
+    single-flight (a concurrent call skips with a 'busy' event).
+    """
+    global _research_last_at
+    if not RESEARCH_ENABLED:
+        return {"skipped": "disabled"}
+    now = time.time()
+    if not force and now - _research_last_at < RESEARCH_COOLDOWN:
+        emit_event(
+            "research_skipped",
+            task=task[:200],
+            reason="cooldown",
+            cooldown_s=round(RESEARCH_COOLDOWN),
+        )
+        return {"skipped": "cooldown"}
+    if not _research_lock.acquire(blocking=False):
+        emit_event("research_skipped", task=task[:200], reason="busy")
+        return {"skipped": "busy"}
+    try:
+        import discover  # lazy import avoids circular dependency
+
+        result = discover.research_task(
+            task,
+            budget_s=RESEARCH_BUDGET,
+            max_new=RESEARCH_MAX_NEW,
+        )
+        _research_last_at = time.time()
+        return result
+    except Exception as exc:  # noqa: BLE001
+        emit_event("research_error", task=task[:200], error=str(exc)[:200])
+        return {"skipped": "error", "error": str(exc)[:150]}
+    finally:
+        _research_lock.release()
+
+
+# ---------------------------------------------------------------------------
+# Tools
+# ---------------------------------------------------------------------------
+
+_RRF_K = 60
+
+
+def _fuse(
+    vector: list[tuple[dict[str, Any], float]],
+    llm: list[dict[str, Any]],
+    limit: int,
+) -> list[dict[str, Any]]:
+    """Reciprocal-rank fusion of vector and LLM rankings.
+
+    Each skill scores sum(1 / (K + rank)) per engine that ranked it, so a
+    skill found by both engines (even mid-ranked) beats one found by a
+    single engine. Returns the top `limit` skills tagged with which engines
+    matched and the LLM's reason (if any).
+    """
+    rrf: dict[str, float] = {}
+    engines: dict[str, list[str]] = {}
+    for rank, (skill, _score) in enumerate(vector):
+        name = skill["name"]
+        rrf[name] = rrf.get(name, 0.0) + 1.0 / (_RRF_K + rank + 1)
+        engines.setdefault(name, []).append("vector")
+    for rank, entry in enumerate(llm):
+        name = entry["name"]
+        rrf[name] = rrf.get(name, 0.0) + 1.0 / (_RRF_K + rank + 1)
+        engines.setdefault(name, []).append("llm")
+
+    vector_by_name = {s["name"]: s for s, _ in vector}
+    llm_reasons = {e["name"]: e.get("llm_reason", "") for e in llm}
+    merged: list[dict[str, Any]] = []
+    for name, score in sorted(rrf.items(), key=lambda kv: kv[1], reverse=True):
+        skill = vector_by_name.get(name) or next(
+            (e for e in llm if e["name"] == name), None
+        )
+        if not skill:
+            continue
+        merged.append(
+            {
+                **skill,
+                "relevance": round(score, 4),
+                "ranking": "combined",
+                "engines": engines.get(name, []),
+                "llm_reason": llm_reasons.get(name, ""),
+            }
+        )
+        if len(merged) >= limit:
+            break
+    return merged
+
+
+@mcp.tool()
+def get_skills_vector(
+    task: str,
+    *,
+    limit: int = 5,
+) -> list[dict[str, Any]]:
+    """Rank skills for a task using ONLY the local index (vector DB + BM25).
+
+    Fast (~10ms): chromadb cosine top-50 pool re-ranked with word-level BM25.
+    Good lexical recall; misses purely semantic matches that the LLM finds.
+
+    Args:
+        task: Natural-language description of the task the agent must do.
+        limit: Maximum number of skills to return (default 5).
+    """
+    _research_for_task(task)
+    results = [
+        {**skill, "relevance": score, "ranking": "vector", "engines": ["vector"]}
+        for skill, score in _vector_search(task, limit)
+    ]
+    emit_event(
+        "query",
+        task=task[:200],
+        limit=limit,
+        use_llm=False,
+        mode="vector",
+        results=[s["name"] for s in results],
+    )
+    return results
+
+
+@mcp.tool()
+def get_skills_llm(
+    task: str,
+    *,
+    limit: int = 5,
+) -> list[dict[str, Any]]:
+    """Rank skills for a task using ONLY the DeepSeek API semantic ranker.
+
+    Slower (~10-30s): the full catalog is sent to deepseek-v4-flash which
+    returns the most semantically relevant skills with reasons. Falls back
+    to the opencode skill-ranker subagent if no API key, then to the local
+    index on failure.
+
+    Args:
+        task: Natural-language description of the task the agent must do.
+        limit: Maximum number of skills to return (default 5).
+    """
+    _research_for_task(task)
+    try:
+        ranked = _rank_llm(task, _load_catalog(), limit)
+    except Exception as exc:  # noqa: BLE001
+        print(f"LLM ranking failed ({exc}), returning vector results", file=sys.stderr)
+        ranked = []
+    if not ranked:
+        ranked = get_skills_vector(task, limit=limit)
+    emit_event(
+        "query",
+        task=task[:200],
+        limit=limit,
+        use_llm=True,
+        mode="llm",
+        results=[s["name"] for s in ranked],
+    )
+    return ranked
+
+
+def _parse_json_object(content: str) -> dict:
+    """Extract the first JSON object from an LLM answer (fence-tolerant)."""
+    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", content, re.DOTALL)
+    if fenced:
+        content = fenced.group(1)
+    start, end = content.find("{"), content.rfind("}")
+    if start == -1 or end == -1:
+        raise RuntimeError(f"no JSON object in answer: {content[:150]}")
+    return json.loads(content[start : end + 1])
+
+
+def _rank_llm_corrective(
+    task: str,
+    vector: list[tuple[dict[str, Any], float]],
+    catalog: list[dict[str, Any]],
+    limit: int,
+) -> list[dict[str, Any]]:
+    """Corrective ranking: the LLM validates the vector candidates AND picks
+    its own candidates, then returns one final list.
+
+    The vector results are INJECTED into the prompt so DeepSeek can
+    distinguish related vs unrelated local-index hits (corrective phase) and
+    supplement them with its own semantic picks from the full catalog.
+    """
+    vector_compact = [
+        {
+            "name": s["name"],
+            "description": s["description"][:80],
+            "category": s.get("category", ""),
+            "vector_score": round(score, 3),
+        }
+        for s, score in vector[:12]
+    ]
+    catalog_compact = [
+        {"name": s["name"], "description": s["description"][:40]}
+        for s in catalog
+    ]
+    prompt = (
+        "TASK: "
+        + task
+        + "\n\nVECTOR CANDIDATES from the local index (may contain noise): "
+        + json.dumps(vector_compact, ensure_ascii=False)
+        + "\n\nFULL CATALOG: "
+        + json.dumps(catalog_compact, ensure_ascii=False)
+        + "\n\n1) For EVERY vector candidate, decide if it is genuinely related "
+        'to the task: {"name": "...", "related": true|false, "reason": "..."}.\n'
+        "2) Then choose the FINAL best skills overall: the related vector "
+        "candidates you keep plus your own best picks from the FULL CATALOG.\n"
+        f'Return ONLY JSON: {{"vector_validation": [...], "final": [{{"name": "...", "reason": "..."}} x {limit}]}}'
+    )
+    def _call() -> dict:
+        data = _chat_completions(
+            [{"role": "user", "content": prompt}], timeout=45, max_tokens=6000
+        )
+        content = data["choices"][0]["message"].get("content", "")
+        obj = _parse_json_object(content)
+        if not obj.get("final"):
+            raise RuntimeError("empty final list")
+        return obj
+
+    try:
+        obj = _call()
+    except Exception:  # noqa: BLE001 - one retry, then RRF fallback
+        try:
+            obj = _call()
+        except Exception as exc:  # noqa: BLE001
+            print(f"corrective ranking failed ({exc}); falling back to RRF fusion", file=sys.stderr)
+            llm = _rank_llm(task, catalog, limit)
+            return _fuse(vector, llm, limit)
+
+    validation = {
+        str(v.get("name", "")).lower(): v
+        for v in obj.get("vector_validation", [])
+        if isinstance(v, dict) and v.get("name")
+    }
+    vector_names = {s["name"] for s, _ in vector}
+    by_name = {s["name"].lower(): s for s in catalog}
+    final_names = [str(f["name"]) for f in obj.get("final", []) if isinstance(f, dict)]
+    reasons = {
+        str(f.get("name", "")).lower(): str(f.get("reason", ""))
+        for f in obj.get("final", [])
+        if isinstance(f, dict)
+    }
+
+    results: list[dict[str, Any]] = []
+    for name in final_names:
+        skill = by_name.get(name.lower())
+        if not skill:
+            continue
+        in_vector = skill["name"] in vector_names
+        val = validation.get(name.lower(), {})
+        results.append(
+            {
+                **skill,
+                "relevance": 1.0,
+                "ranking": "combined",
+                "engines": ["vector", "llm"] if in_vector else ["llm"],
+                "corrected": bool(in_vector and not val.get("related", True)),
+                "llm_reason": reasons.get(name.lower(), val.get("reason", "")),
+            }
+        )
+        if len(results) >= limit:
+            break
+    return results
+
+
+@mcp.tool()
+def get_skills_combined(
+    task: str,
+    *,
+    limit: int = 5,
+) -> list[dict[str, Any]]:
+    """Return INTEGRATED skills: research + vector + DeepSeek corrective ranking.
+
+    1. ALWAYS runs live discovery for the task (new skills are found, written
+       and indexed before ranking).
+    2. The local index (vector + BM25) produces candidate hits.
+    3. Those candidates are INJECTED into DeepSeek, which validates each one
+       (corrective phase: related or noise), keeps the related ones and adds
+       its own semantic picks from the full catalog.
+    4. The final list is returned, tagged with engines used, whether a vector
+       hit was corrected away, and the LLM reason.
+
+    Args:
+        task: Natural-language description of the task the agent must do.
+        limit: Maximum number of skills to return (default 5).
+    """
+    _research_for_task(task, force=True)  # discovery runs on EVERY combined call
+    pool = max(limit * 4, 12)
+    vector = _vector_search(task, pool)
+    try:
+        ranked = _rank_llm_corrective(task, vector, _load_catalog(), limit)
+    except Exception as exc:  # noqa: BLE001
+        print(f"corrective combined failed ({exc}); falling back to RRF", file=sys.stderr)
+        try:
+            llm = _rank_llm(task, _load_catalog(), max(limit * 2, 6))
+        except Exception:  # noqa: BLE001
+            llm = []
+        ranked = _fuse(vector, llm, limit)
+    emit_event(
+        "query",
+        task=task[:200],
+        limit=limit,
+        use_llm=True,
+        mode="combined",
+        results=[s["name"] for s in ranked],
+    )
+    return ranked
+
+
+def _rank_llm_corrective_batch(
+    task_list: list[str],
+    vector_map: dict[str, list[tuple[dict[str, Any], float]]],
+    catalog: list[dict[str, Any]],
+    limit: int,
+) -> dict[str, list[dict[str, Any]]]:
+    """One corrective LLM call for MANY tasks (same logic as the single-task
+    corrective ranker: vector candidates injected for validation + LLM picks).
+
+    Returns {task: [ranked skill dicts]}.
+    """
+    tasks_compact = [
+        {"index": i, "task": task_list[i][:120],
+         "vector": [
+             {"name": s["name"], "description": s["description"][:40],
+              "category": s.get("category", ""), "score": round(sc, 2)}
+             for s, sc in vector_map.get(task_list[i], [])[:5]
+         ]}
+        for i in range(len(task_list))
+    ]
+    catalog_compact = [
+        {"name": s["name"], "description": s["description"][:20]} for s in catalog
+    ]
+    prompt = (
+        "You rank agent skills for multiple tasks.\n"
+        "FULL CATALOG (JSON): " + json.dumps(catalog_compact, ensure_ascii=False) + "\n\n"
+        "TASKS with local-index vector candidates (may contain noise):\n"
+        + json.dumps(tasks_compact, ensure_ascii=False)
+        + "\n\nFor EACH task: validate each vector candidate (related: true/false) and "
+        f"choose the FINAL best {limit} skills (keep related vector candidates + your "
+        "own picks from the FULL CATALOG).\n"
+        'Return ONLY JSON: {"results": [{"index": 0, "validation": [{"name": "...", '
+        f'"related": true, "reason": "..."}}], "final": [{{"name": "...", "reason": "..."}}]}}]'
+    )
+    def _call() -> dict:
+        data = _chat_completions(
+            [{"role": "user", "content": prompt}], timeout=90, max_tokens=12000
+        )
+        content = data["choices"][0]["message"].get("content", "")
+        obj = _parse_json_object(content)
+        if not obj.get("results"):
+            raise RuntimeError("empty results list")
+        return obj
+
+    try:
+        obj = _call()
+        results_raw = obj.get("results", [])
+    except Exception as exc:  # noqa: BLE001 - one retry, then vector-only fallback
+        try:
+            obj = _call()
+            results_raw = obj.get("results", [])
+        except Exception as exc2:  # noqa: BLE001
+            print(f"batch corrective failed ({exc2}); returning vector-only", file=sys.stderr)
+            results_raw = []
+
+    by_name = {s["name"].lower(): s for s in catalog}
+    out: dict[str, list[dict[str, Any]]] = {}
+    for task in task_list:
+        vec = vector_map.get(task, [])
+        out[task] = [
+            {
+                **skill,
+                "relevance": round(score, 3),
+                "ranking": "combined",
+                "engines": ["vector"],
+            }
+            for skill, score in vec[:limit]
+        ]
+    for raw in results_raw:
+        if not isinstance(raw, dict) or "index" not in raw:
+            continue
+        idx = int(raw.get("index", -1))
+        if not (0 <= idx < len(task_list)):
+            continue
+        task = task_list[idx]
+        vector_names = {s["name"] for s, _ in vector_map.get(task, [])}
+        validation = {
+            str(v.get("name", "")).lower(): v
+            for v in raw.get("validation", [])
+            if isinstance(v, dict) and v.get("name")
+        }
+        final_names = [str(f["name"]) for f in raw.get("final", []) if isinstance(f, dict)]
+        reasons = {
+            str(f.get("name", "")).lower(): str(f.get("reason", ""))
+            for f in raw.get("final", [])
+            if isinstance(f, dict)
+        }
+        results: list[dict[str, Any]] = []
+        for name in final_names:
+            skill = by_name.get(name.lower())
+            if not skill:
+                continue
+            in_vector = skill["name"] in vector_names
+            val = validation.get(name.lower(), {})
+            results.append(
+                {
+                    **skill,
+                    "relevance": 1.0,
+                    "ranking": "combined",
+                    "engines": ["vector", "llm"] if in_vector else ["llm"],
+                    "corrected": bool(in_vector and not val.get("related", True)),
+                    "llm_reason": reasons.get(name.lower(), val.get("reason", "")),
+                }
+            )
+            if len(results) >= limit:
+                break
+        out[task] = results
+    return out
+
+
+@mcp.tool()
+def get_skills_batch(
+    tasks: list[str],
+    *,
+    limit: int = 3,
+) -> list[dict[str, Any]]:
+    """Rank skills for MANY tasks in one call (batched corrective ranking).
+
+    Same pipeline as get_skills_combined (vector candidates injected into
+    DeepSeek for corrective validation + its own picks) but all tasks share a
+    single LLM call, making large-scale evaluation fast.
+
+    Args:
+        tasks: List of task descriptions (max ~15).
+        limit: Maximum number of skills to return per task (default 3).
+    """
+    tasks = [t for t in (tasks or []) if (t or "").strip()][:8]
+    if not tasks:
+        return []
+    vector_map = {t: _vector_search(t, limit=8) for t in tasks}
+    ranked = _rank_llm_corrective_batch(tasks, vector_map, _load_catalog(), limit)
+    results = []
+    for t in tasks:
+        results.append(
+            {
+                "task": t,
+                "skills": ranked.get(t, []),
+            }
+        )
+    emit_event(
+        "query",
+        task=f"[batch {len(tasks)} tasks]",
+        limit=limit,
+        use_llm=True,
+        mode="combined-batch",
+        results=[len(ranked.get(t, [])) for t in tasks],
+    )
+    return results
+
+
+@mcp.tool()
+def get_workflows_for_task(
+    task: str,
+    *,
+    limit: int = 5,
+) -> list[dict[str, Any]]:
+    """Find the most relevant skill-usage WORKFLOWS for a task.
+
+    Workflows are reusable plans that combine skills with LLM instructions
+    step by step. Use when the agent wants a guided multi-skill procedure
+    rather than a flat list of skills.
+
+    Args:
+        task: Natural-language description of the requirement.
+        limit: Maximum workflows to return (default 5).
+    """
+    return [
+        {**item, "relevance": score, "ranking": "vector"}
+        for item, score in _search_kind("workflows", task, limit)
+    ]
+
+
+@mcp.tool()
+def get_workflow(name: str) -> dict[str, Any] | None:
+    """Return a full workflow by name (steps, skills used, instructions)."""
+    for item in _load_kind("workflows"):
+        if item.get("name", "").lower() == name.lower():
+            return item
+    return None
+
+
+@mcp.tool()
+def list_workflows(category: str | None = None) -> list[dict[str, Any]]:
+    """List workflows, optionally filtered by category."""
+    items = _load_kind("workflows")
+    if category:
+        items = [i for i in items if str(i.get("category", "")).lower() == category.lower()]
+    return items
+
+
+@mcp.tool()
+def list_workflow_categories() -> list[str]:
+    """Distinct workflow categories."""
+    return sorted({i.get("category", "general") for i in _load_kind("workflows")})
+
+
+@mcp.tool()
+def create_workflow(
+    task: str,
+    *,
+    name: str | None = None,
+    steps: list[str] | None = None,
+    save: bool = True,
+) -> dict[str, Any]:
+    """Create a tailored workflow for a specific requirement.
+
+    If `steps` is given they are stored as-is (each: "step text").
+    Otherwise the LLM composes a workflow by grounding on the best matching
+    skills (via the combined ranker) - name, description, category, and
+    ordered steps that reference skills + LLM instructions. The workflow is
+    saved to the workflows catalog + vector DB when save=True, so future
+    tasks can retrieve it.
+
+    Args:
+        task: The requirement the workflow is for.
+        name: Optional workflow name (slug); auto-generated if omitted.
+        steps: Optional list of step instructions (skill-guided).
+        save: Persist + index the workflow (default True).
+    """
+    if steps:
+        items = _load_kind("workflows")
+        wf_name = (name or task)[:60].lower().replace(" ", "-").replace("/", "-")
+        wf = {
+            "name": wf_name,
+            "category": "custom",
+            "description": f"Custom workflow for: {task}",
+            "keywords": [w for w in re.findall(r"[a-z0-9]{4,}", task.lower())][:8],
+            "steps": [{"step": str(i + 1), "skill": "", "instruction": s} for i, s in enumerate(steps)],
+        }
+        if save:
+            items.append(wf)
+            _save_kind("workflows", items)
+            _sync_kind("workflows")
+        return wf
+
+    # LLM-composed workflow grounded in the best skills for the task
+    skills = get_skills_combined(task, limit=5)
+    skill_lines = [
+        {"name": s["name"], "description": s["description"][:100]}
+        for s in skills
+    ]
+    prompt = (
+        "TASK: " + task
+        + "\n\nTOP SKILLS: " + json.dumps(skill_lines, ensure_ascii=False)
+        + "\n\nCompose a reusable WORKFLOW: a step-by-step plan that combines "
+        "these skills with LLM usage instructions. Return ONLY JSON:\n"
+        '{"name": "kebab-slug", "description": "one sentence", '
+        '"category": "general", "keywords": ["a","b"], '
+        '"steps": [{"step": "1", "skill": "skill-name-or-empty", '
+        '"instruction": "what to do with the LLM/skill"}]}'
+        " - 4 to 7 steps, each instruction concrete and actionable."
+    )
+    try:
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=4000)
+        obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
+        wf = {
+            "name": _sanitize_name_workflow(obj.get("name") or task),
+            "description": str(obj.get("description", ""))[:300],
+            "category": str(obj.get("category", "general"))[:40],
+            "keywords": [str(k) for k in obj.get("keywords", [])][:10],
+            "steps": obj.get("steps", [])[:7],
+        }
+    except Exception as exc:  # noqa: BLE001
+        wf = {
+            "name": _sanitize_name_workflow(task),
+            "description": f"Workflow for: {task}",
+            "category": "general",
+            "keywords": [],
+            "steps": [{"step": "1", "skill": "", "instruction": task}],
+        }
+    if save:
+        items = _load_kind("workflows")
+        items = [i for i in items if i["name"] != wf["name"]]
+        items.append(wf)
+        _save_kind("workflows", items)
+        _sync_kind("workflows")
+        emit_event("workflow_created", name=wf["name"], task=task[:150])
+    return wf
+
+
+def _sanitize_name_workflow(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60]
+    return slug or "workflow"
+
+
+@mcp.tool()
+def search_mcp_servers(
+    query: str | None = None,
+    *,
+    platform: str | None = None,
+    ide: str | None = None,
+    category: str | None = None,
+    limit: int = 10,
+) -> list[dict[str, Any]]:
+    """Search the MCP server catalog (install guides, platforms, IDEs).
+
+    Includes well-known MCP servers with their install command, source URL,
+    supported platforms (windows/linux/mac) and IDEs (opencode, claude,
+    cursor, devin, cline...). Filter by platform, IDE, or category.
+
+    Args:
+        query: Free-text search (vector similarity over the catalog).
+        platform: Filter by platform, e.g. 'windows'.
+        ide: Filter by IDE/agent, e.g. 'opencode'.
+        category: Filter by category, e.g. 'database'.
+        limit: Maximum results (default 10).
+    """
+    items = _load_kind("mcpservers")
+    if query:
+        ranked = _search_kind("mcpservers", query, max(limit * 3, 10))
+        items = [item for item, _ in ranked]
+    filtered = [
+        item for item in items
+        if _item_matches(item, platform=platform or "", ide=ide or "", category=category or "")
+    ]
+    return filtered[:limit]
+
+
+@mcp.tool()
+def get_mcp_server(name: str) -> dict[str, Any] | None:
+    """Full detail of an MCP server (install, platforms, IDEs, source)."""
+    for item in _load_kind("mcpservers"):
+        if item.get("name", "").lower() == name.lower():
+            return item
+    return None
+
+
+@mcp.tool()
+def add_mcp_server(
+    name: str,
+    description: str,
+    *,
+    source_url: str = "",
+    install: str = "",
+    platforms: list[str] | None = None,
+    ides: list[str] | None = None,
+    category: str = "general",
+    keywords: list[str] | None = None,
+) -> dict[str, Any]:
+    """Add an MCP server to the catalog.
+
+    It is indexed for search AND its source URL is added to the tracked
+    sources list (purpose 'mcp') so discovery can check it regularly.
+
+    Args:
+        name: Server name (slug).
+        description: What it does.
+        source_url: Repository/website URL.
+        install: Install command (npx/uvx/pip/docker).
+        platforms: ['windows','linux','mac'].
+        ides: Supported agents/IDEs (opencode, claude, cursor, devin...).
+        category: e.g. 'database', 'browser', 'cloud'.
+        keywords: Search keywords.
+    """
+    items = _load_kind("mcpservers")
+    if any(i["name"].lower() == name.lower() for i in items):
+        return {"error": f"MCP server '{name}' already exists", "added": False}
+    entry = {
+        "name": name,
+        "category": category,
+        "description": description,
+        "source_url": source_url,
+        "install": install,
+        "platforms": platforms or ["windows", "linux", "mac"],
+        "ides": ides or ["opencode", "claude", "cursor"],
+        "keywords": keywords or [],
+    }
+    items.append(entry)
+    _save_kind("mcpservers", items)
+    _sync_kind("mcpservers")
+    if source_url:
+        try:
+            import discover  # noqa: PLC0415
+
+            sources = discover.load_sources()
+            discover.add_source(sources, name, source_url, "marketplace", purpose="mcp")
+        except Exception:  # noqa: BLE001
+            pass
+    emit_event("mcpserver_added", name=name, category=category)
+    return {**entry, "added": True}
+
+
+@mcp.tool()
+def search_agents(
+    query: str | None = None,
+    *,
+    usage_area: str | None = None,
+    platform: str | None = None,
+    category: str | None = None,
+    limit: int = 10,
+) -> list[dict[str, Any]]:
+    """Search the AI agent / IDE catalog (coding, video, audio, design...).
+
+    Includes CLI agents, IDEs, extensions, platforms, and visual tools
+    (e.g. ComfyUI for video/image/audio) with install commands, tutorials,
+    and related skills. Filter by usage area (coding, video, audio, image,
+    design, automation, agents, chat, local-llm, rag...), platform, or
+    category.
+
+    Args:
+        query: Free-text search.
+        usage_area: Filter by usage area, e.g. 'video' or 'coding'.
+        platform: Filter by platform, e.g. 'windows'.
+        category: Filter by category, e.g. 'cli-agent' or 'visual-tool'.
+        limit: Maximum results (default 10).
+    """
+    items = _load_kind("agents")
+    if query:
+        ranked = _search_kind("agents", query, max(limit * 3, 10))
+        items = [item for item, _ in ranked]
+    filtered = [
+        item for item in items
+        if _item_matches(item, platform=platform or "", category=category or "")
+        and (not usage_area or any(
+            str(u).lower() == usage_area.lower() for u in (item.get("usage_areas") or [])))
+    ]
+    return filtered[:limit]
+
+
+@mcp.tool()
+def get_agent(name: str) -> dict[str, Any] | None:
+    """Full detail of an AI agent / IDE (install, tutorials, usage areas)."""
+    for item in _load_kind("agents"):
+        if item.get("name", "").lower() == name.lower():
+            return item
+    return None
+
+
+@mcp.tool()
+def add_agent(
+    name: str,
+    description: str,
+    *,
+    usage_areas: list[str] | None = None,
+    platforms: list[str] | None = None,
+    install: str = "",
+    source_url: str = "",
+    tutorial: str = "",
+    category: str = "cli-agent",
+    keywords: list[str] | None = None,
+) -> dict[str, Any]:
+    """Add an AI agent / IDE to the catalog (with install + tutorial links).
+
+    The source URL is added to the tracked sources list (purpose 'agents').
+
+    Args:
+        name: Agent/IDE name (slug).
+        description: What it is and what it is for.
+        usage_areas: e.g. ['coding'], ['video','image'], ['agents'].
+        platforms: Supported platforms.
+        install: Install command or download instructions.
+        source_url: Website/repository URL.
+        tutorial: Documentation/tutorial URL.
+        category: e.g. 'cli-agent', 'ide', 'visual-tool', 'platform'.
+        keywords: Search keywords.
+    """
+    items = _load_kind("agents")
+    if any(i["name"].lower() == name.lower() for i in items):
+        return {"error": f"Agent '{name}' already exists", "added": False}
+    entry = {
+        "name": name,
+        "category": category,
+        "description": description,
+        "usage_areas": usage_areas or ["coding"],
+        "platforms": platforms or ["windows", "linux", "mac"],
+        "install": install,
+        "source_url": source_url,
+        "tutorial": tutorial,
+        "keywords": keywords or [],
+    }
+    items.append(entry)
+    _save_kind("agents", items)
+    _sync_kind("agents")
+    if source_url:
+        try:
+            import discover  # noqa: PLC0415
+
+            sources = discover.load_sources()
+            discover.add_source(sources, name, source_url, "marketplace", purpose="agents")
+        except Exception:  # noqa: BLE001
+            pass
+    emit_event("agent_added", name=name, category=category, usage_areas=usage_areas or [])
+    return {**entry, "added": True}
+
+
+@mcp.tool()
+def get_skills_for_task(
+    task: str,
+    *,
+    limit: int = 5,
+    use_llm: bool = False,
+) -> list[dict[str, Any]]:
+    """Return the most relevant skills for a task (backwards-compatible).
+
+    use_llm=False: local index only (see get_skills_vector, ~10ms).
+    use_llm=True: DeepSeek semantic ranking (see get_skills_llm, ~10-30s).
+
+    For the best of both worlds call get_skills_combined instead.
+
+    Args:
+        task: Natural-language description of the task the agent must do.
+        limit: Maximum number of skills to return (default 5).
+        use_llm: Use DeepSeek semantic ranking instead of the local index.
+    """
+    if use_llm:
+        return get_skills_llm(task, limit=limit)
+    return get_skills_vector(task, limit=limit)
+
+
+@mcp.tool()
+def list_all_skills(category: str | None = None) -> list[dict[str, Any]]:
+    """List every skill in the catalog, optionally filtered by category."""
+    skills = _load_catalog()
+    if category:
+        skills = [s for s in skills if s.get("category", "").lower() == category.lower()]
+    return skills
+
+
+@mcp.tool()
+def get_skill(name: str) -> dict[str, Any] | None:
+    """Return the full detail of a single skill by exact name.
+
+    Includes the complete SKILL.md content in 'file_content' so agents can
+    read the skill's full instructions through the MCP without touching the
+    filesystem.
+
+    Args:
+        name: Exact skill name, e.g. 'pygame-game-development'.
+    """
+    for skill in _load_catalog():
+        if skill.get("name", "").lower() == name.lower():
+            content = ""
+            source = skill.get("source", "")
+            if source:
+                path = BASE_DIR / source
+                if path.is_file():
+                    content = path.read_text(encoding="utf-8", errors="replace")
+            return {**skill, "file_content": content}
+    return None
+
+
+@mcp.tool()
+def list_categories() -> list[str]:
+    """List the distinct categories present in the skill catalog."""
+    return sorted({s.get("category", "uncategorized") for s in _load_catalog()})
+
+
+@mcp.tool()
+def add_skill(
+    name: str,
+    description: str,
+    *,
+    category: str = "general",
+) -> dict[str, Any]:
+    """Add a new skill.
+
+    Creates skills/<name>/SKILL.md in this project AND registers it in
+    ~/.claude/skills so opencode loads it after restart. The vector DB is
+    synced immediately.
+
+    Args:
+        name: Unique skill name (slug, e.g. 'async-error-handling').
+        description: One-line description of what the skill teaches.
+        category: Grouping tag (e.g. 'engineering', 'research', 'security').
+    """
+    existing = {s["name"].lower() for s in _load_catalog()}
+    if name.lower() in existing:
+        return {"error": f"Skill '{name}' already exists.", "added": False}
+
+    frontmatter = (
+        "---\n"
+        f"name: {name}\n"
+        f"description: {description}\n"
+        "---\n"
+    )
+    written = []
+    for target in (SKILLS_DIR, CLAUDE_SKILLS_DIR):
+        try:
+            folder = target / name
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "SKILL.md").write_text(frontmatter, encoding="utf-8")
+            written.append(str(folder))
+        except OSError as exc:
+            print(f"Could not write to {target}: {exc}", file=sys.stderr)
+
+    stats = _sync_db()
+    emit_event("skill_added", name=name, description=description[:120], category=category)
+    return {
+        "name": name,
+        "description": description,
+        "category": category,
+        "added": True,
+        "written_to": written,
+        "sync": stats,
+    }
+
+
+@mcp.tool()
+def sync_skills() -> dict[str, Any]:
+    """Re-index everything: skills + workflows + MCP servers + agents.
+
+    New items are embedded+added, changed items re-embedded, removed items
+    deleted (content-hash detection), for every catalog kind.
+    """
+    stats = _sync_db()
+    for kind_result in _sync_all_kinds().values():
+        stats[f"{kind_result['kind']}:added"] = kind_result["added"]
+        stats[f"{kind_result['kind']}:updated"] = kind_result["updated"]
+        stats[f"{kind_result['kind']}:removed"] = kind_result["removed"]
+    emit_event("sync_all", **{k: v for k, v in stats.items() if isinstance(v, (int, float, str))})
+    return stats
+
+
+@mcp.tool()
+def status() -> dict[str, Any]:
+    """Report the active embedder and index health."""
+    embedder = _get_embedder()
+    with _collection_lock:
+        try:
+            count = _get_collection().count()
+        except Exception:  # noqa: BLE001
+            count = 0
+    return {
+        "embedder": type(embedder).__name__,
+        "embedder_api_url": getattr(embedder, "url", None),
+        "embedder_model": getattr(embedder, "model", None),
+        "indexed_skills": count,
+        "catalog_size": len(_load_catalog()),
+        "workflows": len(_load_kind("workflows")),
+        "mcp_servers": len(_load_kind("mcpservers")),
+        "agents": len(_load_kind("agents")),
+        "chroma_dir": str(CHROMA_DIR),
+    }
+
+
+_USAGE_GUIDE = """# MCP Skills Server - Usage Guide
+
+## What it does
+Before an agent starts any task, it asks this server which skills apply. The
+server ranks the catalog (597+ skills) and returns the best matches with
+descriptions, engines used, and (for LLM) reasons.
+
+## Live research
+Every skill request (get_skills_vector / get_skills_llm / get_skills_combined)
+FIRST runs a live research pass (unless disabled or within the cooldown):
+- DeepSeek plans the search (GitHub queries, candidate repos, web URLs)
+- GitHub search API + web fetches gather candidate SKILL.md files
+- DeepSeek selects the most relevant candidates
+- New skills are written to skills/ + ~/.claude/skills, synced, vectorized
+  and indexed, THEN the requested ranking runs - so fresh discoveries
+  participate in the results.
+Settings: RESEARCH_ENABLED, RESEARCH_COOLDOWN (s, default 300),
+RESEARCH_BUDGET (s, default 25), RESEARCH_MAX_NEW (default 4).
+
+## Core tools
+- get_skills_combined(task, limit=5)  - BEST DEFAULT: runs the local index AND
+  DeepSeek and fuses both rankings (reciprocal-rank fusion). ~10-30s.
+- get_skills_vector(task, limit=5)   - fast local ranking (chroma + BM25), ~10ms.
+- get_skills_llm(task, limit=5)      - DeepSeek semantic ranking with reasons, ~10-30s.
+- get_skill(name)                    - full SKILL.md content for one skill.
+- list_all_skills(category)          - browse the whole catalog.
+- list_categories()                  - category list (claude, ms, stripe, google, ...).
+- add_skill(name, description, category) - register a new skill.
+- sync_skills()                      - re-index the vector DB.
+- status()                           - index health, embedder info.
+- get_help(topic)                    - this guide (topics: overview, workflow, rankers).
+
+## Recommended agent workflow
+1. Receive a task from the user.
+2. Call get_skills_combined(task) - integrated ranking from index + DeepSeek.
+3. Read the top 3-5 results; prefer skills with engines: ["vector","llm"].
+4. For each chosen skill call get_skill(name) to read its full instructions.
+5. Apply the skill's guidance to the task, then verify before completion.
+
+## When to use which ranker
+- Default / best quality: get_skills_combined
+- Speed-critical or many queries: get_skills_vector
+- Ambiguous / semantic tasks (e.g. brand names, vague wording): get_skills_llm
+"""
+
+
+@mcp.tool()
+def get_help(topic: str = "overview") -> str:
+    """Get usage guidance for this MCP server.
+
+    Use when the agent is unsure how to use the mcp-skills server or wants to
+    know its tools, the recommended workflow, or when to use each ranking
+    engine.
+
+    Args:
+        topic: 'overview' (default), 'workflow', 'rankers', or a tool name
+            like 'get_skills_combined'.
+    """
+    topic = (topic or "overview").strip().lower()
+    if topic in ("overview", "help", "usage"):
+        return _USAGE_GUIDE
+    if topic in ("workflow", "flow", "agent"):
+        return _USAGE_GUIDE.split("## Recommended agent workflow")[1]
+    if topic in ("rankers", "ranking", "engines"):
+        return _USAGE_GUIDE.split("## When to use which ranker")[1]
+    if topic in ("tools", "functions"):
+        return _USAGE_GUIDE.split("## Core tools")[1].split("## Recommended")[0]
+    # topic is a tool name: explain that tool
+    guide = _USAGE_GUIDE
+    for tool_name in (
+        "get_skills_combined",
+        "get_skills_vector",
+        "get_skills_llm",
+        "get_skill",
+        "list_all_skills",
+        "list_categories",
+        "add_skill",
+        "sync_skills",
+        "status",
+        "get_help",
+    ):
+        if topic == tool_name:
+            lines = [
+                ln.strip()
+                for ln in guide.splitlines()
+                if tool_name in ln and "- " in ln and ln.strip().startswith("-")
+            ]
+            if lines:
+                return f"{tool_name}\n{lines[0].split('- ', 1)[1]}"
+            return f"See the Core tools section of the usage guide for {tool_name}."
+    return _USAGE_GUIDE
+
+
+@mcp.prompt("skill-discovery")
+def skill_discovery_prompt() -> str:
+    """Guide an agent through discovering skills for its current task."""
+    return (
+        "You have access to the mcp-skills server. Before starting the user's "
+        "task, discover which skills apply:\n"
+        "1. Call get_skills_combined with the task description.\n"
+        "2. Read the top results and call get_skill(name) for each chosen skill.\n"
+        "3. Apply the skills' instructions to the task.\n"
+        "If unsure how to use the server, call get_help()."
+    )
+
+
+@mcp.tool()
+def similar_skills(
+    name: str,
+    *,
+    limit: int = 5,
+) -> list[dict[str, Any]]:
+    """Find skills related to a given skill using vector similarity.
+
+    Use when an agent found a skill and wants to discover its neighbors
+    (e.g. to combine related skills, or to check for duplicates).
+
+    Args:
+        name: The name of the skill to compare against.
+        limit: Maximum number of related skills to return (default 5).
+    """
+    catalog = _load_catalog()
+    target = next((s for s in catalog if s["name"].lower() == name.lower()), None)
+    if target is None:
+        return [{"error": f"skill '{name}' not found"}]
+    query = _embedding_text(target)
+    results = _vector_search(query, limit + 1)
+    related = [
+        {
+            **skill,
+            "relevance": round(score, 4),
+            "ranking": "similar",
+            "engines": ["vector"],
+        }
+        for skill, score in results
+        if skill["name"].lower() != name.lower()
+    ]
+    return related[:limit]
+
+
+_health_cache: dict[str, Any] | None = None
+_health_cache_at: float = 0.0
+
+
+@mcp.tool()
+def skill_health() -> dict[str, Any]:
+    """Report catalog health: broken entries, duplicates, category coverage.
+
+    Use when checking data quality or before/after running discovery.
+    """
+    global _health_cache, _health_cache_at
+    now = time.time()
+    if _health_cache is not None and now - _health_cache_at < 300:
+        return _health_cache
+    catalog = _load_catalog()
+    missing_name = [s["name"] for s in catalog if not (s.get("name") or "").strip()]
+    bad_desc = [
+        s["name"]
+        for s in catalog
+        if not (s.get("description") or "").strip()
+        or len((s.get("description") or "").strip()) < 20
+    ]
+    from collections import Counter
+
+    cats = Counter(s.get("category", "?") for s in catalog)
+    near_dup = []
+    names = [s["name"] for s in catalog]
+    token_sets = [
+        set(re.findall(r"[a-z0-9]{4,}", s["description"].lower()))
+        if len(s["description"]) >= 80 else None
+        for s in catalog
+    ]
+    for i in range(len(catalog)):
+        ta = token_sets[i]
+        if ta is None:
+            continue
+        for j in range(i + 1, len(catalog)):
+            tb = token_sets[j]
+            if tb is None:
+                continue
+            if len(ta & tb) / min(len(ta), len(tb)) >= 0.9:
+                near_dup.append((names[i], names[j]))
+    result = {
+        "total": len(catalog),
+        "missing_name": missing_name,
+        "short_descriptions": bad_desc,
+        "near_duplicate_pairs": near_dup[:20],
+        "near_duplicate_count": len(near_dup),
+        "categories": dict(cats.most_common()),
+        "indexed": status()["indexed_skills"],
+    }
+    _health_cache = result
+    _health_cache_at = time.time()
+    return result
+
+
+@mcp.resource("mcp-skills://skills")
+def skills_resource() -> str:
+    """List every skill in the catalog as a resource."""
+    import json as _json
+
+    return _json.dumps(
+        [{"name": s["name"], "category": s.get("category", "")} for s in _load_catalog()],
+        ensure_ascii=False,
+    )
+
+
+@mcp.resource("mcp-skills://skills/{name}")
+def skill_resource(name: str) -> str:
+    """Read the full SKILL.md content of a skill as a resource."""
+    skill = next(
+        (s for s in _load_catalog() if s["name"].lower() == name.lower()), None
+    )
+    if skill is None:
+        return f"Skill '{name}' not found."
+    source = skill.get("source", "")
+    if source:
+        path = BASE_DIR / source
+        if path.is_file():
+            return path.read_text(encoding="utf-8", errors="replace")
+    return f"{skill['name']}\n{skill['description']}"
+
+
+@mcp.resource("mcp-skills://help")
+def help_resource() -> str:
+    """Usage guide for the MCP Skills server (agents can read this resource)."""
+    return _USAGE_GUIDE
+
+
+def _sanitize_proxy_env() -> None:
+    """Remove proxy env vars httpx/chroma cannot parse (e.g. socks4://).
+
+    FastMCP's startup version check and chroma both use httpx; an unsupported
+    proxy scheme (like 'socks4://...' from some VPN clients) makes them raise
+    ValueError and crash the server at startup.
+    """
+    for key in ("http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+        value = os.environ.get(key)
+        if value and value.lower().startswith(("socks4", "socks5")):
+            os.environ.pop(key, None)
+
+
+_sanitize_proxy_env()
+
+
+def _startup_sync() -> None:
+    try:
+        with _collection_lock:
+            _sync_db_locked()
+    except Exception as exc:  # noqa: BLE001
+        print(f"startup sync failed: {exc}", file=sys.stderr)
+        _sync_done.set()
+
+if __name__ == "__main__":
+    emit_event("server_start", mode="stdio", pid=os.getpid())
+    if not SKILLS_DIR.is_dir():
+        print(
+            f"WARNING: skills folder not found at {SKILLS_DIR} - catalog will be empty.",
+            file=sys.stderr,
+        )
+    threading.Thread(target=_startup_sync, daemon=True).start()
+
+    # optional HTTP transport: python mcp_skills_server.py --http
+    if "--http" in sys.argv:
+        host = "127.0.0.1"
+        port = 8788
+        for flag, val in (("--host", host), ("--port", str(port))):
+            if flag in sys.argv:
+                idx = sys.argv.index(flag)
+                if idx + 1 < len(sys.argv):
+                    val = sys.argv[idx + 1]
+                    if flag == "--host":
+                        host = val
+                    else:
+                        port = int(val)
+        emit_event("server_start", mode="http", host=host, port=port)
+        print(f"MCP Skills server over HTTP: http://{host}:{port}/mcp", flush=True)
+        mcp.run(
+            transport="streamable-http",
+            host=host,
+            port=port,
+            show_banner=False,
+        )
+    else:
+        mcp.run(show_banner=False)  # banner does an httpx version check that can crash

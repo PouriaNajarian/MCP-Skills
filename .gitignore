@@ -1,0 +1,23 @@
+# runtime artifacts
+.chroma/
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# event/state logs
+events.jsonl
+discovery_state.json
+*_idf.json
+
+# eval outputs (regenerable)
+eval_results.json
+eval1000_results.json
+eval_catalog_results.json
+
+# screenshots
+dashboard-shots/
+
+# OS
+Thumbs.db
+.DS_Store
