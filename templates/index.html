@@ -701,7 +701,7 @@ function toast(msg, type) {
   t.style.display = "block";
   clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4000);
 }
-function esc(s) { return (s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 
 async function api(url, opts) {
   const r = await fetch(url, opts);
@@ -1174,15 +1174,19 @@ function selectTrTool(name) {
   trRemember(name);
   $("trSelName").textContent = t.name;
   $("trSelDesc").textContent = t.description || "";
-  const p = t.parameters || {};
-  const props = p.properties || {};
-  const req = new Set(p.required || []);
-  const parts = Object.entries(props).map(([k, v]) => {
-    const tip = req.has(k) ? `<b style="color:var(--danger)">required</b>` : `default: <b>${esc(v.default ?? "—")}</b>`;
-    return `<div>${esc(k)} <span class="cat" style="font-size:10px; background:rgba(79,140,255,.12); color:var(--accent)">${esc(v.type || "any")}</span> <span style="color:var(--muted); font-size:11px">${tip}</span></div>`;
-  });
-  $("trSelParams").innerHTML = parts.length ? parts.join("") : '<span style="color:var(--muted)">no parameters</span>';
   fillToolArgs();
+  try {
+    const p = t.parameters || {};
+    const props = p.properties || {};
+    const req = new Set(p.required || []);
+    const parts = Object.entries(props).map(([k, v]) => {
+      const tip = req.has(k) ? `<b style="color:var(--danger)">required</b>` : `default: <b>${esc(v.default == null ? "—" : String(v.default))}</b>`;
+      return `<div>${esc(k)} <span class="cat" style="font-size:10px; background:rgba(79,140,255,.12); color:var(--accent)">${esc(v.type || "any")}</span> <span style="color:var(--muted); font-size:11px">${tip}</span></div>`;
+    });
+    $("trSelParams").innerHTML = parts.length ? parts.join("") : '<span style="color:var(--muted)">no parameters</span>';
+  } catch (e) {
+    $("trSelParams").innerHTML = '<span style="color:var(--muted)">parameters unavailable</span>';
+  }
   renderTrList();
 }
 function fillToolArgs() {
