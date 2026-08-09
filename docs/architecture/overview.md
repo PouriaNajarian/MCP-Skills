@@ -2,8 +2,8 @@
 
 The MCP Skills system is a **skill-discovery platform**: any AI agent (opencode,
 Claude Code, Cascade/Devin, Cursor, ...) asks it "what should I use for my
-task?" and receives ranked, justified answers across **four catalogs** (skills,
-workflows, MCP servers, agents) backed by a live research pipeline and a local
+task?" and receives ranked, justified answers across **six catalogs** (skills,
+workflows, MCP servers, agents, docs, tools) backed by a live research pipeline and a local
 vector index - or one `get_full_advice()` call for full-catalog guidance.
 
 ```mermaid
@@ -15,8 +15,8 @@ flowchart TB
         A4[Cursor / Cline]
     end
 
-    subgraph MCP["mcp-skills server (FastMCP, 43 tools)"]
-        T1[get_full_advice / get_*_combined]
+    subgraph MCP["mcp-skills server (FastMCP, 57 tools)"]
+        T1[get_full_advice / get_task_advice / get_*_combined]
         T2[get_{kind}_{vector,llm,combined,for_task,batch}]
         T3[search_mcp_servers / search_agents / create_workflow]
         T4[sync_* / add_* / get_help / status]
@@ -68,10 +68,10 @@ flowchart TB
 
 | Component | File(s) | Role |
 |---|---|---|
-| MCP server | `mcp_skills_server.py` | 43 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking, full-catalog advice |
+| MCP server | `mcp_skills_server.py` | 57 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking, full-catalog advice |
 | Research pipeline | `discover.py` | on-demand + daily discovery, multi-backend web search, purpose-aware source tracking |
 | Dashboard | `dashboard.py`, `templates/index.html` | web UI + REST API + SSE event stream |
-| Catalogs | `skills/`, `workflows.json`, `mcpservers.json`, `agents.json` | the four indexed catalogs |
+| Catalogs | `skills/`, `workflows.json`, `mcpservers.json`, `agents.json`, `docs.json`, `tools.json` | the six indexed catalogs |
 | Evaluation | `benchmark.py`, `evals.py`, `evals1000.py`, `evals_catalog.py`, `evals_all.py`, `gen1000.py` | reinforcement-style eval loops |
 
 ## Ranking pipeline (combined)

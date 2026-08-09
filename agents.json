@@ -737,6 +737,299 @@
     "image",
     "video"
    ]
+  },
+  {
+   "name": "qwen-code",
+   "category": "cli-agent",
+   "description": "Alibaba Qwen Code CLI: terminal coding agent.",
+   "usage_areas": [
+    "coding"
+   ],
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "npm i -g @qwen-code/qwen-code",
+   "source_url": "https://github.com/QwenLM/qwen-code",
+   "tutorial": "https://qwenlm.github.io",
+   "keywords": [
+    "qwen",
+    "coding agent",
+    "cli"
+   ]
+  },
+  {
+   "name": "marscode",
+   "category": "ide",
+   "description": "ByteDance MarsCode: AI IDE with agents.",
+   "usage_areas": [
+    "coding"
+   ],
+   "platforms": [
+    "windows",
+    "linux",
+    "mac",
+    "web"
+   ],
+   "install": "Download from marscode.com",
+   "source_url": "https://www.marscode.com",
+   "tutorial": "https://docs.marscode.com",
+   "keywords": [
+    "marscode",
+    "ide",
+    "agent"
+   ]
+  },
+  {
+   "name": "trae",
+   "category": "ide",
+   "description": "ByteDance Trae: AI-native IDE.",
+   "usage_areas": [
+    "coding"
+   ],
+   "platforms": [
+    "windows",
+    "mac"
+   ],
+   "install": "Download from trae.ai",
+   "source_url": "https://www.trae.ai",
+   "tutorial": "https://www.trae.ai/docs",
+   "keywords": [
+    "trae",
+    "ide",
+    "ai"
+   ]
+  },
+  {
+   "name": "zed-ai",
+   "category": "ide",
+   "description": "Zed editor with AI agent features.",
+   "usage_areas": [
+    "coding"
+   ],
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from zed.dev",
+   "source_url": "https://zed.dev",
+   "tutorial": "https://zed.dev/docs",
+   "keywords": [
+    "zed",
+    "editor",
+    "ai agent"
+   ]
+  },
+  {
+   "name": "continue-dev",
+   "category": "ide-extension",
+   "description": "Continue: open-source AI code assistant extension.",
+   "usage_areas": [
+    "coding"
+   ],
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "VS Code / JetBrains marketplace: Continue",
+   "source_url": "https://github.com/continuedev/continue",
+   "tutorial": "https://docs.continue.dev",
+   "keywords": [
+    "continue",
+    "assistant",
+    "vscode"
+   ]
+  },
+  {
+   "name": "bolt-new",
+   "category": "platform",
+   "description": "StackBlitz Bolt: prompt-to-app web builder.",
+   "usage_areas": [
+    "coding",
+    "design"
+   ],
+   "platforms": [
+    "web"
+   ],
+   "install": "bolt.new",
+   "source_url": "https://bolt.new",
+   "tutorial": "https://stackblitz.com",
+   "keywords": [
+    "bolt",
+    "web app",
+    "no-code"
+   ]
+  },
+  {
+   "name": "v0",
+   "category": "platform",
+   "description": "Vercel v0: AI UI generation from prompts.",
+   "usage_areas": [
+    "design",
+    "coding"
+   ],
+   "platforms": [
+    "web"
+   ],
+   "install": "v0.dev",
+   "source_url": "https://v0.dev",
+   "tutorial": "https://v0.dev/docs",
+   "keywords": [
+    "v0",
+    "ui",
+    "vercel",
+    "react"
+   ]
+  },
+  {
+   "name": "lovable",
+   "category": "platform",
+   "description": "Lovable: AI app builder - prompt to fullstack app.",
+   "usage_areas": [
+    "coding",
+    "design"
+   ],
+   "platforms": [
+    "web"
+   ],
+   "install": "lovable.dev",
+   "source_url": "https://lovable.dev",
+   "tutorial": "https://lovable.dev",
+   "keywords": [
+    "lovable",
+    "app builder",
+    "fullstack"
+   ]
+  },
+  {
+   "name": "replit-agent",
+   "category": "platform",
+   "description": "Replit Agent: autonomous app development in browser.",
+   "usage_areas": [
+    "coding"
+   ],
+   "platforms": [
+    "web"
+   ],
+   "install": "replit.com",
+   "source_url": "https://replit.com",
+   "tutorial": "https://docs.replit.com",
+   "keywords": [
+    "replit",
+    "agent",
+    "browser"
+   ]
+  },
+  {
+   "name": "warp-terminal",
+   "category": "tool",
+   "description": "Warp: AI-native terminal with command AI.",
+   "usage_areas": [
+    "coding",
+    "devops"
+   ],
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "Download from warp.dev",
+   "source_url": "https://www.warp.dev",
+   "tutorial": "https://docs.warp.dev",
+   "keywords": [
+    "terminal",
+    "warp",
+    "ai"
+   ]
+  },
+  {
+   "name": "openinterpreter",
+   "category": "cli-agent",
+   "description": "Open Interpreter: run code locally via natural language.",
+   "usage_areas": [
+    "coding",
+    "automation"
+   ],
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "pip install open-interpreter",
+   "source_url": "https://github.com/OpenInterpreter/open-interpreter",
+   "tutorial": "https://docs.openinterpreter.com",
+   "keywords": [
+    "interpreter",
+    "code execution",
+    "automation"
+   ]
+  },
+  {
+   "name": "aichat",
+   "category": "cli-agent",
+   "description": "AIChat: all-in-one CLI for 20+ LLM providers.",
+   "usage_areas": [
+    "coding"
+   ],
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "cargo install aichat",
+   "source_url": "https://github.com/sigoden/aichat",
+   "tutorial": "https://github.com/sigoden/aichat",
+   "keywords": [
+    "aichat",
+    "cli",
+    "llm"
+   ]
+  },
+  {
+   "name": "gptme",
+   "category": "cli-agent",
+   "description": "GPTMe: terminal agent with tools and vision.",
+   "usage_areas": [
+    "coding"
+   ],
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "pip install gptme",
+   "source_url": "https://github.com/ErikBjare/gptme",
+   "tutorial": "https://gptme.org",
+   "keywords": [
+    "gptme",
+    "terminal agent",
+    "tools"
+   ]
+  },
+  {
+   "name": "invoke-ai",
+   "category": "visual-tool",
+   "description": "InvokeAI: professional AI image generation studio.",
+   "usage_areas": [
+    "image",
+    "design"
+   ],
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "install": "pip install invokeai",
+   "source_url": "https://github.com/invoke-ai/InvokeAI",
+   "tutorial": "https://invoke-ai.github.io",
+   "keywords": [
+    "image generation",
+    "stable diffusion",
+    "studio"
+   ]
   }
  ]
 }

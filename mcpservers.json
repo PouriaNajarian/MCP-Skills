@@ -740,6 +740,481 @@
     "discovery",
     "workflows"
    ]
+  },
+  {
+   "name": "github-mcp",
+   "category": "vcs",
+   "description": "GitHub API: repos, issues, PRs, code search.",
+   "source_url": "https://github.com/github/github-mcp-server",
+   "install": "npx -y @github/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "github",
+    "git",
+    "issues",
+    "pr"
+   ]
+  },
+  {
+   "name": "gitlab-mcp",
+   "category": "vcs",
+   "description": "GitLab API: projects, merge requests, CI pipelines.",
+   "source_url": "https://gitlab.com/gitlab-org/gitlab-mcp-server",
+   "install": "uvx gitlab-mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "gitlab",
+    "ci",
+    "merge requests"
+   ]
+  },
+  {
+   "name": "slack-mcp",
+   "category": "communication",
+   "description": "Slack API: messages, channels, threads.",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y @modelcontextprotocol/server-slack",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "slack",
+    "messaging",
+    "chat"
+   ]
+  },
+  {
+   "name": "notion-mcp",
+   "category": "productivity",
+   "description": "Notion API: pages, databases, search.",
+   "source_url": "https://github.com/makenotion/notion-mcp-server",
+   "install": "npx -y @notionhq/notion-mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "notion",
+    "docs",
+    "wiki"
+   ]
+  },
+  {
+   "name": "openai-mcp",
+   "category": "ai",
+   "description": "OpenAI API: chat completions, embeddings, assistants.",
+   "source_url": "https://github.com/openai/openai-mcp",
+   "install": "npx -y @openai/mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "openai",
+    "gpt",
+    "embeddings",
+    "assistants"
+   ]
+  },
+  {
+   "name": "anthropic-mcp",
+   "category": "ai",
+   "description": "Anthropic API: Claude chat, tool use, embeddings.",
+   "source_url": "https://github.com/anthropics/anthropic-sdk-python",
+   "install": "pip install anthropic && npx -y @anthropic-ai/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "anthropic",
+    "claude",
+    "llm"
+   ]
+  },
+  {
+   "name": "mysql-mcp",
+   "category": "database",
+   "description": "MySQL query and schema access.",
+   "source_url": "https://github.com/designcomputer/mysql_mcp_server",
+   "install": "uvx mysql-mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "mysql",
+    "sql",
+    "database"
+   ]
+  },
+  {
+   "name": "redis-mcp",
+   "category": "database",
+   "description": "Redis commands: get/set, pub/sub, keys.",
+   "source_url": "https://github.com/redis/mcp-redis",
+   "install": "npx -y @redis/mcp-redis",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "redis",
+    "cache",
+    "queue"
+   ]
+  },
+  {
+   "name": "qdrant-mcp",
+   "category": "database",
+   "description": "Qdrant vector search: collections, points, search.",
+   "source_url": "https://github.com/qdrant/mcp-server-qdrant",
+   "install": "npx -y @qdrant/mcp-server-qdrant",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "vector",
+    "embeddings",
+    "rag"
+   ]
+  },
+  {
+   "name": "weaviate-mcp",
+   "category": "database",
+   "description": "Weaviate vector database: collections, objects, hybrid search.",
+   "source_url": "https://github.com/weaviate/mcp-server-weaviate",
+   "install": "npx -y mcp-server-weaviate",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "vector",
+    "hybrid search",
+    "rag"
+   ]
+  },
+  {
+   "name": "apify-mcp",
+   "category": "web",
+   "description": "Apify actors: web scraping, data extraction, crawling.",
+   "source_url": "https://github.com/apify/actors-mcp-server",
+   "install": "npx -y apify-mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "scraping",
+    "crawling",
+    "actors"
+   ]
+  },
+  {
+   "name": "tavily-mcp",
+   "category": "web",
+   "description": "Tavily search API: AI-optimized web search.",
+   "source_url": "https://github.com/tavily-ai/tavily-mcp",
+   "install": "npx -y @tavily/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "search",
+    "web",
+    "tavily"
+   ]
+  },
+  {
+   "name": "exa-mcp",
+   "category": "web",
+   "description": "Exa semantic web search and content retrieval.",
+   "source_url": "https://github.com/exa-labs/exa-mcp-server",
+   "install": "npx -y exa-mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "search",
+    "semantic",
+    "web"
+   ]
+  },
+  {
+   "name": "youtube-mcp",
+   "category": "media",
+   "description": "YouTube: transcripts, video metadata, search.",
+   "source_url": "https://github.com/mcp-youtube/server",
+   "install": "pip install mcp-youtube",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "youtube",
+    "transcript",
+    "video"
+   ]
+  },
+  {
+   "name": "linear-mcp",
+   "category": "productivity",
+   "description": "Linear issues, projects, cycles.",
+   "source_url": "https://github.com/linearapp/linear-mcp-server",
+   "install": "npx -y @linear/mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "linear",
+    "issues",
+    "project management"
+   ]
+  },
+  {
+   "name": "jira-mcp",
+   "category": "productivity",
+   "description": "Jira issues, sprints, projects.",
+   "source_url": "https://github.com/sooperset/mcp-atlassian",
+   "install": "uvx mcp-atlassian",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "jira",
+    "issues",
+    "agile"
+   ]
+  },
+  {
+   "name": "kubernetes-mcp",
+   "category": "devops",
+   "description": "Kubernetes cluster: pods, deployments, logs, port-forward.",
+   "source_url": "https://github.com/Flux159/mcp-server-kubernetes",
+   "install": "uvx mcp-server-kubernetes",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "kubernetes",
+    "k8s",
+    "deployments",
+    "pods"
+   ]
+  },
+  {
+   "name": "aws-mcp",
+   "category": "cloud",
+   "description": "AWS services: S3, Lambda, EC2, IAM via SDK.",
+   "source_url": "https://github.com/awslabs/mcp",
+   "install": "npx -y @awslabs/mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "aws",
+    "s3",
+    "lambda",
+    "ec2"
+   ]
+  },
+  {
+   "name": "azure-mcp",
+   "category": "cloud",
+   "description": "Azure services: storage, functions, AI via SDK.",
+   "source_url": "https://github.com/Azure/azure-mcp",
+   "install": "npx -y @azure/mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "azure",
+    "microsoft",
+    "cloud"
+   ]
+  },
+  {
+   "name": "vercel-mcp",
+   "category": "cloud",
+   "description": "Vercel: projects, deployments, env vars, logs.",
+   "source_url": "https://vercel.com/docs/integrations/mcp",
+   "install": "npx -y vercel-mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "vercel",
+    "deploy",
+    "frontend"
+   ]
+  },
+  {
+   "name": "neon-mcp",
+   "category": "database",
+   "description": "Neon serverless Postgres: branches, databases, connections.",
+   "source_url": "https://github.com/neondatabase/mcp-server-neon",
+   "install": "npx -y @neondatabase/mcp-server-neon",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "postgres",
+    "serverless",
+    "neon"
+   ]
+  },
+  {
+   "name": "kibana-mcp",
+   "category": "observability",
+   "description": "Elasticsearch/Kibana: queries, logs, indices.",
+   "source_url": "https://github.com/mirkobrombin/mcp-server-kibana",
+   "install": "uvx mcp-server-kibana",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "elasticsearch",
+    "kibana",
+    "logs"
+   ]
   }
  ]
 }

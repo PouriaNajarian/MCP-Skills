@@ -30,6 +30,7 @@ instructions to force skill discovery before every task.
 ## Evaluation loops (reinforcement-style)
 
 ```bash
+python evals50.py                # 50 wide-domain tasks x 6 catalogs + judge + full advice
 python evals_all.py --fast      # 100 wide-domain tasks x 4 catalogs, vector coverage (~15s)
 python evals_all.py --pass-b    # LLM-judged relevance sample (~25 min)
 python evals_all.py --pass-c    # get_full_advice end-to-end (~25 min)
@@ -48,17 +49,20 @@ Reported results (see README + [evals.md](evals.md)): combined ranker
 
 ```text
 MCP Skills/
-├── mcp_skills_server.py      # MCP server: 43 tools, chroma, BM25, corrective combined, full advice
+├── mcp_skills_server.py      # MCP server: 57 tools, chroma, BM25, corrective combined, full advice
 ├── discover.py               # research pipeline + daily discovery + purpose-aware source tracking
 ├── dashboard.py              # Flask web UI backend + REST API + SSE
 ├── templates/index.html      # single-page dashboard (11 tabs, home = full-catalog recommendation)
 ├── seed_catalog.py           # seeds workflows.json / mcpservers.json / agents.json
-├── benchmark.py / evals*.py / evals_all.py / gen1000.py   # evaluation harnesses
+├── benchmark.py / evals*.py / evals_all.py / evals50.py / gen1000.py   # evaluation harnesses
+├── seed_more.py               # bulk curated entries (merge-only, deduped)
 ├── skills/                   # skill catalog (SKILL.md folders)
 ├── workflows.json            # workflow catalog
 ├── mcpservers.json           # MCP server catalog
 ├── agents.json               # AI agent / IDE catalog
 ├── sources.json              # tracked discovery sources (purpose-tagged)
+├── tools.json                 # free/open-source tools catalog
+├── incidents.json              # admin incident register
 ├── docs/architecture/        # mermaid architecture, tools, ranking, evals, security docs
 ├── opencode.example.json     # opencode MCP registration template
 └── .env.example              # env var reference (copy to .env)

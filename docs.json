@@ -1,0 +1,300 @@
+{
+ "docs": [
+  {
+   "name": "opencode-docs",
+   "description": "opencode CLI documentation - configuration, agents, MCP, permissions, skills.",
+   "category": "tools",
+   "url": "https://opencode.ai/docs",
+   "keywords": [
+    "opencode",
+    "cli",
+    "config",
+    "mcp",
+    "agents",
+    "permissions"
+   ]
+  },
+  {
+   "name": "fastmcp-docs",
+   "description": "FastMCP framework documentation - building MCP servers with Python, tools, resources, prompts.",
+   "category": "mcp",
+   "url": "https://gofastmcp.com",
+   "keywords": [
+    "fastmcp",
+    "mcp server",
+    "python",
+    "tools",
+    "resources"
+   ]
+  },
+  {
+   "name": "model-context-protocol-spec",
+   "description": "Official Model Context Protocol specification - transport, lifecycle, tools, sampling, authentication.",
+   "category": "mcp",
+   "url": "https://modelcontextprotocol.io/specification",
+   "keywords": [
+    "mcp",
+    "specification",
+    "protocol",
+    "transports",
+    "stdio",
+    "http"
+   ]
+  },
+  {
+   "name": "chromadb-docs",
+   "description": "Chroma vector database documentation - collections, embeddings, querying, persistence.",
+   "category": "databases",
+   "url": "https://docs.trychroma.com",
+   "keywords": [
+    "chromadb",
+    "vector database",
+    "embeddings",
+    "collections",
+    "hnsw"
+   ]
+  },
+  {
+   "name": "deepseek-api-docs",
+   "description": "DeepSeek API documentation - chat completions, models, error codes, rate limits.",
+   "category": "ai",
+   "url": "https://api-docs.deepseek.com",
+   "keywords": [
+    "deepseek",
+    "api",
+    "chat completions",
+    "llm",
+    "models"
+   ]
+  },
+  {
+   "name": "flask-docs",
+   "description": "Flask web framework documentation - routing, templates, request handling, deployment.",
+   "category": "web",
+   "url": "https://flask.palletsprojects.com",
+   "keywords": [
+    "flask",
+    "web framework",
+    "python",
+    "routes",
+    "templates"
+   ]
+  },
+  {
+   "name": "playwright-docs",
+   "description": "Playwright browser automation documentation - locators, actions, assertions, testing.",
+   "category": "testing",
+   "url": "https://playwright.dev/docs",
+   "keywords": [
+    "playwright",
+    "browser automation",
+    "e2e",
+    "testing",
+    "locators"
+   ]
+  },
+  {
+   "name": "github-rest-api-docs",
+   "description": "GitHub REST API documentation - search, repositories, code scanning, rate limits.",
+   "category": "apis",
+   "url": "https://docs.github.com/rest",
+   "keywords": [
+    "github",
+    "rest api",
+    "search",
+    "repositories",
+    "rate limits"
+   ]
+  },
+  {
+   "name": "python-docs",
+   "description": "Python standard library and language reference documentation.",
+   "category": "programming",
+   "url": "https://docs.python.org/3",
+   "keywords": [
+    "python",
+    "standard library",
+    "language reference",
+    "programming"
+   ]
+  },
+  {
+   "name": "windows-task-scheduler-docs",
+   "description": "Windows Task Scheduler documentation - schtasks, creating scheduled tasks from the command line.",
+   "category": "windows",
+   "url": "https://learn.microsoft.com/windows/win32/taskschd/task-scheduler-start-page",
+   "keywords": [
+    "windows",
+    "task scheduler",
+    "schtasks",
+    "scheduled tasks",
+    "automation"
+   ]
+  },
+  {
+   "name": "nextjs-docs",
+   "description": "Next.js documentation - App Router, Server Components, data fetching.",
+   "category": "web",
+   "url": "https://nextjs.org/docs",
+   "keywords": [
+    "next.js",
+    "react",
+    "app router"
+   ]
+  },
+  {
+   "name": "react-docs",
+   "description": "React documentation - components, hooks, rendering.",
+   "category": "web",
+   "url": "https://react.dev",
+   "keywords": [
+    "react",
+    "hooks",
+    "components"
+   ]
+  },
+  {
+   "name": "nodejs-docs",
+   "description": "Node.js documentation - APIs, modules, streams.",
+   "category": "programming",
+   "url": "https://nodejs.org/docs/latest/api",
+   "keywords": [
+    "node",
+    "javascript",
+    "apis"
+   ]
+  },
+  {
+   "name": "typescript-docs",
+   "description": "TypeScript documentation - handbook, references.",
+   "category": "programming",
+   "url": "https://www.typescriptlang.org/docs",
+   "keywords": [
+    "typescript",
+    "types",
+    "handbook"
+   ]
+  },
+  {
+   "name": "tailwindcss-docs",
+   "description": "Tailwind CSS documentation - utilities, config, themes.",
+   "category": "web",
+   "url": "https://tailwindcss.com/docs",
+   "keywords": [
+    "tailwind",
+    "css",
+    "styling"
+   ]
+  },
+  {
+   "name": "stripe-docs",
+   "description": "Stripe documentation - payments, checkout, webhooks, connect.",
+   "category": "payments",
+   "url": "https://docs.stripe.com",
+   "keywords": [
+    "stripe",
+    "payments",
+    "checkout",
+    "webhooks"
+   ]
+  },
+  {
+   "name": "docker-docs",
+   "description": "Docker documentation - Dockerfile, compose, registry.",
+   "category": "devops",
+   "url": "https://docs.docker.com",
+   "keywords": [
+    "docker",
+    "containers",
+    "compose"
+   ]
+  },
+  {
+   "name": "kubernetes-docs",
+   "description": "Kubernetes documentation - concepts, deployment, networking.",
+   "category": "devops",
+   "url": "https://kubernetes.io/docs",
+   "keywords": [
+    "kubernetes",
+    "k8s",
+    "containers"
+   ]
+  },
+  {
+   "name": "postgresql-docs",
+   "description": "PostgreSQL documentation - SQL, indexes, tuning.",
+   "category": "databases",
+   "url": "https://www.postgresql.org/docs",
+   "keywords": [
+    "postgres",
+    "sql",
+    "database"
+   ]
+  },
+  {
+   "name": "openai-api-docs",
+   "description": "OpenAI API documentation - models, chat, embeddings, agents.",
+   "category": "ai",
+   "url": "https://platform.openai.com/docs",
+   "keywords": [
+    "openai",
+    "gpt",
+    "api"
+   ]
+  },
+  {
+   "name": "anthropic-api-docs",
+   "description": "Anthropic Claude API documentation - models, tool use, prompt caching.",
+   "category": "ai",
+   "url": "https://docs.anthropic.com",
+   "keywords": [
+    "anthropic",
+    "claude",
+    "api"
+   ]
+  },
+  {
+   "name": "mcp-registry",
+   "description": "Official Model Context Protocol registry of servers and integrations.",
+   "category": "mcp",
+   "url": "https://registry.modelcontextprotocol.io",
+   "keywords": [
+    "mcp",
+    "registry",
+    "servers"
+   ]
+  },
+  {
+   "name": "huggingface-docs",
+   "description": "Hugging Face documentation - transformers, datasets, hub.",
+   "category": "ai",
+   "url": "https://huggingface.co/docs",
+   "keywords": [
+    "huggingface",
+    "transformers",
+    "models"
+   ]
+  },
+  {
+   "name": "pytorch-docs",
+   "description": "PyTorch documentation - tensors, nn, training.",
+   "category": "ai",
+   "url": "https://pytorch.org/docs",
+   "keywords": [
+    "pytorch",
+    "deep learning",
+    "training"
+   ]
+  },
+  {
+   "name": "git-docs",
+   "description": "Git documentation - reference and guides.",
+   "category": "devops",
+   "url": "https://git-scm.com/doc",
+   "keywords": [
+    "git",
+    "version control"
+   ]
+  }
+ ]
+}

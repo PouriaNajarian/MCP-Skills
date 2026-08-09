@@ -908,6 +908,103 @@ def _discover_tools_from_web(
     return mcp_found, agent_found
 
 
+def _discover_docs_from_web(
+    urls: list[str], task: str, deadline: float, dry_run: bool
+) -> list[str]:
+    """Register documentation URLs (docs sites / READMEs / spec pages) found by
+    research as docs catalog entries + purpose='docs' sources. NO download:
+    entries only carry the link, description and keywords, exactly like other
+    sources behave."""
+    docs_found: list[str] = []
+    seen = {i["name"].lower() for i in srv._load_kind("docs")}
+    keywords = [w for w in re.findall(r"[a-z0-9]{4,}", task.lower()) if w not in srv._STOPWORDS][:4]
+
+    def looks_like_docs(url: str) -> bool:
+        low = url.lower()
+        return (
+            "docs." in low or "/docs" in low or "readthedocs" in low
+            or "developer." in low or "developers." in low
+            or "learn." in low or "reference" in low or "/spec" in low
+            or low.endswith(".md") or "wiki" in low or "api." in low
+        )
+
+    for url in urls[:8]:
+        if time.time() > deadline:
+            break
+        if not looks_like_docs(url):
+            continue
+        slug = re.sub(r"^https?://(?:www\.)?", "", url).split("/")[0]
+        slug = re.sub(r"[^a-z0-9]+", "-", slug.lower()).strip("-")[:40] or "docs"
+        name = f"{slug}-docs"[:60]
+        if name.lower() in seen:
+            continue
+        entry = {
+            "name": name,
+            "description": f"Documentation / reference for: {task[:120]}",
+            "category": "discovered",
+            "url": url,
+            "keywords": keywords + ["docs", "reference"],
+        }
+        if dry_run:
+            docs_found.append(entry["name"])
+            continue
+        items = srv._load_kind("docs")
+        items.append(entry)
+        srv._save_kind("docs", items)
+        srv._sync_kind("docs")
+        add_source(load_sources(), url, url, "other", purpose="docs")
+        docs_found.append(entry["name"])
+        srv.emit_event("doc_added", name=entry["name"], url=url, task=task[:150])
+    return docs_found
+
+
+def _discover_foss_tools(
+    urls: list[str], task: str, deadline: float, dry_run: bool
+) -> list[str]:
+    """Register free/open-source tool repos found by research into tools.json
+    (link + description only, no download - like other sources)."""
+    tools_found: list[str] = []
+    seen = {i["name"].lower() for i in srv._load_kind("tools")}
+    keywords = [w for w in re.findall(r"[a-z0-9]{4,}", task.lower()) if w not in srv._STOPWORDS][:4]
+    for url in urls[:8]:
+        if time.time() > deadline:
+            break
+        m = re.match(r"https?://(?:www\.)?github\.com/([^/]+/[^/]+)(?:/.*)?$", url)
+        if not m:
+            continue
+        slug = m.group(1)
+        name = slug.split("/")[-1].lower()[:60]
+        if not name or name in seen:
+            continue
+        try:
+            data = http_get_json(f"{GITHUB_API}/repos/{slug}", timeout=20)
+        except Exception:  # noqa: BLE001
+            continue
+        desc = (data.get("description") or "")[:200]
+        if not desc or "mcp" in name or "agent" in name:
+            continue
+        entry = {
+            "name": name,
+            "description": desc or f"Free/open-source tool related to: {task[:100]}",
+            "category": "discovered",
+            "license": (data.get("license") or {}).get("spdx_id") or "open-source",
+            "url": data.get("html_url", url),
+            "skill": "",
+            "keywords": keywords + ["tool"],
+        }
+        if dry_run:
+            tools_found.append(entry["name"])
+            continue
+        items = srv._load_kind("tools")
+        items.append(entry)
+        srv._save_kind("tools", items)
+        srv._sync_kind("tools")
+        add_source(load_sources(), url, url, "github", purpose="other")
+        tools_found.append(entry["name"])
+        srv.emit_event("tool_added", name=entry["name"], url=url, task=task[:150])
+    return tools_found
+
+
 def research_task(
     task: str,
     budget_s: float = 25.0,
@@ -1031,6 +1128,12 @@ def research_task(
     # 4b. discover MCP servers / AI agents from web results (auto-discovery)
     mcp_found, agent_found = _discover_tools_from_web(web_pool, deadline, dry_run)
 
+    # 4c. register documentation pages as docs catalog entries + sources (no download)
+    docs_found = _discover_docs_from_web(web_pool, task, deadline, dry_run)
+
+    # 4d. register free/open-source tool repos (link only, no download)
+    tools_found = _discover_foss_tools(web_pool, task, deadline, dry_run)
+
     # 5. DeepSeek selects the most relevant NEW candidates
     existing = srv._load_catalog()
     new_candidates = [
@@ -1078,6 +1181,8 @@ def research_task(
         "added": added,
         "mcp_found": mcp_found,
         "agent_found": agent_found,
+        "docs_found": docs_found,
+        "tools_found": tools_found,
         "errors": errors[:5],
     }
     srv.emit_event("research_done", **{k: v for k, v in result.items() if k != "task"})

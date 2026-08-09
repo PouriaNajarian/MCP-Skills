@@ -1,0 +1,81 @@
+{
+ "incidents": [
+  {
+   "id": "inc-1ff820cf",
+   "t": 1786209775.6694098,
+   "title": "Embedder service failures",
+   "problem": "embedder",
+   "category": "backend",
+   "severity": "high",
+   "status": "resolved",
+   "count": 13,
+   "kind": "embedder",
+   "investigation": "Repeated embedder errors suggest resource exhaustion (memory/GPU), model loading failures, or upstream API timeouts in the embedding service.",
+   "workaround": "Restart the embedder service and, if needed, switch to a fallback embedding provider or cache embeddings to reduce load.",
+   "remediation": "Add robust retry logic, auto-scaling for embedder instances, and monitor resource usage to catch exhaustion before it becomes chronic.",
+   "source": "auto",
+   "resolved_at": 1786209827.3947093,
+   "resolution": "Add robust retry logic, auto-scaling for embedder instances, and monitor resource usage to catch exhaustion before it becomes chronic."
+  },
+  {
+   "id": "inc-1ff820cf",
+   "t": 1786209779.213267,
+   "title": "Embedder failures recurring",
+   "problem": "embedder",
+   "category": "data",
+   "severity": "high",
+   "status": "open",
+   "count": 5,
+   "kind": "embedder",
+   "investigation": "Repeated embedder failures likely stem from model inference timeouts, backend API instability, or embedding dimension/model loading errors.",
+   "workaround": "Retry with exponential backoff, temporarily switch to a fallback embedding model, or cache embeddings to reduce load.",
+   "remediation": "Add robust error handling, health checks for the embedding service, model warm-up, and timeout/retry tuning.",
+   "source": "auto"
+  },
+  {
+   "id": "inc-a8394a31",
+   "t": 1786209783.3090377,
+   "title": "Embedder probe failures",
+   "problem": "embedder_probe",
+   "category": "backend",
+   "severity": "medium",
+   "status": "open",
+   "count": 5,
+   "kind": "error",
+   "investigation": "Repeated errors from the embedder probe likely indicate the embedding service is unreachable, timing out, returning non-2xx responses, or failing health checks due to model loading issues, network misconfiguration, or resource exhaustion.",
+   "workaround": "Restart the embedder service or its dependent model server, check connectivity and endpoint configuration, and temporarily disable or reduce probe frequency if it is causing alert noise.",
+   "remediation": "Inspect embedder service logs and health check endpoints, verify model artifact availability and memory/GPU resources, and fix the underlying root cause (e.g., update timeouts, provision resources, correct API paths). Add retries with backoff and document maintenance procedures.",
+   "source": "auto"
+  },
+  {
+   "id": "inc-ee87a5da",
+   "t": 1786209787.9879708,
+   "title": "GitHub Search Discovery Failures",
+   "problem": "github_search",
+   "category": "api",
+   "severity": "medium",
+   "status": "open",
+   "count": 4,
+   "kind": "discovery_error",
+   "investigation": "Repeated discovery errors during GitHub search likely stem from GitHub API rate limiting, invalid or expired authentication tokens, malformed search queries, or transient network/timeout issues.",
+   "workaround": "Retry the search with exponential backoff, verify the GitHub token is valid and has sufficient permissions, and consider using cached results for repeated queries.",
+   "remediation": "Add robust error handling for GitHub API responses, implement rate limit awareness with Retry-After handling, validate and normalize search queries before sending, and ensure credentials are rotated and stored securely.",
+   "source": "auto"
+  },
+  {
+   "id": "inc-e33700fc",
+   "t": 1786209795.6105306,
+   "title": "MCP skill discovery error",
+   "problem": "discovery_error",
+   "category": "infra",
+   "severity": "medium",
+   "status": "open",
+   "count": 1,
+   "kind": "discovery_error",
+   "investigation": "Likely a failed MCP server discovery request: unreachable skills registry, malformed or missing tool/skill definitions in the server response, auth/permission rejection, or schema validation failure causing the skill manifest to be rejected.",
+   "workaround": "Restart the MCP client/server, clear cached discovery metadata, verify endpoint credentials and connectivity, and temporarily pin to last-known-good skill manifest or use a static skill list.",
+   "remediation": "Add retries with backoff and structured logging to discovery calls; validate skill manifests against schema before deployment; monitor registry/service health and alert on failed discovery; fix malformed skill definitions or authentication issues.",
+   "source": "auto"
+  }
+ ]
+}

@@ -102,13 +102,15 @@ IDF_FILE = BASE_DIR / "skills_idf.json"
 EVENTS_FILE = BASE_DIR / "events.jsonl"
 _events_lock = threading.Lock()
 
-# --- multi-catalog (workflows / MCP servers / agents) ---
+# --- multi-catalog (workflows / MCP servers / agents / docs) ---
 CATALOG_FILES = {
     "workflows": BASE_DIR / "workflows.json",
     "mcpservers": BASE_DIR / "mcpservers.json",
     "agents": BASE_DIR / "agents.json",
+    "docs": BASE_DIR / "docs.json",
+    "tools": BASE_DIR / "tools.json",
 }
-CATALOG_KEY = {"workflows": "workflows", "mcpservers": "servers", "agents": "agents"}
+CATALOG_KEY = {"workflows": "workflows", "mcpservers": "servers", "agents": "agents", "docs": "docs", "tools": "tools"}
 _bm25_indexes: dict[str, "Bm25Index | None"] = {}
 
 # chromadb and numpy are imported lazily (first use) so the server finishes
@@ -413,7 +415,8 @@ def _create_embedder() -> Any:
         )
         embedder = HashEmbedder()
         embedder.load_idf()
-        emit_event("embedder", mode="hashing", reason=str(exc)[:200])
+        emit_event("embedder", mode="hashing", reason=f"HTTP Error: {exc}")
+        emit_event("error", action="embedder_probe", error=f"Embedding API probe failed: {exc}")
         return embedder
 
 
@@ -626,9 +629,13 @@ def _sync_db_locked() -> dict[str, Any]:
 
 def _ensure_synced() -> None:
     if not _sync_done.is_set():
-        _sync_db()
-    if not _sync_done.wait(timeout=1):
-        _sync_db()
+        _sync_done.set()  # one light check per process, never a full re-index
+        try:
+            with _collection_lock:
+                if _get_collection("skills").count() == 0:
+                    _sync_db_locked()
+        except Exception as exc:  # noqa: BLE001
+            print(f"ensure-synced failed: {exc}", file=sys.stderr)
 
 
 # ---------------------------------------------------------------------------
@@ -739,11 +746,75 @@ def _sync_all_kinds() -> dict[str, Any]:
     return {kind: _sync_kind(kind) for kind in CATALOG_FILES}
 
 
+def _references_for(kind: str, item: dict[str, Any]) -> list[dict[str, Any]]:
+    """Sources an agent can read for a catalog item: files on disk, MCP
+    resources, repo/docs URLs, install commands. Skills return their SKILL.md
+    path; other catalogs return the catalog file + any linked sources so the
+    agent can fetch enough data."""
+    name = item.get("name", "")
+    refs: list[dict[str, Any]] = []
+    if kind == "skills":
+        p = SKILLS_DIR / name / "SKILL.md"
+        refs.append({
+            "type": "skill_file", "name": name,
+            "path": str(p) if p.exists() else None,
+            "resource": f"mcp-skills://skills/{name}",
+            "hint": "Read this SKILL.md for the full instructions",
+        })
+    elif kind == "workflows":
+        refs.append({"type": "catalog_file", "name": name, "path": str(CATALOG_FILES["workflows"])})
+        for st in (item.get("steps") or [])[:10]:
+            sname = st.get("skill") if isinstance(st, dict) else None
+            if not sname:
+                continue
+            sp = SKILLS_DIR / sname / "SKILL.md"
+            refs.append({
+                "type": "skill", "name": sname,
+                "path": str(sp) if sp.exists() else None,
+                "resource": f"mcp-skills://skills/{sname}",
+                "instruction": (st.get("instruction") or "")[:160],
+                "hint": f"Read the skill used by step {st.get('step', '?')}",
+            })
+    elif kind == "mcpservers":
+        if item.get("source_url"):
+            refs.append({"type": "repo", "url": item["source_url"], "hint": "Read the repo README / docs"})
+        if item.get("install"):
+            refs.append({"type": "install", "command": item["install"]})
+        refs.append({"type": "catalog_file", "name": name, "path": str(CATALOG_FILES["mcpservers"])})
+    elif kind == "agents":
+        if item.get("source_url"):
+            refs.append({"type": "repo", "url": item["source_url"], "hint": "Read the repo README / docs"})
+        if item.get("tutorial"):
+            refs.append({"type": "docs", "url": item["tutorial"], "hint": "Official docs / tutorial"})
+        if item.get("install"):
+            refs.append({"type": "install", "command": item["install"]})
+        refs.append({"type": "catalog_file", "name": name, "path": str(CATALOG_FILES["agents"])})
+    elif kind == "docs":
+        if item.get("url"):
+            refs.append({"type": "web", "url": item["url"], "hint": "The documentation page itself"})
+        refs.append({"type": "catalog_file", "name": name, "path": str(CATALOG_FILES["docs"])})
+    elif kind == "tools":
+        if item.get("url"):
+            refs.append({"type": "web", "url": item["url"], "hint": "Official site / source repository"})
+        if item.get("skill"):
+            refs.append({"type": "skill", "name": item["skill"],
+                         "resource": f"mcp-skills://skills/{item['skill']}",
+                         "hint": "Related skill that uses this tool"})
+        refs.append({"type": "catalog_file", "name": name, "path": str(CATALOG_FILES["tools"])})
+    return refs
+
+
+def _with_refs(kind: str, item: dict[str, Any]) -> dict[str, Any]:
+    out = dict(item)
+    out["references"] = _references_for(kind, item)
+    return out
+
+
 def _search_kind(kind: str, task: str, limit: int) -> list[tuple[dict[str, Any], float]]:
     """Vector + BM25 hybrid search over one catalog kind (contention-retried)."""
     for attempt in range(3):
         try:
-            return _search_kind_once(kind, task, limit)
+            return [(_with_refs(kind, item), score) for item, score in _search_kind_once(kind, task, limit)]
         except Exception as exc:  # noqa: BLE001
             if attempt == 2:
                 print(f"search {kind} failed: {str(exc)[:120]}", file=sys.stderr)
@@ -796,6 +867,20 @@ def _item_matches(item: dict[str, Any], **filters: str) -> bool:
     return True
 
 
+def _parse_picks(content: str, limit: int) -> list[dict]:
+    """Parse a JSON array of picks from an LLM answer (fence/trailing-comma tolerant)."""
+    fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL)
+    if fenced:
+        content = fenced.group(1)
+    start, end = content.find("["), content.rfind("]")
+    if start == -1 or end == -1:
+        raise RuntimeError(f"no array in answer: {content[:120]}")
+    body = content[start : end + 1]
+    body = re.sub(r",\s*([}\]])", r"\1", body)
+    picks = json.loads(body)
+    return [p for p in picks if isinstance(p, dict)][: max(limit * 2, 12)]
+
+
 def _rank_kind_llm(
     kind: str, task: str, items: list[dict[str, Any]], limit: int
 ) -> list[dict[str, Any]]:
@@ -814,22 +899,30 @@ def _rank_kind_llm(
         "ONLY the JSON array, no markdown."
     )
     try:
-        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=4000)
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=4000)
         content = data["choices"][0]["message"].get("content", "")
-        fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL)
-        if fenced:
-            content = fenced.group(1)
-        start, end = content.find("["), content.rfind("]")
-        if start == -1 or end == -1:
-            raise RuntimeError("no array")
-        picks = json.loads(content[start : end + 1])
+        picks = _parse_picks(content, limit)
     except Exception as exc:  # noqa: BLE001
-        print(f"{kind} LLM ranking failed ({exc}); returning vector-only", file=sys.stderr)
-        return [
-            {**item, "relevance": round(score, 3), "ranking": "vector",
-             "engines": ["vector"], "fallback": f"llm unavailable: {str(exc)[:80]}"}
-            for item, score in _search_kind(kind, task, limit)
-        ]
+        try:
+            # retry once with a stricter prompt (DeepSeek often truncates the array)
+            data = _chat_completions(
+                [
+                    {"role": "user", "content": prompt},
+                    {"role": "assistant", "content": content[:400] or "[]"},
+                    {"role": "user", "content": "That was invalid or empty. Reply with ONLY a valid JSON array of "
+                     f"{limit} objects like [{{\"name\": \"...\", \"reason\": \"...\"}}]."},
+                ],
+                timeout=25, max_tokens=4000,
+            )
+            content = data["choices"][0]["message"].get("content", "")
+            picks = _parse_picks(content, limit)
+        except Exception as exc2:  # noqa: BLE001
+            print(f"{kind} LLM ranking failed ({exc2}); returning vector-only", file=sys.stderr)
+            return [
+                {**_with_refs(kind, item), "relevance": round(score, 3), "ranking": "vector",
+                 "engines": ["vector"], "fallback": f"llm unavailable: {str(exc)[:80]}"}
+                for item, score in _search_kind(kind, task, limit)
+            ]
     by_name = {i["name"].lower(): i for i in items}
     reasons = {str(p.get("name", "")).lower(): str(p.get("reason", "")) for p in picks if isinstance(p, dict)}
     ranked = []
@@ -838,7 +931,7 @@ def _rank_kind_llm(
             continue
         item = by_name.get(str(p["name"]).lower())
         if item:
-            ranked.append({**item, "relevance": 1.0, "ranking": "llm",
+            ranked.append({**_with_refs(kind, item), "relevance": 1.0, "ranking": "llm",
                            "engines": ["llm"], "llm_reason": reasons.get(str(p["name"]).lower(), "")})
         if len(ranked) >= limit:
             break
@@ -892,7 +985,7 @@ def _rank_kind_llm_batch(
     out: dict[str, list[dict[str, Any]]] = {}
     for task in task_list:
         out[task] = [
-            {**by_name[item["name"].lower()], "relevance": round(score, 3),
+            {**_with_refs(kind, by_name[item["name"].lower()]), "relevance": round(score, 3),
              "ranking": "vector", "engines": ["vector"]}
             for item, score in _search_kind(kind, task, limit)
             if item["name"].lower() in by_name
@@ -915,7 +1008,7 @@ def _rank_kind_llm_batch(
                 reasons[item["name"].lower()] = str(f.get("reason", ""))
         if picks:
             out[task] = [
-                {**item, "relevance": 1.0, "ranking": "llm", "engines": ["llm"],
+                {**_with_refs(kind, item), "relevance": 1.0, "ranking": "llm", "engines": ["llm"],
                  "llm_reason": reasons.get(item["name"].lower(), "")}
                 for item in picks[:limit]
             ]
@@ -967,7 +1060,7 @@ def _register_catalog_tool_family(kind: str) -> None:
         globals()[f"get_{kind}_{suffix}"] = tool.fn  # dashboard getattr() resolution
 
 
-for _kind in ("workflows", "mcpservers", "agents"):
+for _kind in ("workflows", "mcpservers", "agents", "docs", "tools"):
     _register_catalog_tool_family(_kind)
 
 
@@ -1002,6 +1095,16 @@ _QUERY_SYNONYMS = {
     "docker": "docker container containerize",
     "mobile app": "mobile app react native expo ios android",
     "cross platform": "cross platform mobile desktop",
+    "fine tune": "fine tuning peft lora model training",
+    "finetune": "fine tuning peft lora model training",
+    "unit test": "unit tests test driven testing",
+    "expo": "expo react native mobile app",
+    "mysql": "mysql sql database",
+    "postgres": "postgresql sql database",
+    "wordpress": "wordpress cms php",
+    "stripe": "stripe payments checkout",
+    "chatgpt": "openai gpt chat completions",
+    "terraform": "terraform iac infrastructure",
 }
 
 
@@ -1733,10 +1836,10 @@ def get_workflows_for_task(
 
 @mcp.tool()
 def get_workflow(name: str) -> dict[str, Any] | None:
-    """Return a full workflow by name (steps, skills used, instructions)."""
+    """Return a full workflow by name (steps, skills used, instructions, references)."""
     for item in _load_kind("workflows"):
         if item.get("name", "").lower() == name.lower():
-            return item
+            return _with_refs("workflows", item)
     return None
 
 
@@ -1872,7 +1975,7 @@ def search_mcp_servers(
     if use_llm and query:
         items = _rank_kind_combined("mcpservers", query, max(limit * 3, 10))
     else:
-        items = _load_kind("mcpservers")
+        items = [_with_refs("mcpservers", i) for i in _load_kind("mcpservers")]
         if query:
             items = [item for item, _ in _search_kind("mcpservers", query, max(limit * 3, 10))]
     filtered = [
@@ -1884,10 +1987,10 @@ def search_mcp_servers(
 
 @mcp.tool()
 def get_mcp_server(name: str) -> dict[str, Any] | None:
-    """Full detail of an MCP server (install, platforms, IDEs, source)."""
+    """Full detail of an MCP server (install, platforms, IDEs, source, references)."""
     for item in _load_kind("mcpservers"):
         if item.get("name", "").lower() == name.lower():
-            return item
+            return _with_refs("mcpservers", item)
     return None
 
 
@@ -1975,7 +2078,7 @@ def search_agents(
     if use_llm and query:
         items = _rank_kind_combined("agents", query, max(limit * 3, 10))
     else:
-        items = _load_kind("agents")
+        items = [_with_refs("agents", i) for i in _load_kind("agents")]
         if query:
             items = [item for item, _ in _search_kind("agents", query, max(limit * 3, 10))]
     filtered = [
@@ -1989,10 +2092,10 @@ def search_agents(
 
 @mcp.tool()
 def get_agent(name: str) -> dict[str, Any] | None:
-    """Full detail of an AI agent / IDE (install, tutorials, usage areas)."""
+    """Full detail of an AI agent / IDE (install, tutorials, usage areas, references)."""
     for item in _load_kind("agents"):
         if item.get("name", "").lower() == name.lower():
-            return item
+            return _with_refs("agents", item)
     return None
 
 
@@ -2105,7 +2208,7 @@ def get_skill(name: str) -> dict[str, Any] | None:
                 path = BASE_DIR / source
                 if path.is_file():
                     content = path.read_text(encoding="utf-8", errors="replace")
-            return {**skill, "file_content": content}
+            return {**_with_refs("skills", skill), "file_content": content}
     return None
 
 
@@ -2169,7 +2272,7 @@ def _advice_preprocess(requirement: str) -> dict[str, Any]:
     """LLM pre-processing: requirement -> intent + per-catalog search queries."""
     fallback = {
         "intent": requirement,
-        "queries": {k: [requirement] for k in ("skills", "workflows", "mcpservers", "agents")},
+        "queries": {k: [requirement] for k in ("skills", "workflows", "mcpservers", "agents", "docs", "tools")},
     }
     prompt = (
         "You are a task-intent analyst for an AI coding agent.\n"
@@ -2177,16 +2280,18 @@ def _advice_preprocess(requirement: str) -> dict[str, Any]:
         'Return ONLY JSON: {"intent": "<one line: what the user wants>", '
         '"queries": {"skills": ["<1-2 short search phrases>"], '
         '"workflows": ["<1-2 phrases>"], "mcpservers": ["<1-2 phrases>"], '
-        '"agents": ["<1-2 phrases>"]}}. Each phrase is 5-12 words, optimized '
-        "for semantic catalog search (skills = how-to knowledge, workflows = "
-        "reusable step plans, mcpservers = tools/servers to connect, agents = "
-        "AI agents/IDEs/platforms)."
+        '"agents": ["<1-2 phrases>"], "docs": ["<1-2 phrases>"], '
+        '"tools": ["<1-2 phrases>"]}}. Each phrase '
+        "is 5-12 words, optimized for semantic catalog search (skills = how-to "
+        "knowledge, workflows = reusable step plans, mcpservers = tools/servers "
+        "to connect, agents = AI agents/IDEs/platforms, docs = official "
+        "documentation / reference pages, tools = free/open-source software tools)."
     )
     try:
-        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=1500)
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=1200)
         obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
         out = {"intent": str(obj.get("intent") or requirement), "queries": {}}
-        for kind in ("skills", "workflows", "mcpservers", "agents"):
+        for kind in ("skills", "workflows", "mcpservers", "agents", "docs", "tools"):
             raw = (obj.get("queries", {}) or {}).get(kind, []) or []
             qs = [str(q).strip() for q in raw if str(q).strip()]
             out["queries"][kind] = qs[:2] or [requirement]
@@ -2210,9 +2315,12 @@ def _advice_postprocess(
         "TOP MATCHES PER CATALOG (JSON): " + json.dumps(compact, ensure_ascii=False) + "\n\n"
         'Return ONLY JSON: {"summary": "<2-3 sentence plan>", '
         '"recommended": {"skills": ["<EXACT names>"], "workflow": "<name or null>", '
-        '"mcpserver": "<name or null>", "agent": "<name or null>"}, '
+        '"mcpserver": "<name or null>", "agent": "<name or null>", '
+        '"docs": ["<EXACT doc names>"], "tools": ["<EXACT tool names>"]}, '
+        '"plan": [{"phase": "<phase name>", "actions": ["<action>", ...]} ...2-4 phases], '
         '"steps": ["<step>", ...3-6], "cautions": ["<caution>", ...0-3]}. '
-        "Use EXACT catalog names; use null when a category adds nothing."
+        "Use EXACT catalog names; use null / empty array when a category adds nothing. "
+        "The plan must be ordered phases (e.g. Setup, Implement, Verify)."
     )
 
     def fallback() -> dict[str, Any]:
@@ -2228,6 +2336,10 @@ def _advice_postprocess(
             steps.append("Connect / install the MCP server: " + top["mcpservers"][0])
         if top.get("agents"):
             steps.append("Use the agent/platform: " + top["agents"][0])
+        if top.get("docs"):
+            steps.append("Consult the documentation: " + ", ".join(top["docs"][:2]))
+        if top.get("tools"):
+            steps.append("Use the open-source tools: " + ", ".join(top["tools"][:2]))
         steps.append("Implement, then verify before completing.")
         return {
             "summary": f"Apply the recommended skills, workflow and tools for: {requirement}",
@@ -2236,16 +2348,32 @@ def _advice_postprocess(
                 "workflow": (top.get("workflows") or [None])[0],
                 "mcpserver": (top.get("mcpservers") or [None])[0],
                 "agent": (top.get("agents") or [None])[0],
+                "docs": top.get("docs", []),
+                "tools": top.get("tools", []),
             },
+            "plan": [
+                {"phase": "Setup", "actions": [s for s in steps[:2]]},
+                {"phase": "Implement", "actions": [s for s in steps[2:4]]},
+                {"phase": "Verify", "actions": [s for s in steps[4:]]},
+            ],
             "steps": steps, "cautions": [],
         }
 
     try:
-        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=2000)
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=2000)
         obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
         rec = obj.get("recommended", {}) or {}
         steps = [str(s) for s in obj.get("steps", []) if str(s).strip()]
         cautions = [str(c) for c in obj.get("cautions", []) if str(c).strip()]
+        plan_raw = obj.get("plan") or []
+        plan = [
+            {"phase": str(ph.get("phase") or f"Phase {i + 1}"),
+             "actions": [str(a) for a in (ph.get("actions") or []) if str(a).strip()]}
+            for i, ph in enumerate(plan_raw)
+            if isinstance(ph, dict)
+        ]
+        if not plan:
+            plan = [{"phase": "Implementation", "actions": steps or ["Implement, then verify."]}]
         if not steps:
             raise RuntimeError("no steps")
         return {
@@ -2255,7 +2383,10 @@ def _advice_postprocess(
                 "workflow": rec.get("workflow") or None,
                 "mcpserver": rec.get("mcpserver") or None,
                 "agent": rec.get("agent") or None,
+                "docs": [str(s) for s in rec.get("docs", []) if str(s).strip()],
+                "tools": [str(s) for s in rec.get("tools", []) if str(s).strip()],
             },
+            "plan": plan,
             "steps": steps,
             "cautions": cautions,
         }
@@ -2265,7 +2396,7 @@ def _advice_postprocess(
 
 
 @mcp.tool()
-def get_full_advice(requirement: str, *, limit: int = 3) -> dict[str, Any]:
+def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None) -> dict[str, Any]:
     """FULL-CATALOG advisor for any requirement (skills + workflows + MCP servers + agents).
 
     USE THIS FIRST for any new task. Preprocesses the requirement with DeepSeek
@@ -2278,14 +2409,18 @@ def get_full_advice(requirement: str, *, limit: int = 3) -> dict[str, Any]:
     if not requirement:
         return {"error": "requirement is required"}
     t0 = time.time()
+    if progress_cb:
+        progress_cb("preprocessing requirement (DeepSeek)")
     intent_obj = _advice_preprocess(requirement)
     categories: dict[str, list[dict[str, Any]]] = {}
-    for kind in ("skills", "workflows", "mcpservers", "agents"):
+    for kind in ("skills", "workflows", "mcpservers", "agents", "docs", "tools"):
         queries = intent_obj.get("queries", {}).get(kind) or [requirement]
         merged: list[dict[str, Any]] = []
         seen: set[str] = set()
         for q in queries[:2]:
             try:
+                if progress_cb:
+                    progress_cb(f"combined ranking: {kind} (vector + DeepSeek)")
                 for item in _rank_kind_combined(kind, q, limit):
                     if item["name"] not in seen:
                         seen.add(item["name"])
@@ -2294,7 +2429,21 @@ def get_full_advice(requirement: str, *, limit: int = 3) -> dict[str, Any]:
             except Exception as exc:  # noqa: BLE001
                 print(f"advice combined {kind} failed ({exc})", file=sys.stderr)
         categories[kind] = merged[:limit]
+    if progress_cb:
+        progress_cb("writing final advice (DeepSeek)")
     advice = _advice_postprocess(requirement, intent_obj.get("intent", ""), categories)
+    advice["references"] = {
+        kind: [r for item in items for r in (item.get("references") or [])]
+        for kind, items in categories.items()
+    }
+    advice["how_to_read"] = {
+        "skills": [f'get_skill("{i["name"]}")' for i in categories["skills"][:5]],
+        "workflows": [f'get_workflow("{i["name"]}")' for i in categories["workflows"][:3]],
+        "mcpservers": [f'get_mcp_server("{i["name"]}")' for i in categories["mcpservers"][:3]],
+        "agents": [f'get_agent("{i["name"]}")' for i in categories["agents"][:3]],
+        "docs": [i.get("url", f'get_related_docs("{i["name"]}")') for i in categories["docs"][:3]],
+        "tools": [i.get("url", f'search_tools("{i["name"]}")') for i in categories["tools"][:3]],
+    }
     emit_event(
         "full_advice", requirement=requirement[:80], intent=intent_obj.get("intent", "")[:80],
         **{f"{k}_hits": len(v) for k, v in categories.items()},
@@ -2325,6 +2474,66 @@ def sync_skills() -> dict[str, Any]:
 
 
 @mcp.tool()
+def get_related_docs(task: str, *, limit: int = 5) -> list[dict[str, Any]]:
+    """Find documentation / reference pages relevant to a task.
+
+    Combined ranking over the docs catalog (vector + DeepSeek fused). Each hit
+    has name, description, category, keywords and the docs url - use the url
+    when you need the actual documentation page.
+    """
+    return _rank_kind_combined("docs", task, limit)
+
+
+@mcp.tool()
+def get_task_advice(prompt: str, *, limit: int = 3) -> dict[str, Any]:
+    """Turn ANY user prompt into full-catalog advice.
+
+    USE THIS when the user gives you a raw, unstructured prompt. DeepSeek
+    preprocesses it into a clean requirement (intent, constraints, focus
+    areas), then get_full_advice runs combined ranking across ALL catalogs
+    (skills, workflows, MCP servers, agents, docs, tools) and returns a plan:
+    summary, recommended items, ordered phases/steps, cautions, and - for
+    every recommendation - references/links the agent can read for details
+    (skill files, repos, docs URLs, install commands).
+    """
+    prompt = (prompt or "").strip()
+    if not prompt:
+        return {"error": "prompt is required"}
+    t0 = time.time()
+    parsed = {"requirement": prompt, "intent": "", "constraints": [], "focus": []}
+    try:
+        data = _chat_completions(
+            [{
+                "role": "user",
+                "content": (
+                    "You extract an actionable requirement from a raw user prompt.\n"
+                    "USER PROMPT: " + prompt + "\n\n"
+                    'Return ONLY JSON: {"requirement": "<clean 1-2 sentence task>", '
+                    '"intent": "<one line goal>", "constraints": ["<tech/context limits>"], '
+                    '"focus": ["<key areas: e.g. backend, security, performance>"]}'
+                ),
+            }],
+            timeout=25, max_tokens=700,
+        )
+        obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
+        parsed = {
+            "requirement": str(obj.get("requirement") or prompt)[:400],
+            "intent": str(obj.get("intent") or ""),
+            "constraints": [str(c) for c in (obj.get("constraints") or []) if str(c).strip()][:5],
+            "focus": [str(f) for f in (obj.get("focus") or []) if str(f).strip()][:5],
+        }
+    except Exception as exc:  # noqa: BLE001
+        print(f"task_advice preprocess failed ({exc}); using raw prompt", file=sys.stderr)
+    advice = get_full_advice(parsed["requirement"], limit=limit)
+    return {
+        "original_prompt": prompt,
+        "parsed": parsed,
+        **advice,
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+
+
+@mcp.tool()
 def sync_workflows() -> dict[str, Any]:
     """Re-index ONLY the workflows catalog into the vector DB (add/update/remove by content hash)."""
     stats = _sync_kind("workflows")
@@ -2352,6 +2561,24 @@ def sync_agents() -> dict[str, Any]:
 
 
 @mcp.tool()
+def sync_docs() -> dict[str, Any]:
+    """Re-index ONLY the docs catalog into the vector DB (add/update/remove by content hash)."""
+    stats = _sync_kind("docs")
+    emit_event("sync_kind",
+               **{k: v for k, v in stats.items() if k != "kind" and isinstance(v, (int, float, str))})
+    return stats
+
+
+@mcp.tool()
+def sync_tools() -> dict[str, Any]:
+    """Re-index ONLY the tools catalog into the vector DB (add/update/remove by content hash)."""
+    stats = _sync_kind("tools")
+    emit_event("sync_kind",
+               **{k: v for k, v in stats.items() if k != "kind" and isinstance(v, (int, float, str))})
+    return stats
+
+
+@mcp.tool()
 def status() -> dict[str, Any]:
     """Report the active embedder and index health."""
     embedder = _get_embedder()
@@ -2369,6 +2596,8 @@ def status() -> dict[str, Any]:
         "workflows": len(_load_kind("workflows")),
         "mcp_servers": len(_load_kind("mcpservers")),
         "agents": len(_load_kind("agents")),
+        "docs": len(_load_kind("docs")),
+        "tools": len(_load_kind("tools")),
         "chroma_dir": str(CHROMA_DIR),
     }
 
@@ -2634,11 +2863,15 @@ _sanitize_proxy_env()
 
 
 def _startup_sync() -> None:
+    # Deliberately touches NO chroma state: creating the PersistentClient in a
+    # background thread races the first tool call in the same process and can
+    # hang for ~60s (chroma rust bindings init). The first search/sync call
+    # initializes the client under _client_lock via _ensure_synced instead.
     try:
-        with _collection_lock:
-            _sync_db_locked()
-    except Exception as exc:  # noqa: BLE001
-        print(f"startup sync failed: {exc}", file=sys.stderr)
+        import time as _t
+
+        _t.sleep(1.0)
+    finally:
         _sync_done.set()
 
 if __name__ == "__main__":
@@ -2648,6 +2881,28 @@ if __name__ == "__main__":
             f"WARNING: skills folder not found at {SKILLS_DIR} - catalog will be empty.",
             file=sys.stderr,
         )
+    # Eager chroma init with a watchdog: creating the PersistentClient can
+    # take 30-60s in a fresh process (rust bindings init). Doing it HERE (once,
+    # synchronously) removes the random first-call hangs; if it exceeds the
+    # budget we continue and let the first tool call initialize lazily.
+    import threading as _th
+
+    _init_result: dict = {}
+
+    def _warm_chroma() -> None:
+        try:
+            _init_result["ok"] = bool(_get_client())
+        except Exception as exc:  # noqa: BLE001
+            _init_result["err"] = str(exc)[:200]
+
+    _warm = _th.Thread(target=_warm_chroma, daemon=True)
+    _warm.start()
+    _warm.join(timeout=45)
+    if "ok" not in _init_result:
+        print("chroma init slow (>45s); will initialize lazily on first use", file=sys.stderr)
+    elif "err" in _init_result:
+        print(f"chroma init failed: {_init_result['err']}", file=sys.stderr)
+
     threading.Thread(target=_startup_sync, daemon=True).start()
 
     # optional HTTP transport: python mcp_skills_server.py --http

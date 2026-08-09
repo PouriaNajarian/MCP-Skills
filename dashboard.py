@@ -11,6 +11,7 @@ Run:
 from __future__ import annotations
 
 import io
+import hashlib
 import json
 import os
 import re
@@ -293,7 +294,7 @@ def run_query():
         return jsonify({"error": "task is required"}), 400
     t0 = time.time()
 
-    if catalog in ("workflows", "mcpservers", "agents"):
+    if catalog in ("workflows", "mcpservers", "agents", "docs", "tools"):
         mode = str(data.get("mode") or "vector")
         if mode == "llm":
             results = srv._rank_kind_llm(catalog, task, srv._load_kind(catalog), limit)
@@ -308,9 +309,32 @@ def run_query():
                         "catalog": catalog, "mode": mode, "used_llm": mode in ("llm", "combined")})
 
     if catalog == "advice":
-        advice = srv.get_full_advice(task, limit=limit)
-        return jsonify({"results": advice, "elapsed_ms": round((time.time() - t0) * 1000),
-                        "catalog": "advice", "used_llm": True})
+        # Long-running (1-3 min): run in a background thread and return a
+        # task_id so the browser polls instead of holding a silent connection
+        # (proxies/VPNs drop idle connections -> "Failed to fetch").
+        tid = uuid.uuid4().hex[:10]
+        with _advice_lock:
+            _advice_tasks[tid] = {"state": "running", "started": time.time(), "task": task}
+
+        def worker():
+            try:
+                def cb(phase: str):
+                    with _advice_lock:
+                        _advice_tasks[tid]["phase"] = phase
+
+                res = srv.get_full_advice(task, limit=limit, progress_cb=cb)
+                with _advice_lock:
+                    st = _advice_tasks[tid]
+                    _advice_tasks[tid] = {
+                        "state": "done", "result": res, "task": task,
+                        "elapsed_ms": round((time.time() - st["started"]) * 1000),
+                    }
+            except Exception as exc:  # noqa: BLE001
+                with _advice_lock:
+                    _advice_tasks[tid] = {"state": "error", "task": task, "error": str(exc)[:300]}
+
+        threading.Thread(target=worker, daemon=True).start()
+        return jsonify({"task_id": tid, "catalog": "advice", "queued": True})
 
     if catalog == "all":
         out = {}
@@ -318,7 +342,7 @@ def run_query():
             {**s, "relevance": round(sc, 3), "catalog": "skills"}
             for s, sc in srv._vector_search(task, limit)
         ]
-        for kind in ("workflows", "mcpservers", "agents"):
+        for kind in ("workflows", "mcpservers", "agents", "docs", "tools"):
             out[kind] = [
                 {**i, "relevance": round(sc, 3), "catalog": kind}
                 for i, sc in srv._search_kind(kind, task, limit)
@@ -372,7 +396,24 @@ def discovery_run():
             srv.emit_event("discovery_error", phase="dashboard", error=str(exc)[:200])
         finally:
             global _discovery_running
-            _discovery_running = False
+_discovery_running = False
+_advice_tasks: dict[str, dict] = {}
+_advice_lock = threading.Lock()
+
+
+@app.get("/api/query/advice/<task_id>")
+def advice_status(task_id: str):
+    """Poll status of a background full-advice task."""
+    with _advice_lock:
+        t = _advice_tasks.get(task_id)
+    if not t:
+        return jsonify({"done": True, "error": "unknown or expired task"}), 404
+    if t["state"] == "done":
+        return jsonify({"done": True, "result": t["result"], "elapsed_ms": t["elapsed_ms"]})
+    if t["state"] == "error":
+        return jsonify({"done": True, "error": t["error"]})
+    return jsonify({"done": False, "elapsed_s": round(time.time() - t["started"], 1),
+                    "phase": t.get("phase", "queued")})
 
     threading.Thread(target=job, daemon=True).start()
     return jsonify({"started": True, "force": force})
@@ -804,8 +845,16 @@ def _discover_worker() -> None:
                 "started_at": time.time(),
             }
         try:
+            purpose = item.get("purpose", "all")
+            boost = {
+                "skills": " skill",
+                "mcp": " mcp server",
+                "agents": " ai agent ide",
+                "docs": " documentation reference",
+                "tools": " free open source tool",
+            }.get(purpose, "")
             result = discover.research_task(
-                item["task"],
+                item["task"] + boost,
                 budget_s=item["budget_s"],
                 max_new=item["max_new"],
             )
@@ -851,8 +900,9 @@ def discover_now():
 
     task_id = uuid.uuid4().hex[:10]
     queued_count = _discover_queue.qsize()
+    purpose = (data.get("purpose") or "all").strip() or "all"
     _discover_queue.put(
-        {"id": task_id, "task": task, "budget_s": budget, "max_new": max_new}
+        {"id": task_id, "task": task, "budget_s": budget, "max_new": max_new, "purpose": purpose}
     )
     _ensure_worker()
     with _current_lock:
@@ -1071,6 +1121,58 @@ def add_agent_api():
         keywords=data.get("keywords"),
     )
     return jsonify(result)
+
+
+@app.get("/api/docs")
+def list_docs_api():
+    """List the docs catalog (documentation / reference pages)."""
+    q = (request.args.get("q") or "").strip().lower()
+    cat = (request.args.get("category") or "").strip().lower()
+    items = srv._load_kind("docs")
+    if q:
+        items = [i for i in items if q in i.get("name", "").lower()
+                 or q in (i.get("description") or "").lower()
+                 or q in " ".join(i.get("keywords", [])).lower()]
+    if cat:
+        items = [i for i in items if i.get("category", "").lower() == cat]
+    return jsonify(items)
+
+
+@app.post("/api/docs")
+def add_doc_api():
+    """Manually register a documentation link (no download - link only)."""
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    url = (data.get("url") or "").strip()
+    if not name or not url:
+        return jsonify({"error": "name and url are required"}), 400
+    items = srv._load_kind("docs")
+    if any(i.get("name", "").lower() == name.lower() for i in items):
+        return jsonify({"error": f"doc '{name}' already exists"}), 409
+    entry = {
+        "name": name,
+        "description": (data.get("description") or "").strip() or f"Documentation reference: {url}",
+        "category": (data.get("category") or "reference").strip(),
+        "url": url,
+        "keywords": data.get("keywords") or ["docs", "reference"],
+    }
+    items.append(entry)
+    srv._save_kind("docs", items)
+    srv._sync_kind("docs")
+    srv.emit_event("doc_added", name=name, url=url)
+    return jsonify({**entry, "added": True})
+
+
+@app.delete("/api/docs/<path:name>")
+def delete_doc_api(name: str):
+    items = srv._load_kind("docs")
+    remaining = [i for i in items if i.get("name", "").lower() != name.lower()]
+    if len(remaining) == len(items):
+        return jsonify({"error": "doc not found"}), 404
+    srv._save_kind("docs", remaining)
+    srv._sync_kind("docs")
+    srv.emit_event("doc_removed", name=name)
+    return jsonify({"removed": name})
 
 
 @app.delete("/api/workflows/<name>")
@@ -1306,6 +1408,291 @@ def events():
             time.sleep(1)
 
     return Response(generate(), mimetype="text/event-stream")
+
+
+# ---------------------------------------------------------------------------
+# Incidents (admin continual-improvement tab - NOT for user agents)
+# ---------------------------------------------------------------------------
+
+INCIDENTS_FILE = BASE_DIR / "incidents.json"
+_incidents_lock = threading.Lock()
+_incidents_state = {"analyzing": False, "last_analyze": None, "last_result": None}
+
+
+def _load_incidents() -> list[dict]:
+    try:
+        return json.loads(INCIDENTS_FILE.read_text(encoding="utf-8")).get("incidents", [])
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def _save_incidents(items: list[dict]) -> None:
+    INCIDENTS_FILE.write_text(json.dumps({"incidents": items}, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+def _problem_key(problem: str) -> str:
+    return problem.lower().strip()[:120]
+
+
+def _analyze_daily_activity() -> dict:
+    """Scan events.jsonl (last 24h) for problems, LLM-research remediation +
+    workaround for each, store as incidents (dedupe by problem)."""
+    import collections
+
+    cutoff = time.time() - 86400
+    problems: dict[str, dict] = {}
+    try:
+        lines = srv.EVENTS_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        lines = []
+    for line in lines[-2000:]:
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if ev.get("t", 0) < cutoff:
+            continue
+        msg = ""
+        if ev.get("kind") == "error":
+            msg = str(ev.get("error") or ev.get("message") or "")
+        else:
+            for k in ("error", "message", "phase", "reason"):
+                if ev.get(k):
+                    msg = str(ev[k])
+                    break
+        if not msg or msg in ("ok", "OK", "None"):
+            continue
+        if not any(tok in msg.lower() for tok in ("error", "fail", "404", "500", "timeout", "exception", "refused", "invalid", "broken")):
+            continue
+        key = _problem_key(msg)
+        p = problems.setdefault(key, {"count": 0, "samples": [], "first_t": ev.get("t", 0), "kind": ev.get("kind", "?")})
+        p["count"] += 1
+        if len(p["samples"]) < 3:
+            p["samples"].append({k: str(v)[:120] for k, v in ev.items() if k in ("task", "tool", "phase", "action", "kind", "requirement", "intent") and v})
+
+    ranked = sorted(problems.values(), key=lambda p: -p["count"])[:5]
+    created = []
+    existing = _load_incidents()
+    existing_keys = {_problem_key(i["problem"]) for i in existing}
+    for idx, p in enumerate(ranked):
+        problem = (p["samples"][0].get("task") or p["samples"][0].get("phase") or p["samples"][0].get("tool") or p["samples"][0].get("action") or p["samples"][0].get("requirement") or p["samples"][0].get("intent") or p["kind"] or "unknown")[:200]
+        if _problem_key(problem) in existing_keys:
+            continue
+        _incidents_state["last_result"] = {"problems_found": len(ranked), "created": len(created),
+                                           "scanned_events": len(lines), "current": f"Investigating {idx + 1}/{len(ranked)}: {problem[:70]}"}
+        obj = None
+        try:
+            detail = json.dumps(p["samples"], ensure_ascii=False)[:1200]
+            remedy = srv._chat_completions(
+                [
+                    {
+                        "role": "user",
+                        "content": (
+                            "You run a continual-improvement loop for an MCP skills server.\n"
+                            f"PROBLEM (from daily activity events, {p['count']} occurrences, kind={p['kind']}):\n"
+                            f"{problem}\nCONTEXT: {detail}\n\n"
+                            'Return ONLY JSON: {"title": "<short title>", "category": '
+                            '"<backend|frontend|infra|api|data|other>", "severity": "<high|medium|low>", '
+                            '"investigation": "<what likely causes this>", '
+                            '"workaround": "<immediate workaround to keep things running>", '
+                            '"remediation": "<root-cause fix to implement>"}'
+                        ),
+                    }
+                ],
+                timeout=30,
+                max_tokens=900,
+            )
+            obj = srv._parse_json_object(remedy["choices"][0]["message"].get("content", ""))
+        except Exception:  # noqa: BLE001 - DeepSeek down/limits: store with generic guidance
+            pass
+        if not isinstance(obj, dict):
+            obj = {}
+        inc = {
+            "id": "inc-" + hashlib.sha1(problem.encode("utf-8")).hexdigest()[:8],
+            "t": time.time(),
+            "title": str(obj.get("title") or problem[:60]),
+            "problem": problem,
+            "category": str(obj.get("category") or "other"),
+            "severity": str(obj.get("severity") or "medium"),
+            "status": "open",
+            "count": p["count"],
+            "kind": p["kind"],
+            "investigation": str(obj.get("investigation") or "Auto-detected from daily activity events."),
+            "workaround": str(obj.get("workaround") or "Check the Live Log for the failing operation and retry; restart the dashboard if the API is unresponsive."),
+            "remediation": str(obj.get("remediation") or "Investigate the event context above and fix the root cause."),
+            "source": "auto",
+        }
+        existing.append(inc)
+        created.append(inc)
+    _save_incidents(existing)
+    _incidents_state["last_result"] = {"problems_found": len(ranked), "created": len(created), "scanned_events": len(lines)}
+    srv.emit_event("incidents_analyzed", problems_found=len(ranked), created=len(created))
+    return {"problems_found": len(ranked), "created": created, "scanned_events": len(lines)}
+
+
+@app.get("/api/incidents")
+def incidents_list():
+    status = (request.args.get("status") or "").strip()
+    severity = (request.args.get("severity") or "").strip()
+    items = _load_incidents()
+    if status:
+        items = [i for i in items if i.get("status") == status]
+    if severity:
+        items = [i for i in items if i.get("severity") == severity]
+    return jsonify(items)
+
+
+@app.post("/api/incidents")
+def incidents_add():
+    """Manually register an incident (admin)."""
+    data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    problem = (data.get("problem") or title or "").strip()
+    if not title and not problem:
+        return jsonify({"error": "title or problem is required"}), 400
+    inc = {
+        "id": "inc-" + uuid.uuid4().hex[:8],
+        "t": time.time(),
+        "title": title or problem[:60],
+        "problem": problem,
+        "category": (data.get("category") or "other").strip(),
+        "severity": (data.get("severity") or "medium").strip(),
+        "status": "open",
+        "count": 1,
+        "kind": data.get("kind") or "manual",
+        "investigation": (data.get("investigation") or "").strip(),
+        "workaround": (data.get("workaround") or "").strip(),
+        "remediation": (data.get("remediation") or "").strip(),
+        "source": "manual",
+    }
+    with _incidents_lock:
+        items = _load_incidents()
+        items.append(inc)
+        _save_incidents(items)
+    srv.emit_event("incident_added", title=inc["title"][:120], severity=inc["severity"])
+    return jsonify(inc)
+
+
+@app.post("/api/incidents/analyze")
+def incidents_analyze():
+    """Run the daily-activity investigation in the background."""
+    if _incidents_state["analyzing"]:
+        return jsonify({"analyzing": True})
+    _incidents_state["analyzing"] = True
+    _incidents_state["last_result"] = None
+
+    def worker():
+        try:
+            res = _analyze_daily_activity()
+            _incidents_state["last_result"] = res
+            _incidents_state["last_analyze"] = time.time()
+        except Exception as exc:  # noqa: BLE001
+            _incidents_state["last_result"] = {"error": str(exc)[:300]}
+        finally:
+            _incidents_state["analyzing"] = False
+
+    threading.Thread(target=worker, daemon=True).start()
+    return jsonify({"analyzing": True})
+
+
+@app.get("/api/incidents/status")
+def incidents_status():
+    items = _load_incidents()
+    counts = {"total": len(items),
+              "open": sum(1 for i in items if i.get("status") == "open"),
+              "resolved": sum(1 for i in items if i.get("status") == "resolved"),
+              "high": sum(1 for i in items if i.get("severity") == "high")}
+    return jsonify({**counts, "analyzing": _incidents_state["analyzing"],
+                    "last_analyze": _incidents_state["last_analyze"],
+                    "last_result": _incidents_state["last_result"]})
+
+
+@app.post("/api/incidents/<inc_id>/resolve")
+def incidents_resolve(inc_id: str):
+    data = request.get_json(silent=True) or {}
+    items = _load_incidents()
+    for i in items:
+        if i.get("id") == inc_id:
+            i["status"] = "resolved"
+            i["resolved_at"] = time.time()
+            i["resolution"] = (data.get("resolution") or "").strip() or i.get("remediation", "")
+            _save_incidents(items)
+            srv.emit_event("incident_resolved", id=inc_id, title=i["title"][:120])
+            return jsonify(i)
+    return jsonify({"error": "incident not found"}), 404
+
+
+# ---------------------------------------------------------------------------
+# Tools catalog (free / open-source tools per skill - dashboard only)
+# ---------------------------------------------------------------------------
+
+TOOLS_FILE = BASE_DIR / "tools.json"
+
+
+def _load_tools() -> list[dict]:
+    try:
+        return json.loads(TOOLS_FILE.read_text(encoding="utf-8")).get("tools", [])
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def _save_tools(items: list[dict]) -> None:
+    TOOLS_FILE.write_text(json.dumps({"tools": items}, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+@app.get("/api/tools")
+def tools_list():
+    q = (request.args.get("q") or "").strip().lower()
+    cat = (request.args.get("category") or "").strip().lower()
+    skill = (request.args.get("skill") or "").strip().lower()
+    items = _load_tools()
+    if q:
+        items = [i for i in items if q in i.get("name", "").lower() or q in (i.get("description") or "").lower()
+                 or q in (i.get("skill") or "").lower() or q in " ".join(i.get("keywords", [])).lower()]
+    if cat:
+        items = [i for i in items if i.get("category", "").lower() == cat]
+    if skill:
+        items = [i for i in items if i.get("skill", "").lower() == skill]
+    return jsonify(items)
+
+
+@app.get("/api/tools/categories")
+def tools_categories():
+    return jsonify(sorted({i.get("category", "other") for i in _load_tools()}))
+
+
+@app.post("/api/tools")
+def tools_add():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    url = (data.get("url") or "").strip()
+    if not name or not url:
+        return jsonify({"error": "name and url are required"}), 400
+    items = _load_tools()
+    if any(i.get("name", "").lower() == name.lower() for i in items):
+        return jsonify({"error": f"tool '{name}' already exists"}), 409
+    entry = {
+        "name": name,
+        "description": (data.get("description") or "").strip() or f"Free/open-source tool: {url}",
+        "category": (data.get("category") or "other").strip(),
+        "license": (data.get("license") or "open-source").strip(),
+        "url": url,
+        "skill": (data.get("skill") or "").strip(),
+        "keywords": data.get("keywords") or [],
+    }
+    items.append(entry)
+    _save_tools(items)
+    return jsonify({**entry, "added": True})
+
+
+@app.delete("/api/tools/<path:name>")
+def tools_delete(name: str):
+    items = _load_tools()
+    remaining = [i for i in items if i.get("name", "").lower() != name.lower()]
+    if len(remaining) == len(items):
+        return jsonify({"error": "tool not found"}), 404
+    _save_tools(remaining)
+    return jsonify({"removed": name})
 
 
 @app.get("/api/events/latest")

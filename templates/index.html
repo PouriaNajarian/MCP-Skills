@@ -103,6 +103,9 @@
   .mini-form .btn { width: auto; }
   code { background: var(--panel2); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
   .tr-item:hover { background: rgba(79,140,255,.08); }
+  .spin { display:inline-block; width:12px; height:12px; border:2px solid rgba(79,140,255,.25); border-top-color:var(--accent); border-radius:50%; animation: spinkf .7s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes spinkf { to { transform: rotate(360deg); } }
+  .loading-msg { color:var(--muted); font-size:12px; display:flex; align-items:center; gap:8px; padding:6px 0; }
 </style>
 </head>
 <body>
@@ -119,11 +122,13 @@
     <button data-tab="mcpservers">MCP Servers</button>
     <button data-tab="agents">Agents</button>
     <button data-tab="sources">Sources</button>
+    <button data-tab="tools">Tools</button>
     <button data-tab="query">Query</button>
     <button data-tab="stats">Stats</button>
     <button data-tab="mcp">MCP</button>
     <button data-tab="health">Health</button>
     <button data-tab="events">Live Log</button>
+    <button data-tab="incidents">Incidents</button>
   </nav>
 </header>
 
@@ -140,6 +145,8 @@
             <option value="skills">Skills</option>
             <option value="mcp">MCP Servers</option>
             <option value="agents">Agents</option>
+            <option value="docs">Docs & References</option>
+            <option value="tools">Tools</option>
           </select>
         </div>
         <div style="flex:0 0 auto; padding-bottom:2px">
@@ -158,6 +165,8 @@
             <option value="workflows">Workflows</option>
             <option value="mcpservers">MCP Servers</option>
             <option value="agents">Agents</option>
+            <option value="docs">Docs</option>
+            <option value="tools">Tools</option>
             <option value="all">All catalogs</option>
             <option value="advice">Full advice (all + guidance)</option>
           </select>
@@ -425,6 +434,7 @@
           <option value="skills">Skills</option>
           <option value="mcp">MCP Servers</option>
           <option value="agents">Agents</option>
+          <option value="docs">Docs & References</option>
         </select>
         <select id="srcEnabledFilter" onchange="loadSources()">
           <option value="">Any status</option>
@@ -456,6 +466,7 @@
               <option value="skills">Skills</option>
               <option value="mcp">MCP Servers</option>
               <option value="agents">Agents</option>
+              <option value="docs">Docs & References</option>
             </select>
             <div style="margin-top:10px"><button class="btn" onclick="addSourceManual()">Add Source</button></div>
           </div>
@@ -485,6 +496,55 @@
     </div>
   </section>
 
+  <!-- TOOLS -->
+  <section class="tab" id="tab-tools">
+    <div class="panel">
+      <h2>Free & Open-Source Tools <span style="font-weight:400;font-size:12px;color:var(--muted)">- tools that power the skills in this catalog, with source links</span></h2>
+      <div class="toolbar">
+        <input id="tlSearch" placeholder="Search tools (name / description / skill)..." oninput="debouncedTools()">
+        <select id="tlCat" onchange="loadTools()"><option value="">All categories</option></select>
+        <button class="btn ghost" onclick="loadTools()">Refresh</button>
+        <span id="tlCount" style="color:var(--muted);font-size:12px"></span>
+      </div>
+      <details style="margin:12px 0; border:1px solid var(--border); border-radius:10px; padding:10px 14px; background:var(--panel2)">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px;font-weight:600">＋ Add Tool (manual)</summary>
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label>Name</label>
+            <input id="tlName" placeholder="e.g. Playwright">
+            <label>Category</label>
+            <input id="tlCat2" placeholder="e.g. testing, devops, data, security">
+            <label>License</label>
+            <input id="tlLicense" placeholder="e.g. MIT, Apache-2.0">
+          </div>
+          <div>
+            <label>Description</label>
+            <textarea id="tlDesc" rows="2" placeholder="What it does and when to use it"></textarea>
+            <label>Source URL</label>
+            <input id="tlUrl" placeholder="https://github.com/... or https://site.com">
+            <label>Related skill (optional)</label>
+            <input id="tlSkill" placeholder="e.g. e2e-testing">
+            <div style="margin-top:10px"><button class="btn" onclick="addToolManual()">Add Tool</button></div>
+          </div>
+        </div>
+      </details>
+      <div style="overflow:auto; max-height:58vh">
+        <table id="tlTable">
+          <thead><tr>
+            <th class="sortable" data-key="name" style="width:150px">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="category" style="width:110px">Category <span class="caret"></span></th>
+            <th class="sortable" data-key="skill" style="width:160px">Related Skill <span class="caret"></span></th>
+            <th class="sortable" data-key="license" style="width:110px">License <span class="caret"></span></th>
+            <th>Description</th>
+            <th style="width:70px">Source</th>
+            <th style="width:60px"></th>
+          </tr></thead>
+          <tbody><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- QUERY -->
   <section class="tab" id="tab-query">
     <div class="panel">
@@ -499,6 +559,8 @@
             <option value="workflows">Workflows</option>
             <option value="mcpservers">MCP Servers</option>
             <option value="agents">Agents</option>
+            <option value="docs">Docs</option>
+            <option value="tools">Tools</option>
             <option value="all">All catalogs</option>
             <option value="advice">Full advice (all + guidance)</option>
           </select>
@@ -531,6 +593,8 @@
               <option value="workflows">Workflows</option>
               <option value="mcpservers">MCP Servers</option>
               <option value="agents">Agents</option>
+              <option value="docs">Docs</option>
+              <option value="tools">Tools</option>
               <option value="browse">Browse / Info</option>
               <option value="admin">Admin / Sync</option>
             </select>
@@ -601,6 +665,8 @@
             <option value="workflows">Workflows</option>
             <option value="mcpservers">MCP Servers</option>
             <option value="agents">Agents</option>
+            <option value="docs">Docs</option>
+            <option value="tools">Tools</option>
             <option value="admin">Admin</option>
             <option value="help">Help</option>
           </select>
@@ -645,23 +711,23 @@
     <div class="grid2">
       <div class="panel">
         <h2>MCP Server <button class="btn ghost sm" style="float:right" onclick="loadHealth(true)">Refresh</button></h2>
-        <div id="hMcp" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <div id="hMcp"><div class="loading-msg"><span class="spin"></span>Loading MCP server info...</div></div>
       </div>
       <div class="panel">
         <h2>Services</h2>
-        <div id="hServices" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <div id="hServices"><div class="loading-msg"><span class="spin"></span>Loading services...</div></div>
         <h2 style="margin-top:16px">Live research</h2>
-        <div id="hResearch" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <div id="hResearch"><div class="loading-msg"><span class="spin"></span>Loading research status...</div></div>
       </div>
     </div>
     <div class="grid2">
       <div class="panel">
         <h2>System</h2>
-        <div id="hSystem" style="color:var(--muted); font-size:13px; line-height:1.9"></div>
+        <div id="hSystem"><div class="loading-msg"><span class="spin"></span>Loading system info...</div></div>
       </div>
       <div class="panel">
         <h2>Errors (last 24h)</h2>
-        <div id="hErrors" style="color:var(--muted); font-size:12.5px; line-height:1.8; max-height:260px; overflow:auto"></div>
+        <div id="hErrors"><div class="loading-msg"><span class="spin"></span>Loading errors...</div></div>
       </div>
     </div>
   </section>
@@ -674,6 +740,51 @@
         <button class="btn ghost sm" onclick="clearView()">Clear view</button>
       </div>
       <div id="events"></div>
+    </div>
+  </section>
+
+  <!-- INCIDENTS (admin continual-improvement - NOT for user agents) -->
+  <section class="tab" id="tab-incidents">
+    <div class="cards">
+      <div class="card accent"><div class="label">Total Incidents</div><div class="value" id="incTotal">-</div><div class="sub">all time</div></div>
+      <div class="card"><div class="label">Open</div><div class="value" id="incOpen">-</div><div class="sub">needs action</div></div>
+      <div class="card green"><div class="label">Resolved</div><div class="value" id="incResolved">-</div><div class="sub">closed</div></div>
+      <div class="card violet"><div class="label">High Severity</div><div class="value" id="incHigh">-</div><div class="sub">priority</div></div>
+      <div class="card"><div class="label">Last Analysis</div><div class="value" id="incLast">-</div><div class="sub" id="incLastSub"></div></div>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <h2 style="margin:0;font-size:15px">Incident Register <span style="font-weight:400;font-size:12px;color:var(--muted)">- internal continual improvement of the MCP server (admin only, not for user agents)</span></h2>
+        <div class="spacer"></div>
+        <select id="incStatus" onchange="loadIncidents()">
+          <option value="">Any status</option>
+          <option value="open">Open</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <select id="incSeverity" onchange="loadIncidents()">
+          <option value="">Any severity</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <button class="btn" id="incAnalyzeBtn" onclick="runIncidentAnalysis()">Analyze Daily Activity</button>
+        <button class="btn ghost" onclick="addIncidentManual()">＋ Add Incident</button>
+      </div>
+      <div id="incAnalyzeStatus" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
+      <div style="overflow:auto; max-height:62vh; margin-top:8px">
+        <table id="incTable">
+          <thead><tr>
+            <th style="width:110px">Time</th>
+            <th style="width:80px">Severity</th>
+            <th style="width:220px">Title</th>
+            <th>Problem</th>
+            <th style="width:80px">Status</th>
+            <th style="width:100px">Count</th>
+            <th style="width:140px"></th>
+          </tr></thead>
+          <tbody><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </section>
 </main>
@@ -720,11 +831,13 @@ function switchTab(name) {
   if (name === "mcpservers") { loadCatalogFilters("mcpservers"); loadCatalog("mcpservers"); }
   if (name === "agents") { loadCatalogFilters("agents"); loadCatalog("agents"); }
   if (name === "sources") { loadSourceTypes(); loadSources(); }
+  if (name === "tools") { loadToolCats(); loadTools(); }
   if (name === "query") loadToolRunner();
   if (name === "mcp") loadMcpInfo();
   if (name === "stats") loadStats();
   if (name === "health") loadHealth();
   if (name === "events") renderEvents();
+  if (name === "incidents") { loadIncidents(); loadIncidentStatus(); }
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
@@ -824,7 +937,7 @@ function sortSkills() {
     if (va > vb) return 1 * mul;
     return 0;
   });
-  document.querySelectorAll("th.sortable").forEach(th => {
+  document.querySelectorAll("#skillsTable th.sortable").forEach(th => {
     th.classList.toggle("active", th.dataset.key === key);
     th.classList.toggle("asc", th.dataset.key === key && dir === "asc");
     th.classList.toggle("desc", th.dataset.key === key && dir === "desc");
@@ -852,7 +965,7 @@ async function loadSkills() {
     renderSkills();
   } catch (e) { toast("load failed: " + e.message, "error"); }
 }
-document.querySelectorAll("th.sortable").forEach(th => {
+document.querySelectorAll("#skillsTable th.sortable").forEach(th => {
   th.onclick = () => {
     const key = th.dataset.key;
     if (sortState.key === key) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
@@ -984,9 +1097,9 @@ async function runDiscover() {
 function renderDiscoverResult(r) {
   if (r.error) { $("discResults").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(r.error) + "</div>"; return; }
   const added = r.added || [];
-  const mcpFound = r.mcp_found || [], agentFound = r.agent_found || [];
+  const mcpFound = r.mcp_found || [], agentFound = r.agent_found || [], docsFound = r.docs_found || [], toolsFound = r.tools_found || [];
   let html = `<div style="color:var(--muted)">sources checked: <b>${r.sources_checked ?? 0}</b> · candidates: <b>${r.candidates_found ?? 0}</b> · elapsed: <b>${Math.round((r.elapsed_ms || 0) / 1000)}s</b></div>`;
-  const total = added.length + mcpFound.length + agentFound.length;
+  const total = added.length + mcpFound.length + agentFound.length + docsFound.length + toolsFound.length;
   if (total) {
     html += "<div style='margin-top:8px'><b style='color:var(--accent2)'>Added " + total + " new item(s):</b></div>";
     if (added.length) html += "<div style='margin-top:6px;color:var(--accent)'><b>skills:</b></div>" +
@@ -999,6 +1112,8 @@ function renderDiscoverResult(r) {
       </div>`).join("");
     if (mcpFound.length) html += "<div style='margin-top:8px;color:var(--violet)'><b>MCP servers:</b> " + mcpFound.map(esc).join(", ") + "</div>";
     if (agentFound.length) html += "<div style='margin-top:6px;color:var(--warn)'><b>agents / IDEs:</b> " + agentFound.map(esc).join(", ") + "</div>";
+    if (docsFound.length) html += "<div style='margin-top:6px;color:var(--danger)'><b>docs / references:</b> " + docsFound.map(esc).join(", ") + " <span style='color:var(--muted);font-size:11px'>(links added to Sources → Docs)</span></div>";
+    if (toolsFound.length) html += "<div style='margin-top:6px;color:var(--accent)'><b>tools:</b> " + toolsFound.map(esc).join(", ") + " <span style='color:var(--muted);font-size:11px'>(links added to Tools tab)</span></div>";
   } else {
     html += "<div style='margin-top:8px;color:var(--warn)'>Nothing new found for this purpose - everything relevant is already in the catalog (dedupe active).</div>";
   }
@@ -1037,32 +1152,12 @@ async function runOverviewQuery() {
         </div>
       </div>`;
     if (catalog === "advice") {
-      const a = r.results || {};
-      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
-      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
-      const adv = a.advice || {};
-      const rec = adv.recommended || {};
-      let html = `<div style="color:var(--muted)">full advice · ${Math.round(r.elapsed_ms / 1000)}s · intent: <b>${esc(a.intent || "")}</b></div>`;
-      if (adv.summary) html += `<div style="margin-top:8px;padding:10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06)"><b style="color:var(--accent2)">Advice:</b> ${esc(adv.summary)}</div>`;
-      const pickLine = [];
-      if ((rec.skills || []).length) pickLine.push("skills: " + rec.skills.map(esc).join(", "));
-      if (rec.workflow) pickLine.push("workflow: <b>" + esc(rec.workflow) + "</b>");
-      if (rec.mcpserver) pickLine.push("mcp server: <b>" + esc(rec.mcpserver) + "</b>");
-      if (rec.agent) pickLine.push("agent: <b>" + esc(rec.agent) + "</b>");
-      if (pickLine.length) html += `<div style="margin-top:6px;font-size:13px">recommended → ${pickLine.join(" · ")}</div>`;
-      if ((adv.steps || []).length) html += "<div style='margin-top:8px'><b>steps:</b><ol style='margin:4px 0 0 18px;font-size:12px;line-height:1.7'>" + adv.steps.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol></div>";
-      if ((adv.cautions || []).length) html += "<div style='margin-top:6px;color:var(--warn);font-size:12px'>cautions: " + adv.cautions.map(esc).join(" · ") + "</div>";
-      for (const kind of ["skills", "workflows", "mcpservers", "agents"]) {
-        const items = (a.categories && a.categories[kind]) || [];
-        html += `<h3 style="margin:14px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
-          (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
-      }
-      $("ovResults").innerHTML = html;
+      await runAdvicePolling("ovResults", task, limit);
     } else if (catalog === "all") {
-      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
-      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
+      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.14)", tools: "rgba(56,189,248,.12)" };
+      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents", docs: "Docs & References", tools: "Tools" };
       let html = `<div style="color:var(--muted)">all catalogs · ${Math.round(r.elapsed_ms / 1000)}s</div>`;
-      for (const kind of ["skills", "workflows", "mcpservers", "agents"]) {
+      for (const kind of ["skills", "workflows", "mcpservers", "agents", "docs", "tools"]) {
         const items = (r.results && r.results[kind]) || [];
         html += `<h3 style="margin:12px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
           (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
@@ -1076,6 +1171,147 @@ async function runOverviewQuery() {
     }
   } catch (e) { $("ovResults").innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; }
   finally { btn.disabled = false; btn.textContent = "Run"; }
+}
+
+/* ---------- shared full-advice rendering + async polling ---------- */
+const ADVICE_KINDS = ["skills", "workflows", "mcpservers", "agents", "docs", "tools"];
+const ADVICE_LABELS = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents", docs: "Docs & References", tools: "Tools" };
+const ADVICE_COLORS = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.14)", tools: "rgba(56,189,248,.12)" };
+function renderAdvice(container, r) {
+  const a = r.results || {};
+  const adv = a.advice || {};
+  const rec = adv.recommended || {};
+  const render = (s, i, color) => {
+    const refs = (s.references || []).filter(r => r.type !== "catalog_file").slice(0, 2)
+      .map(r => r.url ? `<a href="${esc(r.url)}" target="_blank" style="color:var(--accent);font-size:11px">${esc(r.type)}</a>` : "").join(" · ");
+    return `
+    <div class="result">
+      <div class="rank">${i + 1}</div>
+      <div style="flex:1">
+        <span class="rname">${esc(s.name)}</span>
+        <span class="rcat">${esc(s.catalog || s.category || "")}</span>
+        <span class="tag ${s.ranking === 'llm' ? 'llm' : 'vector'}" style="background:${color || 'rgba(79,140,255,.15)'}">${s.ranking || ""}</span>
+        ${s.engines ? `<span class="tag vector" style="background:rgba(167,139,250,.12);color:var(--violet)">${esc(s.engines.join("+"))}</span>` : ""}
+        ${s.llm_reason ? `<div class="rdesc" style="color:var(--accent2);margin-top:3px">llm: ${esc(s.llm_reason.slice(0, 120))}</div>` : ""}
+        <div class="rdesc">${esc((s.description || "").slice(0, 180))}</div>
+        ${s.install ? `<div class="rdesc" style="color:var(--muted);font-size:11px">install: ${esc(s.install.slice(0, 80))}</div>` : ""}
+        ${refs ? `<div class="rdesc" style="color:var(--muted);font-size:11px">refs: ${refs}</div>` : ""}
+      </div>
+    </div>`;
+  };
+  let html = `<div style="color:var(--muted)">full advice · ${Math.round((r.elapsed_ms || 0) / 1000)}s · intent: <b>${esc(a.intent || "")}</b></div>`;
+  if (adv.summary) html += `<div style="margin-top:8px;padding:10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06)"><b style="color:var(--accent2)">Advice:</b> ${esc(adv.summary)}</div>`;
+  if (adv.how_to_read && Object.values(adv.how_to_read).some(v => v && v.length)) {
+    const hints = Object.entries(adv.how_to_read).filter(([, v]) => v && v.length)
+      .map(([k, v]) => `${k}: <code>${esc(v.join("</code>, <code>"))}</code>`).join("<br>");
+    html += `<div style="margin-top:6px;padding:8px 10px;border:1px solid rgba(79,140,255,.3);border-radius:8px;background:rgba(79,140,255,.06);font-size:12px"><b style="color:var(--accent)">Read full details (call these MCP tools):</b><br>${hints}</div>`;
+  }
+  const pickLine = [];
+  if ((rec.skills || []).length) pickLine.push("skills: " + rec.skills.map(esc).join(", "));
+  if (rec.workflow) pickLine.push("workflow: <b>" + esc(rec.workflow) + "</b>");
+  if (rec.mcpserver) pickLine.push("mcp server: <b>" + esc(rec.mcpserver) + "</b>");
+  if (rec.agent) pickLine.push("agent: <b>" + esc(rec.agent) + "</b>");
+  if ((rec.docs || []).length) pickLine.push("docs: " + rec.docs.map(esc).join(", "));
+  if ((rec.tools || []).length) pickLine.push("tools: " + rec.tools.map(esc).join(", "));
+  if (pickLine.length) html += `<div style="margin-top:6px;font-size:13px">recommended → ${pickLine.join(" · ")}</div>`;
+  if ((adv.steps || []).length) html += "<div style='margin-top:8px'><b>steps:</b><ol style='margin:4px 0 0 18px;font-size:12px;line-height:1.7'>" + adv.steps.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol></div>";
+  if ((adv.cautions || []).length) html += "<div style='margin-top:6px;color:var(--warn);font-size:12px'>cautions: " + adv.cautions.map(esc).join(" · ") + "</div>";
+  for (const kind of ADVICE_KINDS) {
+    const items = (a.categories && a.categories[kind]) || [];
+    html += `<h3 style="margin:14px 0 6px;font-size:13px">${ADVICE_LABELS[kind]} (${items.length})</h3>` +
+      (items.length ? items.map((s, i) => render(s, i + 1, ADVICE_COLORS[kind])).join("") : '<div class="empty">none</div>');
+  }
+  $(container).innerHTML = html;
+}
+async function runAdvicePolling(container, task, limit) {
+  let q;
+  try {
+    q = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit, mode: "combined", catalog: "advice" }) });
+  } catch (e) { $(container).innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; return; }
+  const started = Date.now();
+  let st = null;
+  while (true) {
+    await new Promise(r => setTimeout(r, 3000));
+    st = await api("/api/query/advice/" + q.task_id).catch(() => null);
+    if (!st) { $(container).innerHTML = '<div class="empty" style="color:var(--warn)">advice task lost (dashboard restarted?) - retry</div>'; return; }
+    if (st.done) break;
+    $(container).innerHTML = `<div class="empty">Full advice running... <b>${Math.round((Date.now() - started) / 1000)}s</b> · ${esc(st.phase || "working")} (DeepSeek LLM steps take ~15-30s each)</div>`;
+  }
+  if (st.error) { $(container).innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(st.error) + "</div>"; return; }
+  renderAdvice(container, { results: st.result, elapsed_ms: st.elapsed_ms || 0 });
+}
+
+/* ---------- tools tab (free / open-source tools per skill) ---------- */
+let allTools = [], tlSort = { key: "name", dir: "asc" }, tlTimer;
+function debouncedTools() { clearTimeout(tlTimer); tlTimer = setTimeout(loadTools, 250); }
+async function loadToolCats() {
+  try {
+    const cats = await api("/api/tools/categories");
+    const sel = $("tlCat");
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">All categories</option>' + cats.map(c => `<option>${esc(c)}</option>`).join("");
+    sel.value = cur;
+  } catch (e) { /* ignore */ }
+}
+async function loadTools() {
+  const q = encodeURIComponent($("tlSearch").value.trim());
+  const cat = encodeURIComponent($("tlCat").value);
+  try {
+    allTools = await api(`/api/tools?q=${q}&category=${cat}`);
+    renderTools();
+  } catch (e) { toast("load tools failed: " + e.message, "error"); }
+}
+function renderTools() {
+  $("tlCount").textContent = allTools.length + " tools";
+  const tb = $("tlTable").querySelector("tbody");
+  if (!allTools.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">No tools match</td></tr>'; return; }
+  const mul = tlSort.dir === "asc" ? 1 : -1;
+  allTools.sort((a, b) => {
+    let va = a[tlSort.key], vb = b[tlSort.key];
+    va = (va == null ? "" : String(va)).toLowerCase(); vb = (vb == null ? "" : String(vb)).toLowerCase();
+    return va < vb ? -1 * mul : va > vb ? 1 * mul : 0;
+  });
+  document.querySelectorAll("#tlTable th.sortable").forEach(th => {
+    th.classList.toggle("active", th.dataset.key === tlSort.key);
+    th.classList.toggle("asc", th.dataset.key === tlSort.key && tlSort.dir === "asc");
+    th.classList.toggle("desc", th.dataset.key === tlSort.key && tlSort.dir === "desc");
+  });
+  tb.innerHTML = allTools.map(t => `
+    <tr>
+      <td><span class="name">${esc(t.name)}</span></td>
+      <td><span class="cat">${esc(t.category || "")}</span></td>
+      <td class="desc" style="color:var(--violet);font-size:12px">${esc(t.skill || "")}</td>
+      <td class="desc" style="color:var(--muted);font-size:12px">${esc(t.license || "")}</td>
+      <td class="desc">${esc((t.description || "").slice(0, 140))}</td>
+      <td><a href="${esc(t.url || "")}" target="_blank" style="color:var(--accent);font-size:12px">link</a></td>
+      <td><button class="btn danger sm" onclick="delTool('${esc(t.name)}')">Del</button></td>
+    </tr>`).join("");
+}
+document.querySelectorAll("#tlTable th.sortable").forEach(th => {
+  th.onclick = () => {
+    if (tlSort.key === th.dataset.key) tlSort.dir = tlSort.dir === "asc" ? "desc" : "asc";
+    else tlSort = { key: th.dataset.key, dir: "asc" };
+    renderTools();
+  };
+});
+async function addToolManual() {
+  const name = $("tlName").value.trim(), url = $("tlUrl").value.trim();
+  if (!name || !url) { toast("name and url required", "error"); return; }
+  try {
+    const r = await api("/api/tools", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, url, description: $("tlDesc").value.trim(), category: $("tlCat2").value.trim() || "other",
+        license: $("tlLicense").value.trim(), skill: $("tlSkill").value.trim() }) });
+    if (r.added) { toast(`Tool added: ${r.name}`); ["tlName", "tlUrl", "tlDesc", "tlCat2", "tlLicense", "tlSkill"].forEach(i => $(i).value = ""); loadTools(); loadToolCats(); }
+    else toast(r.error || "failed", "error");
+  } catch (e) { toast(e.message, "error"); }
+}
+async function delTool(name) {
+  if (!confirm("Delete tool '" + name + "'?")) return;
+  try {
+    await api("/api/tools/" + encodeURIComponent(name), { method: "DELETE" });
+    toast("Tool removed");
+    loadTools(); loadToolCats();
+  } catch (e) { toast(e.message, "error"); }
 }
 
 /* ---------- query ---------- */
@@ -1096,6 +1332,8 @@ const TOOL_EXAMPLES = {
   "get_agents_batch": '{"tasks": ["video editing", "email automation"], "limit": 2}',
   "get_mcpservers_combined": '{"task": "web scraping", "limit": 3}',
   "get_full_advice": '{"requirement": "build a stripe checkout page with analytics dashboard", "limit": 3}',
+  "get_related_docs": '{"task": "chromadb vector search", "limit": 3}',
+  "get_docs_combined": '{"task": "mcp protocol specification", "limit": 3}',
   "sync_workflows": "{}",
   "sync_mcpservers": "{}",
   "sync_agents": "{}",
@@ -1125,6 +1363,8 @@ function trGroupOf(name) {
   if (name.startsWith("get_workflows_")) return "workflows";
   if (name.startsWith("get_mcpservers_") || name === "search_mcp_servers") return "mcpservers";
   if (name.startsWith("get_agents_") || name === "search_agents") return "agents";
+  if (name.startsWith("get_docs_") || name === "get_related_docs") return "docs";
+  if (name.startsWith("get_tools_") || name === "search_tools") return "tools";
   if (name.startsWith("add_") || name.startsWith("create_") || name.startsWith("sync_")) return "admin";
   return "browse";
 }
@@ -1275,8 +1515,10 @@ async function runQuery() {
   $("qResults").innerHTML = '<div class="empty">' + (catalog === "advice" ? "Preprocessing + combined search on all catalogs (30-90s)..." : (catalog === "skills" && mode !== "vector" ? "Asking DeepSeek (10-30s)..." : "Searching...")) + "</div>";
   try {
     const r = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit, mode, catalog }) });
-    const meta = catalog === "all" ? `· all catalogs · ${Math.round(r.elapsed_ms / 1000)}s` : (catalog === "skills" ? `· ${r.mode} · ${r.elapsed_ms / 1000}s` : `· ${catalog} · ${r.elapsed_ms}ms`);
-    $("qMeta").textContent = meta;
+    if (catalog !== "advice") {
+      const meta = catalog === "all" ? `· all catalogs · ${Math.round(r.elapsed_ms / 1000)}s` : (catalog === "skills" ? `· ${r.mode} · ${r.elapsed_ms / 1000}s` : `· ${catalog} · ${r.elapsed_ms}ms`);
+      $("qMeta").textContent = meta;
+    }
     const render = (s, i, color) => `
       <div class="result">
         <div class="rank">${i + 1}</div>
@@ -1291,32 +1533,12 @@ async function runQuery() {
         </div>
       </div>`;
     if (catalog === "advice") {
-      const a = r.results || {};
-      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
-      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
-      const adv = a.advice || {};
-      const rec = adv.recommended || {};
-      let html = `<div style="color:var(--muted)">full advice · intent: <b>${esc(a.intent || "")}</b></div>`;
-      if (adv.summary) html += `<div style="margin-top:8px;padding:10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06)"><b style="color:var(--accent2)">Advice:</b> ${esc(adv.summary)}</div>`;
-      const pickLine = [];
-      if ((rec.skills || []).length) pickLine.push("skills: " + rec.skills.map(esc).join(", "));
-      if (rec.workflow) pickLine.push("workflow: <b>" + esc(rec.workflow) + "</b>");
-      if (rec.mcpserver) pickLine.push("mcp server: <b>" + esc(rec.mcpserver) + "</b>");
-      if (rec.agent) pickLine.push("agent: <b>" + esc(rec.agent) + "</b>");
-      if (pickLine.length) html += `<div style="margin-top:6px;font-size:13px">recommended → ${pickLine.join(" · ")}</div>`;
-      if ((adv.steps || []).length) html += "<div style='margin-top:8px'><b>steps:</b><ol style='margin:4px 0 0 18px;font-size:12px;line-height:1.7'>" + adv.steps.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol></div>";
-      if ((adv.cautions || []).length) html += "<div style='margin-top:6px;color:var(--warn);font-size:12px'>cautions: " + adv.cautions.map(esc).join(" · ") + "</div>";
-      for (const kind of ["skills", "workflows", "mcpservers", "agents"]) {
-        const items = (a.categories && a.categories[kind]) || [];
-        html += `<h3 style="margin:14px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
-          (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
-      }
-      $("qResults").innerHTML = html;
+      await runAdvicePolling("qResults", task, limit);
     } else if (catalog === "all") {
-      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
-      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents" };
+      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.14)", tools: "rgba(56,189,248,.12)" };
+      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents", docs: "Docs & References", tools: "Tools" };
       let html = "";
-      for (const kind of ["skills", "workflows", "mcpservers", "agents"]) {
+      for (const kind of ["skills", "workflows", "mcpservers", "agents", "docs", "tools"]) {
         const items = (r.results && r.results[kind]) || [];
         html += `<h3 style="margin:12px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
           (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
@@ -1366,8 +1588,8 @@ function renderSources() {
   $("srcCount").textContent = allSources.length + " sources";
   if (!allSources.length) { tb.innerHTML = '<tr><td colspan="8" class="empty">No sources match</td></tr>'; return; }
   sortSources();
-  const purposeColors = { skills: "rgba(79,140,255,.15)", mcp: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)" };
-  const purposeColor = { skills: "var(--accent)", mcp: "var(--violet)", agents: "var(--warn)" };
+  const purposeColors = { skills: "rgba(79,140,255,.15)", mcp: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.12)" };
+  const purposeColor = { skills: "var(--accent)", mcp: "var(--violet)", agents: "var(--warn)", docs: "var(--danger)" };
   tb.innerHTML = allSources.map(s => {
     const p = s.purpose || "skills";
     return `<tr>
@@ -1438,7 +1660,6 @@ const CATALOG_SPEC = {
     api: "/api/workflows", countEl: "wfCount", table: "wfTable",
     filters: { q: "wfSearch", category: "wfCat" },
     cols: [
-      { key: "name", label: "Name" },
       { key: "category", label: "Category" },
       { key: "steps", label: "Steps", fmt: v => Array.isArray(v) ? v.length : 0 },
       { key: "description", label: "Description" },
@@ -1450,7 +1671,6 @@ const CATALOG_SPEC = {
     api: "/api/mcpservers", countEl: "mcpCount", table: "mcpTable",
     filters: { q: "mcpSearch", platform: "mcpPlatform", ide: "mcpIde", category: "mcpCat" },
     cols: [
-      { key: "name", label: "Name" },
       { key: "category", label: "Category" },
       { key: "platforms", label: "Platforms", fmt: v => (v || []).join(", ") },
       { key: "ides", label: "IDEs", fmt: v => (v || []).join(", ") },
@@ -1464,7 +1684,6 @@ const CATALOG_SPEC = {
     api: "/api/agents", countEl: "agCount", table: "agTable",
     filters: { q: "agSearch", usage_area: "agUsage", platform: "agPlatform", category: "agCat" },
     cols: [
-      { key: "name", label: "Name" },
       { key: "category", label: "Category" },
       { key: "usage_areas", label: "Usage Areas", fmt: v => (v || []).join(", ") },
       { key: "platforms", label: "Platforms", fmt: v => (v || []).join(", ") },
@@ -1524,7 +1743,7 @@ function renderCatalog(kind) {
   const items = catalogData[kind] || [];
   $(spec.countEl).textContent = items.length + " " + kind;
   const tb = $(spec.table).querySelector("tbody");
-  if (!items.length) { tb.innerHTML = '<tr><td colspan="' + (spec.cols.length + 1) + '" class="empty">No items</td></tr>'; return; }
+  if (!items.length) { tb.innerHTML = '<tr><td colspan="' + (spec.cols.length + 2) + '" class="empty">No items</td></tr>'; return; }
   const sort = catalogSort[kind] || (catalogSort[kind] = { ...spec.sortDefaults });
   const mul = sort.dir === "asc" ? 1 : -1;
   items.sort((a, b) => {
@@ -1562,7 +1781,7 @@ function renderCatalog(kind) {
 document.querySelectorAll("#wfTable th.sortable, #mcpTable th.sortable, #agTable th.sortable").forEach(th => {
   th.onclick = () => {
     const kind = th.closest("table").id === "wfTable" ? "workflows" : th.closest("table").id === "mcpTable" ? "mcpservers" : "agents";
-    const sort = catalogSort[kind] || (catalogSort[kind] = { ...CATALOG_SPEC[kind].sortDefaults });
+    let sort = catalogSort[kind] || (catalogSort[kind] = { ...CATALOG_SPEC[kind].sortDefaults });
     if (sort.key === th.dataset.key) sort.dir = sort.dir === "asc" ? "desc" : "asc";
     else sort = catalogSort[kind] = { key: th.dataset.key, dir: "asc" };
     renderCatalog(kind);
@@ -1706,6 +1925,8 @@ function toolGroup(name) {
   if (name.includes("workflow")) return "workflows";
   if (name.includes("mcp_server") || name.includes("mcpservers")) return "mcpservers";
   if (name.includes("agent")) return "agents";
+  if (name.startsWith("get_docs_") || name === "get_related_docs") return "docs";
+  if (name.startsWith("get_tools_") || name === "search_tools") return "tools";
   if (name === "get_help") return "help";
   return "admin";
 }
@@ -1843,6 +2064,8 @@ async function copyConfig(key) {
 
 /* ---------- health tab ---------- */
 async function loadHealth(force) {
+  const spinPanel = (id) => { const el = $(id); if (el) el.innerHTML = '<div class="loading-msg"><span class="spin"></span>Loading...</div>'; };
+  ["hMcp", "hServices", "hResearch", "hSystem", "hErrors"].forEach(spinPanel);
   try {
     const h = await api("/api/health");
     const probe = h.mcp_server.stdio_probe || {};
@@ -1970,6 +2193,113 @@ async function initEvents() {
 }
 function togglePause() { paused = !paused; $("pauseBtn").textContent = paused ? "Resume" : "Pause"; }
 function clearView() { $("events").innerHTML = ""; eventCount = 0; }
+
+/* ---------- incidents tab (admin continual improvement) ---------- */
+let allIncidents = [];
+async function loadIncidents() {
+  const status = encodeURIComponent($("incStatus").value);
+  const severity = encodeURIComponent($("incSeverity").value);
+  try {
+    allIncidents = await api(`/api/incidents?status=${status}&severity=${severity}`);
+    const tb = $("incTable").querySelector("tbody");
+    if (!allIncidents.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">No incidents yet - run "Analyze Daily Activity"</td></tr>'; }
+    else tb.innerHTML = allIncidents.map(i => `
+      <tr>
+        <td class="desc" style="color:var(--muted);font-size:12px">${fmtTime(i.t)}</td>
+        <td><span class="cat" style="${i.severity === 'high' ? 'color:var(--danger);border-color:rgba(248,113,113,.4)' : i.severity === 'low' ? 'color:var(--accent2);border-color:rgba(110,231,183,.4)' : 'color:var(--warn);border-color:rgba(251,191,36,.4)'}">${esc(i.severity)}</span></td>
+        <td><span class="name" onclick="viewIncident('${esc(i.id)}')">${esc(i.title)}</span></td>
+        <td class="desc">${esc((i.problem || "").slice(0, 90))}</td>
+        <td><span class="cat" style="${i.status === 'open' ? 'color:var(--warn)' : 'color:var(--accent2)'}">${esc(i.status)}</span></td>
+        <td class="desc" style="color:var(--muted);font-size:12px">${i.count ?? 1}${i.kind ? " · " + esc(i.kind) : ""}</td>
+        <td>
+          <button class="btn ghost sm" onclick="viewIncident('${esc(i.id)}')">View</button>
+          ${i.status === "open" ? `<button class="btn ghost sm" onclick="resolveIncident('${esc(i.id)}')">Resolve</button>` : ""}
+        </td>
+      </tr>`).join("");
+    loadIncidentStatus();
+  } catch (e) { toast("load incidents failed: " + e.message, "error"); }
+}
+async function loadIncidentStatus() {
+  try {
+    const s = await api("/api/incidents/status");
+    $("incTotal").textContent = s.total;
+    $("incOpen").textContent = s.open;
+    $("incResolved").textContent = s.resolved;
+    $("incHigh").textContent = s.high;
+    $("incLast").textContent = s.last_analyze ? fmtTime(s.last_analyze) : "never";
+    $("incLastSub").textContent = s.analyzing ? "analyzing now..." : "run Analyze Daily Activity";
+    if (s.analyzing) { $("incAnalyzeBtn").disabled = true; $("incAnalyzeBtn").textContent = "Analyzing..."; }
+    else { $("incAnalyzeBtn").disabled = false; $("incAnalyzeBtn").textContent = "Analyze Daily Activity"; }
+    if (s.last_result && s.last_result.created !== undefined && !s.analyzing) {
+      $("incAnalyzeStatus").innerHTML = s.last_result.error
+        ? `<span style="color:var(--danger)">last analysis failed: ${esc(s.last_result.error)}</span>`
+        : `last analysis: <b>${s.last_result.problems_found}</b> problem patterns found, <b>${s.last_result.created.length}</b> new incident(s), ${s.last_result.scanned_events} events scanned`;
+    }
+  } catch (e) { /* ignore */ }
+}
+async function runIncidentAnalysis() {
+  const btn = $("incAnalyzeBtn");
+  btn.disabled = true; btn.textContent = "Analyzing...";
+  $("incAnalyzeStatus").innerHTML = '<span class="loading-msg"><span class="spin"></span>Scanning daily activity, investigating problems, researching remediation + workarounds (30-90s)...</span>';
+  try {
+    await api("/api/incidents/analyze", { method: "POST" });
+    const started = Date.now();
+    while (true) {
+      await new Promise(r => setTimeout(r, 3000));
+      const s = await api("/api/incidents/status");
+      if (!s.analyzing) {
+        $("incAnalyzeStatus").innerHTML = s.last_result && s.last_result.created !== undefined
+          ? (s.last_result.error
+              ? `<span style="color:var(--danger)">analysis failed: ${esc(s.last_result.error)}</span>`
+              : `done in ${Math.round((Date.now() - started) / 1000)}s: <b>${s.last_result.problems_found}</b> patterns, <b>${s.last_result.created.length}</b> new incidents`)
+          : "done";
+        break;
+      }
+    }
+    loadIncidents();
+  } catch (e) { $("incAnalyzeStatus").innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
+  btn.disabled = false; btn.textContent = "Analyze Daily Activity";
+}
+async function addIncidentManual() {
+  const title = prompt("Incident title (or problem description):");
+  if (!title) return;
+  try {
+    await api("/api/incidents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, severity: "medium" }) });
+    toast("Incident added");
+    loadIncidents();
+  } catch (e) { toast("add failed: " + e.message, "error"); }
+}
+async function viewIncident(id) {
+  const inc = allIncidents.find(i => i.id === id) || (await api("/api/incidents")).find(i => i.id === id);
+  if (!inc) return;
+  $("modalDeleteBtn").style.display = "none";
+  $("modalTitle").textContent = inc.title + `  <span style="color:${inc.severity === 'high' ? 'var(--danger)' : inc.severity === 'low' ? 'var(--accent2)' : 'var(--warn)'};font-size:12px">${esc(inc.severity)} · ${esc(inc.status)}</span>`;
+  $("modalBody").innerHTML = `
+    <p style="color:var(--muted);font-size:12px">${fmtTime(inc.t)} · ${esc(inc.category || "other")} · source: <b>${esc(inc.source || "?")}</b> · occurrences: <b>${inc.count ?? 1}</b> (kind: ${esc(inc.kind || "?")})</p>
+    <h3 style="margin-top:10px;font-size:13px">Problem</h3>
+    <p style="font-size:13px">${esc(inc.problem || "")}</p>
+    <h3 style="margin-top:10px;font-size:13px">Investigation</h3>
+    <p style="color:var(--muted);font-size:13px">${esc(inc.investigation || "n/a")}</p>
+    <h3 style="margin-top:10px;font-size:13px;color:var(--accent2)">Workaround (do this now)</h3>
+    <p style="font-size:13px">${esc(inc.workaround || "n/a")}</p>
+    <h3 style="margin-top:10px;font-size:13px;color:var(--accent)">Remediation (root cause fix)</h3>
+    <p style="font-size:13px">${esc(inc.remediation || "n/a")}</p>
+    ${inc.resolution ? `<h3 style="margin-top:10px;font-size:13px;color:var(--accent2)">Resolution</h3><p style="font-size:13px">${esc(inc.resolution)}</p>` : ""}
+    <div style="margin-top:12px"><button class="btn ghost sm" onclick="navigator.clipboard.writeText(${JSON.stringify(inc.workaround || "")}).then(()=>toast('Workaround copied'))">Copy workaround</button>
+    <button class="btn ghost sm" onclick="navigator.clipboard.writeText(${JSON.stringify(inc.remediation || "")}).then(()=>toast('Remediation copied'))">Copy remediation</button>
+    ${inc.status === "open" ? `<button class="btn sm" onclick="resolveIncident('${esc(inc.id)}')">Mark Resolved</button>` : ""}</div>`;
+  $("modal").style.display = "block";
+  $("modalBg").style.display = "block";
+}
+async function resolveIncident(id) {
+  const resolution = prompt("Resolution note (optional - defaults to remediation):");
+  try {
+    await api("/api/incidents/" + id + "/resolve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resolution: resolution || "" }) });
+    toast("Incident resolved");
+    closeModal();
+    loadIncidents();
+  } catch (e) { toast("resolve failed: " + e.message, "error"); }
+}
 
 /* ---------- boot ---------- */
 switchTab("overview");

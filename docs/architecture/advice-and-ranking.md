@@ -66,9 +66,9 @@ requirement
 ```
 
 Design notes:
-- **Preprocess** decomposes one requirement into four search intents
-  (how-to knowledge vs reusable plans vs tools-to-connect vs agents-to-run) -
-  a single keyword query cannot span all four catalog languages.
+- **Preprocess** decomposes one requirement into six search intents
+  (how-to knowledge vs reusable plans vs tools-to-connect vs agents-to-run vs
+  docs vs tools) - a single keyword query cannot span all six catalog languages.
 - **Combined per catalog** guarantees both vector recall and LLM semantic
   judgment for every category.
 - **Postprocess** turns raw hits into an actionable plan; its fallback (when

@@ -655,6 +655,232 @@
      "instruction": "Re-run cf-web-perf and Lighthouse on the optimized checkout page. Have the LLM compare before/after metrics, verify that Core Web Vitals pass, check for regressions, and document any remaining performance risks with next-step recommendations."
     }
    ]
+  },
+  {
+   "name": "api-security-review",
+   "category": "security",
+   "description": "Review an API surface for security flaws end-to-end.",
+   "steps": [
+    {
+     "step": "1",
+     "skill": "eng-security-and-hardening",
+     "instruction": "Inventory endpoints and trust boundaries."
+    },
+    {
+     "step": "2",
+     "skill": "sec-api-review",
+     "instruction": "Review auth, authorization and data exposure."
+    },
+    {
+     "step": "3",
+     "skill": "sec-owasp-testing",
+     "instruction": "Run OWASP top-10 checks."
+    },
+    {
+     "step": "4",
+     "skill": "cf-code-review",
+     "instruction": "Fix findings and verify."
+    }
+   ],
+   "keywords": [
+    "security",
+    "api",
+    "review"
+   ]
+  },
+  {
+   "name": "database-migration",
+   "category": "data",
+   "description": "Migrate a database between engines safely.",
+   "steps": [
+    {
+     "step": "1",
+     "skill": "sql-schema-design",
+     "instruction": "Map the schema and types."
+    },
+    {
+     "step": "2",
+     "skill": "eng-test-driven-development",
+     "instruction": "Write verification queries first."
+    },
+    {
+     "step": "3",
+     "skill": "eng-incremental-implementation",
+     "instruction": "Migrate in batches with rollback."
+    }
+   ],
+   "keywords": [
+    "migration",
+    "database",
+    "schema"
+   ]
+  },
+  {
+   "name": "ml-finetune-loop",
+   "category": "ai",
+   "description": "Fine-tune a small model with eval-driven iteration.",
+   "steps": [
+    {
+     "step": "1",
+     "skill": "ml-fine-tuning",
+     "instruction": "Prepare dataset and PEFT config."
+    },
+    {
+     "step": "2",
+     "skill": "ml-model-evaluation",
+     "instruction": "Define metrics and eval set."
+    },
+    {
+     "step": "3",
+     "skill": "eng-test-driven-development",
+     "instruction": "Train-eval loop until target."
+    }
+   ],
+   "keywords": [
+    "ml",
+    "fine-tune",
+    "evaluation"
+   ]
+  },
+  {
+   "name": "incident-response",
+   "category": "operations",
+   "description": "Respond to a production incident systematically.",
+   "steps": [
+    {
+     "step": "1",
+     "skill": "dev-systematic-debugging",
+     "instruction": "Reproduce and isolate."
+    },
+    {
+     "step": "2",
+     "skill": "diagnosing-bugs",
+     "instruction": "Find root cause."
+    },
+    {
+     "step": "3",
+     "skill": "eng-observability-and-instrumentation",
+     "instruction": "Instrument and monitor the fix."
+    }
+   ],
+   "keywords": [
+    "incident",
+    "production",
+    "oncall"
+   ]
+  },
+  {
+   "name": "dependency-upgrade",
+   "category": "maintenance",
+   "description": "Upgrade dependencies safely with changelog review.",
+   "steps": [
+    {
+     "step": "1",
+     "skill": "dependency-doctor",
+     "instruction": "Audit the manifest for footguns."
+    },
+    {
+     "step": "2",
+     "skill": "eng-test-driven-development",
+     "instruction": "Run the full test suite."
+    },
+    {
+     "step": "3",
+     "skill": "eng-deprecation-and-migration",
+     "instruction": "Apply breaking changes incrementally."
+    }
+   ],
+   "keywords": [
+    "dependencies",
+    "upgrade",
+    "changelog"
+   ]
+  },
+  {
+   "name": "api-integration",
+   "category": "integration",
+   "description": "Integrate a third-party API with retries and tests.",
+   "steps": [
+    {
+     "step": "1",
+     "skill": "api-design",
+     "instruction": "Design the client contract."
+    },
+    {
+     "step": "2",
+     "skill": "eng-test-driven-development",
+     "instruction": "Mock-based unit tests first."
+    },
+    {
+     "step": "3",
+     "skill": "eng-observability-and-instrumentation",
+     "instruction": "Add retries, timeouts and logs."
+    }
+   ],
+   "keywords": [
+    "api",
+    "integration",
+    "client"
+   ]
+  },
+  {
+   "name": "frontend-build-release",
+   "category": "frontend",
+   "description": "Ship a frontend feature with design review.",
+   "steps": [
+    {
+     "step": "1",
+     "skill": "cf-frontend-design",
+     "instruction": "Build with design tokens and a11y."
+    },
+    {
+     "step": "2",
+     "skill": "web-accessibility",
+     "instruction": "Run WCAG checks."
+    },
+    {
+     "step": "3",
+     "skill": "web-performance-optimization",
+     "instruction": "Verify Core Web Vitals."
+    },
+    {
+     "step": "4",
+     "skill": "eng-shipping-and-launch",
+     "instruction": "Release with monitoring."
+    }
+   ],
+   "keywords": [
+    "frontend",
+    "release",
+    "design"
+   ]
+  },
+  {
+   "name": "data-pipeline",
+   "category": "data",
+   "description": "Build a robust ETL data pipeline.",
+   "steps": [
+    {
+     "step": "1",
+     "skill": "ml-data-pipeline",
+     "instruction": "Ingest and validate raw data."
+    },
+    {
+     "step": "2",
+     "skill": "ml-feature-engineering",
+     "instruction": "Transform and enrich."
+    },
+    {
+     "step": "3",
+     "skill": "cron-scheduler",
+     "instruction": "Schedule with idempotency."
+    }
+   ],
+   "keywords": [
+    "etl",
+    "pipeline",
+    "data"
+   ]
   }
  ]
 }

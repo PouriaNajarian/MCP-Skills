@@ -23,24 +23,28 @@ flowchart LR
 
 ## Features
 
-- **43 MCP tools** across 4 catalog families, each with the full ranker set:
-  `get_{skills,workflows,mcpservers,agents}_{vector,llm,combined,for_task,batch}`
+- **57 MCP tools** across 6 catalog families, each with the full ranker set:
+  `get_{skills,workflows,mcpservers,agents,docs,tools}_{vector,llm,combined,for_task,batch}`
   plus `get_full_advice` (LLM preprocess -> combined search on ALL catalogs ->
-  LLM post-processed guidance), per-kind `sync_*`, catalog admin
-  (`add_skill`, `create_workflow`, `add_mcp_server`, `add_agent`, deletes),
-  browsing (`list_*`, `get_*`, `similar_skills`, `skill_health`) and
-  `get_help` / `status`.
-- **Four vector-indexed catalogs**: 635+ skills, 19 workflows (reusable
-  skill+LLM plans), 33 MCP servers (install/platform/IDE guides), 33 AI
-  agents/IDEs - each indexed in chroma with per-kind IDF + BM25.
+  LLM post-processed guidance with **plan, references and how_to_read**),
+  `get_task_advice` (raw prompt -> DeepSeek parse -> full advice), per-kind
+  `sync_*`, catalog admin (`add_skill`, `create_workflow`, `add_mcp_server`,
+  `add_agent`, deletes), browsing (`list_*`, `get_*`, `similar_skills`,
+  `skill_health`) and `get_help` / `status`.
+- **Six vector-indexed catalogs**: 635+ skills, 27 workflows (reusable
+  skill+LLM plans), 55 MCP servers (install/platform/IDE guides), 47 AI
+  agents/IDEs, 25 docs (reference links), 57 free/open-source tools - each
+  indexed in chroma with per-kind IDF + BM25.
 - **Three ranking engines** per catalog: **vector** (chroma cosine + BM25,
   ~10ms), **LLM** (DeepSeek semantic with reasons, ~10-30s), **combined**
   (vector candidates fused with LLM picks via reciprocal-rank fusion - the
   default). LLM calls never return empty: automatic vector-only fallback.
 - **`get_full_advice(requirement)`**: preprocesses intent + per-catalog search
   queries with DeepSeek, runs combined ranking on every catalog, then
-  post-processes into a concrete plan: summary, recommended skills/workflow/
-  MCP server/agent, ordered steps, cautions.
+  post-processes into a concrete plan: summary, recommended items, phased
+  **plan**, ordered steps, cautions, **references** (skill file paths, repo/
+  docs URLs, install commands) and **how_to_read** (exact MCP calls to fetch
+  full details). `get_task_advice(prompt)` does the same from a raw prompt.
 - **Live research on every request**: DeepSeek enriches the task, searches
   GitHub + GitLab + DuckDuckGo, converts web pages into standard skills,
   auto-detects MCP servers & AI agents, dedupes, writes, syncs, indexes -
@@ -49,10 +53,11 @@ flowchart LR
   with purpose filters (skills / mcp / agents); manual "Add Source" from the
   dashboard for future discovery runs.
 - **Web dashboard** (:8787): Overview with all-catalog recommendation box
-  (vector / LLM / combined / **Full advice**), "Discover Anything" with
-  purpose selector, per-category sync buttons, catalog CRUD tabs, Sources
-  (purpose-tagged), Query test-bench + MCP Tool Runner, Stats, MCP info,
-  Health, Live Log (SSE).
+  (vector / LLM / combined / **Full advice** with live phase progress),
+  "Discover Anything" with purpose selector, per-category sync buttons,
+  catalog CRUD tabs, Sources (purpose-tagged), **Tools tab**, Query test-bench
+  + searchable MCP Tool Runner, Stats, MCP info, Health (loading spinners),
+  Live Log (SSE), **Incidents tab** (admin continual-improvement).
 - **Reinforcement-style eval loop**: `evals.py` (50), `evals1000.py` (1000),
   `evals_catalog.py` (recall@3), `evals_all.py` (100 wide-domain tasks x 4
   catalogs + LLM-judged relevance + advice end-to-end) - drives catalog and
@@ -97,12 +102,15 @@ semantic tasks.
 | `evals_catalog.py` (100 samples) | workflows/mcp/agents/cross | **100% recall@3** across all catalogs |
 | `benchmark.py` (200/1000) | vector+BM25 hybrid | recall@1 0.935 / 0.645 |
 | `evals_all.py --fast` (100 tasks) | vector coverage x 4 catalogs | **100% non-empty** on all catalogs |
+| `evals50.py` (50 tasks) | vector coverage x 6 catalogs | **100% non-empty** on all 6 catalogs; judged skills avg 0.60 |
 | `evals_all.py` (25 judged) | LLM-judged best-of-3 relevance | skills 0.58 / workflows 0.22 / mcp 0.32 / agents 0.38 (vector-only; combined/advice higher) |
 | `evals_all.py` (10 advice) | `get_full_advice` end-to-end | **10/10 OK**, 0 empty catalogs, avg 5.8 steps |
 
 ## Documentation
 
 - [Architecture](docs/architecture/overview.md) (mermaid diagrams)
+- [Dashboard user guide (frontend)](docs/user-guide-frontend.md)
+- [Session log](CHATLOG.md)
 - [MCP tools reference (all 43)](docs/architecture/tools.md)
 - [Ranking engines & get_full_advice](docs/architecture/advice-and-ranking.md)
 - [Research & discovery pipeline](docs/architecture/research-pipeline.md)

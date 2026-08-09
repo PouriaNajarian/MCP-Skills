@@ -1,0 +1,99 @@
+# Dashboard User Guide (frontend)
+
+The web dashboard at `http://127.0.0.1:8787` (`python dashboard.py`) is the
+admin + playground UI for the MCP Skills server. This guide covers every tab.
+
+## Overview (home)
+
+- **Discover Anything** — type a prompt, pick a purpose (All / Skills / MCP
+  Servers / Agents / Docs & References / Tools), click Discover. The research
+  pipeline searches GitHub/GitLab/DDG and adds new skills, MCP servers, agents,
+  doc links and tool links (deduped). Results are grouped by category.
+- **Get Recommendations** — type one prompt and choose:
+  - a single catalog (Skills / Workflows / MCP Servers / Agents / Docs / Tools)
+    with a ranker: **Vector** (~10ms, local index), **DeepSeek LLM** (~10-30s,
+    semantic with reasons), **Combined** (both, best default);
+  - **All catalogs** — runs the chosen ranker over every catalog, grouped;
+  - **Full advice (all + guidance)** — the full pipeline: intent → combined
+    ranking on all 6 catalogs → plan with phases, steps, cautions, **Read full
+    details** hints (`get_skill("...")` etc.) and reference links. Runs
+    asynchronously with live phase progress (~2-5 min).
+- Stat cards: catalog sizes + last sync; Quick Actions: Sync All / Sync
+  Workflows / Sync MCP / Sync Agents / Run Discovery / Add Skill / Test a Query;
+  Embedding info; Daily Discovery status; Recent Activity (live).
+
+## Catalog tabs (Skills / Workflows / MCP Servers / Agents)
+
+- Toolbar: search box, category/platform/IDE/usage filters, Refresh, count.
+- Collapsible **add panels** above each table (manual form; workflows also
+  support LLM-composed creation).
+- Sortable columns (click headers; single click toggles asc/desc).
+- Click a row name or **View** to open the detail modal (includes References
+  for workflows/mcp/agents). Delete buttons are type-aware.
+
+## Sources
+
+- Sources tracked for discovery, with **purpose tags** (skills / mcp / agents /
+  docs) shown as colored badges; filter by type/purpose/status.
+- **＋ Add Source** collapsible registers any URL for future discovery runs
+  (name, url, type, purpose).
+- Enable/disable/remove sources; "Items Found" counts per source.
+
+## Tools
+
+- Table of free/open-source tools with source links, mapped to related skills.
+- Search, category filter, sortable columns (Name / Category / Related Skill /
+  License / Description / Source).
+- **＋ Add Tool (manual)** collapsible: name, category, license, description,
+  source URL, related skill.
+
+## Query
+
+- **Test Discovery & Search** — same engine as the home box: any catalog, any
+  ranker, or Full advice (async with progress).
+- **Tool Runner** — call any of the 57 MCP tools directly:
+  - picker: search by name/description, group filter (incl. ★ Recently used),
+    click to select; the panel shows the param schema (required/default hints)
+    and pre-fills example args or a schema skeleton;
+  - client-side validation catches unknown keys / missing required / wrong
+    types with friendly messages before the call;
+  - **Run Tool** renders the JSON result; **Reset args** reloads the template.
+
+## Stats
+
+- Cards + per-category breakdowns for skills, workflows, MCP servers, agents,
+  sources and coverage.
+
+## MCP
+
+- "How agents use this MCP", ranking engines, example calls, discovery flow,
+  resources, HTTP transport, live research, catalog health, stats.
+- **MCP Tools** table: search + group filter (Full advice / Skills / Workflows /
+  MCP Servers / Agents / Docs / Tools / Admin / Help), sortable, **Test**
+  button jumps to the Tool Runner pre-loaded.
+- **Configs**: copy `opencode.json` / `.cascade/mcp.json` to register the MCP
+  in any project.
+
+## Health
+
+- Cards (MCP server probe, catalog/indexed, scheduled task, uptime) and
+  panels (MCP server, Services, Live research, System, Errors last 24h).
+- Every panel shows a **loading spinner** while data loads; Refresh re-runs
+  the probe.
+
+## Live Log
+
+- SSE event stream of everything the server does (research, sync, queries,
+  advice, discovery, incidents). Pause / Clear view buttons.
+
+## Incidents (admin continual improvement — not for user agents)
+
+- Register of problems detected in daily activity, with LLM-researched
+  **workaround** (do now) and **remediation** (root-cause fix).
+- **Analyze Daily Activity** — scans the last 24h of events for problem
+  patterns (errors, failures, 404/500s, timeouts), dedupes against existing
+  incidents, researches each with DeepSeek and stores them (progress shown).
+- Cards: Total / Open / Resolved / High severity / Last analysis; filters by
+  status and severity; **View** modal shows investigation, workaround,
+  remediation + copy buttons; **Resolve** marks an incident closed.
+- **＋ Add Incident** registers a manual incident.

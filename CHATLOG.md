@@ -1,0 +1,133 @@
+# MCP Skills — Project Session Log
+
+> This file records the development session history so future agent sessions can
+> pick up context without re-discovering it. Append new sessions at the bottom.
+
+## How to run the system
+
+| Service | Command | URL |
+|---|---|---|
+| MCP stdio server | `python mcp_skills_server.py` | registered as `mcp-skills` in opencode.json |
+| HTTP transport | `python mcp_skills_server.py --http` | `http://127.0.0.1:8788/mcp` |
+| Dashboard | `python dashboard.py` | `http://127.0.0.1:8787` |
+| Daily discovery | `python discover.py --run` (scheduled task `MCP-Skills-Discovery` 09:00) | — |
+| UI regression | `python pw_query_check.py` (needs `pip install playwright` + `python -m playwright install chromium`) | — |
+
+**Gotchas**
+- Restart the dashboard after editing `templates/index.html` — Flask caches the
+  template when `debug=False` (stale UI after edits).
+- The dashboard process dies silently sometimes; check `Get-NetTCPConnection
+  -LocalPort 8787` and restart with `Start-Process python dashboard.py`.
+- `socks4://` proxy env breaks httpx/chroma/winremote-mcp — sanitize env
+  (`http_proxy`/`https_proxy`/`all_proxy`) before spawning.
+- DeepSeek API is slow/unstable at times: every LLM path has vector fallback
+  and never returns empty; full-advice runs 2-5 min and now polls asynchronously.
+- chroma (1.5.9, rust bindings) first-call init in a fresh stdio process can
+  hang — solved with eager client init at startup (45s watchdog).
+- Use `--auto`/long timeouts with the python `mcp_client.py` for slow LLM calls.
+- The global opencode config lives at `C:\Users\PrNaj\.config\opencode\opencode.jsonc`.
+
+## Architecture in one paragraph
+
+`mcp_skills_server.py` (FastMCP) serves **57 tools** over 6 chroma-ranked
+catalogs: skills (635, folder of SKILL.md), workflows (27, reusable
+skill+prompt plans), mcpservers (55), agents (47), docs (25, links only) and
+tools (57, free/open-source, links only). Each catalog has the full ranker
+family `get_{kind}_{vector,llm,combined,for_task,batch}` plus
+`get_full_advice` (LLM preprocess → combined search on all catalogs → LLM
+postprocess with plan + references + how_to_read) and `get_task_advice`
+(raw prompt → DeepSeek parse → full advice). `discover.py` researches
+GitHub/GitLab/DDG, converts pages to skills, auto-registers MCP servers,
+agents, docs and tools (links only, no download), dedupes and syncs.
+`dashboard.py` (Flask :8787) is the admin UI: home recommendation/discovery
+boxes, per-catalog CRUD tabs, Sources (purpose-tagged), Tools tab, Query
+test-bench + Tool Runner, Stats, MCP info, Health (with loading spinners),
+Live Log (SSE) and the Incidents tab (admin continual-improvement: daily
+activity analysis with DeepSeek remediation + workaround suggestions).
+
+## Session history
+
+### Session 1 — catalog families, full advice, sync, home page
+- Added full tool-family parity for workflows/mcpservers/agents (vector/llm/
+  combined/for_task/batch) via `Tool.from_function` factory; later extended to
+  docs + tools (6 catalogs × 5 = 30 tools).
+- `get_full_advice(requirement)`: LLM preprocess (intent + per-catalog search
+  queries) → combined ranking per catalog → LLM postprocess (summary,
+  recommended, plan phases, steps, cautions) → **references** (per item:
+  skill file paths, repo/docs URLs, install commands) + **how_to_read**
+  (exact MCP calls to fetch details).
+- `get_task_advice(prompt)`: DeepSeek parses a raw user prompt into a clean
+  requirement + constraints, then delegates to get_full_advice.
+- Per-kind sync tools: sync_skills/sync_workflows/sync_mcpservers/sync_agents/
+  sync_docs/sync_tools + `POST /api/sync/<kind>` + home quick-action buttons.
+- Home page: "Get Recommendations" box (all catalogs + Full advice),
+  "Discover Anything" with purpose selector, 6 stat cards, per-kind sync.
+- Incidents tab (admin only): scans events.jsonl (24h) for problems, DeepSeek
+  researches remediation + workaround per problem, stores in incidents.json,
+  view/resolve/filters UI. Embedder probe failure now emits an error event so
+  analysis catches it.
+- Docs catalog: `docs.json` + chroma + `get_related_docs` + discovery registers
+  doc links as purpose="docs" sources (no download).
+- Tools catalog: `tools.json` + chroma + full family + discovery registers
+  tool repos (link only) + dedicated Tools tab (search/filter/sort, collapsible
+  manual add, delete, source links). Bulk-seeded 91 curated entries via
+  `seed_more.py` (22 mcp servers, 14 agents, 8 workflows, 15 docs, 32 tools —
+  merge-only, dedupe by name).
+
+### Session 2 — bug hunt and hardening (driven by eval loops)
+- `esc()` crashed on numeric param defaults → args textarea never updated when
+  switching tools; fixed esc + moved fillToolArgs first + try/catch params.
+- `/api/mcp/call` "unknown tool" for factory tools → factory binds module
+  globals + registry fallback in dashboard.
+- Tool Runner: replaced 43-option dropdown with searchable/groupable picker
+  (recent, groups, schema hints, skeleton args); MCP-tab table Test buttons.
+- `/api/events` SSE 500 (fh.tell() after close) → fixed, stream kept alive.
+- Full advice "Failed to fetch" (proxy drops silent 2-5 min connections) →
+  async task pattern: POST returns task_id, frontend polls with per-phase
+  progress ("combined ranking: skills (vector + DeepSeek)").
+- Table fixes: duplicated Name cell in workflows/mcpservers/agents (cols array
+  included name + hardcoded name cell); sort broken by `const sort`
+  reassignment ("Assignment to constant variable") → `let`; global
+  `th.sortable` binding re-rendered the skills table on every catalog sort →
+  scoped to tables.
+- MCP tools group filter: get_full_advice now under its own "Full advice"
+  group; get_mcpservers_* classification fixed (plural name).
+- Incident modal never opened: `viewIncident` called missing `openModal()`
+  → inline display block like the rest of the app.
+- Incidents analyzer: fixed missing `import hashlib`, per-problem try/except +
+  30s LLM timeout + fallback guidance, progress reporting.
+- chroma startup: `_sync_done` never set on success (full re-index on every
+  first search) → light `_ensure_synced`; eager client init with watchdog
+  (first-call hangs in fresh processes).
+
+### Session 3 — evaluation loop (reinforcement style)
+- `evals_all.py` (100 tasks × 4 catalogs): vector coverage 100%, judged
+  relevance skills .58 / workflows .22 / mcpservers .32 / agents .38 (judge
+  calibrated to 3-point scale), full-advice 10/10 with 0 empty catalogs.
+- `evals50.py` (50 tasks × 6 catalogs): coverage 100% all catalogs; judged
+  skills avg .60; weak queries fixed via `_QUERY_SYNONYMS` (phrase-aware +
+  applied inside `_search_kind_once`): shopping cart→ecommerce, fine tune→
+  peft/lora, unit test→test driven, expo→react native, mysql/postgres, etc.
+- `_rank_kind_llm` retries once with a stricter prompt when DeepSeek returns
+  a truncated/non-array answer (was "no array → vector-only"); trailing-comma
+  tolerant JSON parsing everywhere.
+
+## Current catalog state
+
+| Catalog | Count | File | Purpose |
+|---|---|---|---|
+| skills | 635 | `skills/*/SKILL.md` | how-to knowledge |
+| workflows | 27 | `workflows.json` | reusable plans |
+| mcpservers | 55 | `mcpservers.json` | tools to connect |
+| agents | 47 | `agents.json` | AI agents/IDEs |
+| docs | 25 | `docs.json` | doc links |
+| tools | 57 | `tools.json` | FOSS tools |
+| sources | ~215 | `sources.json` | tracked for discovery |
+
+## Known issues / next steps
+- DeepSeek API latency dominates full-advice (2-5 min); consider batching the
+  6 combined rankings into fewer LLM calls.
+- chroma multi-process access (dashboard + stdio server) can still contend
+  during heavy syncs — prefer the dashboard for writes.
+- The 1000-task suite (evals1000.py) hasn't been re-run since the tools/docs
+  catalogs were added.

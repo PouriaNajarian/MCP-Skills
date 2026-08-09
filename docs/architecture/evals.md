@@ -14,12 +14,13 @@ respect `RESEARCH_ENABLED=0` for pure ranking measurements.
 | `evals1000.py` | 1000 tasks (`gen1000.py` generates) | batched corrective ranking, fail rate |
 | `evals_catalog.py` | 100 samples | recall@3 per catalog (workflows/mcp/agents) + cross-catalog |
 | `evals_all.py` | **100 wide-domain tasks** (10 domains x 10) | Pass A: vector coverage x 4 catalogs; Pass B: LLM-judged best-of-3 relevance; Pass C: `get_full_advice` end-to-end (ok rate, steps, empty catalogs, latency) |
+| `evals50.py` | **50 wide-domain tasks x 6 catalogs** | vector coverage (skills/workflows/mcpservers/agents/docs/tools), judged relevance, `get_full_advice` structure (plan, how_to_read, references) |
 
 ## Latest results
 
 | Metric | Value |
 |---|---|
-| Vector coverage (Pass A, 100 tasks x 4 catalogs) | **100% non-empty** |
+| Vector coverage (Pass A, 100 tasks x 4 catalogs / 50 tasks x 6 catalogs) | **100% non-empty** |
 | Judged relevance, best-of-3 (Pass B, 25 tasks) | skills **0.58** / workflows **0.22** / mcpservers **0.32** / agents **0.38** |
 | `get_full_advice` end-to-end (Pass C, 10 tasks) | **10/10 OK**, 0 empty catalogs, avg 5.8 steps, ~2.2 min |
 | Combined ranker (evals.py, 50) | avg **0.85**, ~0% top-1 fails |
@@ -52,6 +53,12 @@ respect `RESEARCH_ENABLED=0` for pure ranking measurements.
    now falls back to vector results tagged `fallback`.
 8. **Fragile LLM JSON** - `_parse_json_object` now strips trailing commas
    (recurring DeepSeek output issue).
+9. **Truncated LLM arrays** - `_rank_kind_llm` retries once with a stricter
+   prompt when DeepSeek returns a non-array; otherwise falls back to vector.
+10. **Weak vector recall** - phrase-aware `_QUERY_SYNONYMS` (fine tune ->
+    peft/lora, unit test -> test driven, expo -> react native, mysql/postgres,
+    shopping cart, webhook, idempotent, ...) applied inside `_search_kind_once`
+    for every catalog; 4/4 weak judged cases fixed (evals50).
 
 ## Gaps still open (from Pass B)
 

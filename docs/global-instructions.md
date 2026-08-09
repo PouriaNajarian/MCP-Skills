@@ -23,10 +23,11 @@ or packaging - you MUST:
 
 If unsure how to use the server, call `get_help()` first.
 
-Full tool list (43): `get_full_advice`, the four `get_{skills,workflows,
-mcpservers,agents}_{vector,llm,combined,for_task,batch}` families,
-`get_skill/get_workflow/get_mcp_server/get_agent`, `search_mcp_servers`,
-`search_agents`, `similar_skills`, `skill_health`, `list_all_skills`,
-`list_categories`, `list_workflows`, `list_workflow_categories`, `add_skill`,
-`create_workflow`, `add_mcp_server`, `add_agent`, `sync_skills`,
-`sync_workflows`, `sync_mcpservers`, `sync_agents`, `status`, `get_help`.
+Full tool list (57): `get_full_advice`, `get_task_advice`, the six
+`get_{skills,workflows,mcpservers,agents,docs,tools}_{vector,llm,combined,
+for_task,batch}` families, `get_skill/get_workflow/get_mcp_server/get_agent`,
+`get_related_docs`, `search_mcp_servers`, `search_agents`, `similar_skills`,
+`skill_health`, `list_all_skills`, `list_categories`, `list_workflows`,
+`list_workflow_categories`, `add_skill`, `create_workflow`, `add_mcp_server`,
+`add_agent`, `sync_skills`, `sync_workflows`, `sync_mcpservers`,
+`sync_agents`, `sync_docs`, `sync_tools`, `status`, `get_help`.

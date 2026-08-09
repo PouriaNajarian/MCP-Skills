@@ -26,17 +26,18 @@ flowchart TD
     WRITE --> SYNC[_sync_db: chroma + BM25 + IDF]
     SYNC --> RANK[requested ranking runs on the updated index]
 
-    URLS --> TOOLS[auto-discover MCP servers / agents from web repos]
-    TOOLS --> CATS[add to mcpservers.json / agents.json + purpose sources]
+    URLS --> TOOLS[auto-discover MCP servers / agents / docs / tools from web repos]
+    TOOLS --> CATS[add to catalogs + purpose sources]
 ```
 
 ## On-demand discovery (dashboard "Discover Anything")
 
 `POST /api/discover {task, budget_s, max_new, purpose}` queues a research task
-(FIFO worker, poll `/api/discover/status`). The result reports
-`added` (skills) **and** `mcp_found` / `agent_found` (from auto-discovery), so
-one prompt can grow all three catalogs. The home page Discover box carries a
-**purpose selector** (All / Skills / MCP Servers / Agents).
+(FIFO worker, poll `/api/discover/status`; `purpose` biases the search queries).
+The result reports `added` (skills) plus `mcp_found`, `agent_found`,
+`docs_found` and `tools_found` (auto-discovery, links only), so one prompt can
+grow all six catalogs. The home page Discover box carries a **purpose
+selector** (All / Skills / MCP Servers / Agents / Docs / Tools).
 
 ## Daily scheduled pipeline
 
