@@ -26,6 +26,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import math
 import os
 import re
@@ -2268,6 +2269,9 @@ def add_skill(
     }
 
 
+_ADVICE_DEADLINE_S = 140  # hard cap: degrade remaining categories to vector after this
+
+
 def _advice_preprocess(requirement: str) -> dict[str, Any]:
     """LLM pre-processing: requirement -> intent + per-catalog search queries."""
     fallback = {
@@ -2413,12 +2417,22 @@ def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None
         progress_cb("preprocessing requirement (DeepSeek)")
     intent_obj = _advice_preprocess(requirement)
     categories: dict[str, list[dict[str, Any]]] = {}
-    for kind in ("skills", "workflows", "mcpservers", "agents", "docs", "tools"):
+    kinds = ("skills", "workflows", "mcpservers", "agents", "docs", "tools")
+
+    def _rank_one(kind: str) -> list[dict[str, Any]]:
         queries = intent_obj.get("queries", {}).get(kind) or [requirement]
         merged: list[dict[str, Any]] = []
         seen: set[str] = set()
         for q in queries[:2]:
             try:
+                # after the deadline, degrade to vector-only (fast, no LLM)
+                if time.time() - t0 > _ADVICE_DEADLINE_S:
+                    for item, score in _search_kind(kind, q, limit):
+                        if item["name"] not in seen:
+                            seen.add(item["name"])
+                            merged.append({**item, "relevance": round(score, 3),
+                                           "ranking": "vector", "engines": ["vector"]})
+                    continue
                 if progress_cb:
                     progress_cb(f"combined ranking: {kind} (vector + DeepSeek)")
                 for item in _rank_kind_combined(kind, q, limit):
@@ -2428,7 +2442,17 @@ def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None
                         merged.append(item)
             except Exception as exc:  # noqa: BLE001
                 print(f"advice combined {kind} failed ({exc})", file=sys.stderr)
-        categories[kind] = merged[:limit]
+        return merged[:limit]
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = {pool.submit(_rank_one, k): k for k in kinds}
+        for fut in as_completed(futures):
+            kind = futures[fut]
+            try:
+                categories[kind] = fut.result()
+            except Exception as exc:  # noqa: BLE001
+                print(f"advice {kind} worker failed ({exc})", file=sys.stderr)
+                categories[kind] = []
     if progress_cb:
         progress_cb("writing final advice (DeepSeek)")
     advice = _advice_postprocess(requirement, intent_obj.get("intent", ""), categories)
@@ -2436,6 +2460,14 @@ def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None
         kind: [r for item in items for r in (item.get("references") or [])]
         for kind, items in categories.items()
     }
+    rec_wf = (advice.get("recommended") or {}).get("workflow")
+    for wf in categories.get("workflows") or []:
+        if wf.get("name") == rec_wf:
+            advice["recommended_workflow"] = {
+                "name": wf.get("name"), "category": wf.get("category"),
+                "steps": wf.get("steps", []),
+            }
+            break
     advice["how_to_read"] = {
         "skills": [f'get_skill("{i["name"]}")' for i in categories["skills"][:5]],
         "workflows": [f'get_workflow("{i["name"]}")' for i in categories["workflows"][:3]],

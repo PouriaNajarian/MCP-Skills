@@ -396,7 +396,12 @@ def discovery_run():
             srv.emit_event("discovery_error", phase="dashboard", error=str(exc)[:200])
         finally:
             global _discovery_running
-_discovery_running = False
+            _discovery_running = False
+
+    threading.Thread(target=job, daemon=True).start()
+    return jsonify({"started": True, "force": force})
+
+
 _advice_tasks: dict[str, dict] = {}
 _advice_lock = threading.Lock()
 

@@ -1182,8 +1182,13 @@ function renderAdvice(container, r) {
   const adv = a.advice || {};
   const rec = adv.recommended || {};
   const render = (s, i, color) => {
-    const refs = (s.references || []).filter(r => r.type !== "catalog_file").slice(0, 2)
-      .map(r => r.url ? `<a href="${esc(r.url)}" target="_blank" style="color:var(--accent);font-size:11px">${esc(r.type)}</a>` : "").join(" · ");
+    const refs = (s.references || []).slice(0, 5).map(r => {
+      if (r.url) return `<a href="${esc(r.url)}" target="_blank" title="${esc(r.type)}" style="color:var(--accent);font-size:11px;margin-right:4px">${esc(r.type === "web" ? "link" : r.type === "repo" ? "repo" : r.type === "docs" ? "docs" : r.type === "install" ? "install" : r.type)}</a>`;
+      if (r.resource) return `<a href="${esc(r.resource)}" title="${esc(r.resource)}" style="color:var(--violet);font-size:11px;margin-right:4px;text-decoration:underline dotted">${esc(r.type)}</a>`;
+      if (r.path) return `<span title="${esc(r.path)}" style="color:var(--muted);font-size:11px;margin-right:4px;cursor:help;border-bottom:1px dotted var(--muted)">${esc(r.type)}</span>`;
+      if (r.name) return `<code style="font-size:10px;margin-right:4px">${esc(r.name)}</code>`;
+      return "";
+    }).filter(Boolean).join("");
     return `
     <div class="result">
       <div class="rank">${i + 1}</div>
@@ -1195,7 +1200,7 @@ function renderAdvice(container, r) {
         ${s.llm_reason ? `<div class="rdesc" style="color:var(--accent2);margin-top:3px">llm: ${esc(s.llm_reason.slice(0, 120))}</div>` : ""}
         <div class="rdesc">${esc((s.description || "").slice(0, 180))}</div>
         ${s.install ? `<div class="rdesc" style="color:var(--muted);font-size:11px">install: ${esc(s.install.slice(0, 80))}</div>` : ""}
-        ${refs ? `<div class="rdesc" style="color:var(--muted);font-size:11px">refs: ${refs}</div>` : ""}
+        ${refs ? `<div class="rdesc" style="color:var(--muted);font-size:11px;margin-top:2px">refs: ${refs}</div>` : ""}
       </div>
     </div>`;
   };
@@ -1530,6 +1535,7 @@ async function runQuery() {
           ${s.llm_reason ? `<div class="rdesc" style="color:var(--accent2);margin-top:3px">llm: ${esc(s.llm_reason.slice(0, 140))}</div>` : ""}
           <div class="rdesc">${esc((s.description || "").slice(0, 180))}</div>
           ${s.install ? `<div class="rdesc" style="color:var(--muted);font-size:11px">install: ${esc(s.install.slice(0, 80))}</div>` : ""}
+          ${s.steps ? renderSteps(s.steps) : ""}
         </div>
       </div>`;
     if (catalog === "advice") {
