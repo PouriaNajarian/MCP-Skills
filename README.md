@@ -119,6 +119,47 @@ semantic tasks.
 - [Security & configuration](docs/architecture/security.md)
 - [Development guide](docs/architecture/development.md)
 
+## Configuration & API keys
+
+Copy `.env.example` to `.env` (same folder as `mcp_skills_server.py`, git-ignored)
+and fill in the keys you want. **Only `DEEPSEEK_API_KEY` is required** - every
+other backend is optional and falls back gracefully when unset.
+
+### Required
+
+| Variable | What it powers | Where to get it |
+|---|---|---|
+| `DEEPSEEK_API_KEY` | LLM ranking, corrective/combined ranking, `get_full_advice` / `get_task_advice`, research planning, workflow composition, incident analysis | [platform.deepseek.com](https://platform.deepseek.com) → API keys |
+
+### Embeddings (optional - falls back to the built-in hashing embedder)
+
+| Variable | What it powers | Where to get it |
+|---|---|---|
+| `EMBED_BASE_URL` | OpenAI-compatible embeddings endpoint (OpenAI, Voyage, ...). DeepSeek has no embeddings API - the probe fails and the offline embedder is used automatically. | your embedding provider |
+| `EMBED_API_KEY` | embeddings key (defaults to `DEEPSEEK_API_KEY`) | your embedding provider |
+| `EMBED_MODEL` | embeddings model id (default `deepseek-embedding`) | provider docs |
+
+### Discovery web-search backends (all optional - DuckDuckGo is the always-on fallback)
+
+Search backends activate only when the API key is set **and** the matching
+search MCP server is registered in the `mcpservers` catalog.
+
+| Variable | Backend | Where to get it |
+|---|---|---|
+| `GOOGLE_CSE_KEY` + `GOOGLE_CSE_ID` | Google Custom Search JSON API | [programmablesearchengine.google.com](https://programmablesearchengine.google.com) |
+| `SERPER_API_KEY` | Serper.dev Google-SERP API | [serper.dev](https://serper.dev) |
+| `TAVILY_API_KEY` | Tavily search (`tavily-mcp`) | [tavily.com](https://tavily.com) |
+| `EXA_API_KEY` | Exa semantic search (`exa-mcp`) | [exa.ai](https://exa.ai) |
+| `BRAVE_API_KEY` | Brave Search API (`brave-search-mcp`) | [brave.com/search/api](https://brave.com/search/api) |
+| `PERPLEXITY_API_KEY` | Perplexity LLM search (`perplexity-mcp`) | [docs.perplexity.ai](https://docs.perplexity.ai) |
+| `PERPLEXITY_MODEL` | Perplexity model id (default `sonar`) | — |
+| `FIRECRAWL_API_KEY` | Firecrawl search (`firecrawl`) | [firecrawl.dev](https://firecrawl.dev) |
+
+### Tuning (no keys)
+
+`RESEARCH_ENABLED=1`, `RESEARCH_COOLDOWN=300` (s), `RESEARCH_BUDGET=25` (s),
+`RESEARCH_MAX_NEW=4`, `EMBED_BATCH=64`, `EMBED_DIM=512`.
+
 ## Security
 
 No API keys are committed; all config is env-var driven (`.env`, git-ignored).
