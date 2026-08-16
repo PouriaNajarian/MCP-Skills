@@ -2567,6 +2567,24 @@
       "enabled": true,
       "last_checked": null,
       "skills_found": 0
+    },
+    {
+      "name": "1clickreport/skills",
+      "url": "https://github.com/1clickreport/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "reme1982/pgraph-platform",
+      "url": "https://github.com/reme1982/pgraph-platform",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
     }
   ]
 }

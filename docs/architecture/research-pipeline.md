@@ -7,6 +7,7 @@ flowchart TD
     Q --> GH[GitHub search API]
     Q --> GL[GitLab projects API]
     Q --> DDG[DuckDuckGo web search]
+    Q --> GOOG[Google search (CSE / Serper, optional)]
 
     GH --> REPOS[New skill repos]
     GL --> REPOS
@@ -52,6 +53,9 @@ batches across days. Skips itself if already run today (idempotent).
 `sources.json` entries: `{name, url, type (github/gitlab/marketplace), purpose
 (skills/mcp/agents), enabled, last_checked, skills_found, last_offset}`.
 
+- Web search backends: DuckDuckGo (always) + **Google** via Google Custom
+  Search JSON API (`GOOGLE_CSE_KEY` + `GOOGLE_CSE_ID`) or Serper.dev
+  (`SERPER_API_KEY`) - both optional, gracefully skipped when unset.
 - New repos found by research/discovery are **auto-added** (purpose-tagged).
 - **Manual registration**: `POST /api/sources {name, url, type, purpose}` from
   the Sources tab "＋ Add Source" panel - registers a source for future

@@ -160,6 +160,17 @@ def http_get_json(url: str, timeout: int = 40) -> dict:
         return json.loads(resp.read().decode("utf-8", "replace"))
 
 
+def http_post_json(url: str, payload: dict, headers: dict | None = None, timeout: int = 40) -> dict:
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"User-Agent": USER_AGENT, "Content-Type": "application/json", **(headers or {})},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", "replace"))
+
+
 # ---------------------------------------------------------------------------
 # Skill normalization (project standard: frontmatter name + description)
 # ---------------------------------------------------------------------------
@@ -607,6 +618,37 @@ def _search_ddg(query: str) -> list[str]:
         if href not in urls:
             urls.append(href)
     return urls[:10]
+
+
+def _google_search(query: str, limit: int = 6) -> list[str]:
+    """Google search via a pluggable backend: Google Custom Search JSON API
+    (GOOGLE_CSE_KEY + GOOGLE_CSE_ID) or Serper.dev (SERPER_API_KEY).
+    Returns web result URLs; empty list when no backend is configured."""
+    key = os.environ.get("GOOGLE_CSE_KEY", "").strip()
+    cx = os.environ.get("GOOGLE_CSE_ID", "").strip()
+    if key and cx:
+        try:
+            q = urllib.parse.quote(query)
+            data = http_get_json(
+                f"https://www.googleapis.com/customsearch/v1?key={key}&cx={cx}&q={q}&num={min(limit, 10)}",
+                timeout=20,
+            )
+            return [i.get("link") for i in data.get("items", []) if i.get("link")][:limit]
+        except Exception as exc:  # noqa: BLE001
+            print(f"google cse search failed ({exc}); trying serper", file=sys.stderr)
+    serper = os.environ.get("SERPER_API_KEY", "").strip()
+    if serper:
+        try:
+            data = http_post_json(
+                "https://google.serper.dev/search",
+                {"q": query, "num": min(limit, 10)},
+                headers={"X-API-KEY": serper},
+                timeout=20,
+            )
+            return [i.get("link") for i in data.get("organic", []) if i.get("link")][:limit]
+        except Exception as exc:  # noqa: BLE001
+            print(f"serper search failed ({exc})", file=sys.stderr)
+    return []
 
 
 def _github_available() -> bool:
@@ -1103,6 +1145,12 @@ def research_task(
             web_urls.extend(_search_ddg(q)[:6])
         except Exception as exc:  # noqa: BLE001
             errors.append(f"ddg_search: {str(exc)[:100]}")
+        # Google search (Google CSE or Serper - configured via env, optional)
+        if os.environ.get("GOOGLE_CSE_KEY") or os.environ.get("SERPER_API_KEY"):
+            try:
+                web_urls.extend(_google_search(q)[:6])
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"google_search: {str(exc)[:100]}")
 
     # 2. candidate repos: newly discovered repos FIRST, then the largest
     # untapped tracked source (affaan-m/ECC has ~600 unexplored skills), then

@@ -19,6 +19,8 @@ Existing environment variables take precedence over `.env`.
 | `RESEARCH_BUDGET` | max seconds a research pass runs | `25` |
 | `RESEARCH_MAX_NEW` | max new skills ingested per research pass | `4` |
 | `DISCOVER_SOURCES_LIMIT` | max sources checked per daily run | (see `discover.py`) |
+| `GOOGLE_CSE_KEY` / `GOOGLE_CSE_ID` | Google Custom Search JSON API (optional web search backend for discovery) | unset (DuckDuckGo fallback) |
+| `SERPER_API_KEY` | Serper.dev Google-SERP API (optional alternative backend) | unset |
 
 ## Secrets handling
 
