@@ -11,15 +11,15 @@ flowchart TB
     subgraph Agents["AI Agents / IDEs"]
         A1[opencode]
         A2[Claude Code]
-        A3[Cascade / Devin]
-        A4[Cursor / Cline]
+        A3["Cascade / Devin"]
+        A4["Cursor / Cline"]
     end
 
-    subgraph MCP["mcp-skills server (FastMCP, 57 tools)"]
-        T1[get_full_advice / get_task_advice / get_*_combined]
-        T2[get_{kind}_{vector,llm,combined,for_task,batch}]
-        T3[search_mcp_servers / search_agents / create_workflow]
-        T4[sync_* / add_* / get_help / status]
+    subgraph MCP["mcp-skills server (FastMCP, 62 tools)"]
+        T1["get_full_advice / get_task_advice / get_*_combined"]
+        T2["get_{kind}_{vector,llm,combined,for_task,batch}"]
+        T3["search_mcp_servers / search_agents / create_workflow"]
+        T4["sync_* / add_* / get_help / status"]
     end
 
     subgraph Index["Vector DB (chromadb, one shared client)"]
@@ -30,19 +30,19 @@ flowchart TB
     end
 
     subgraph Research["Research pipeline (discover.py)"]
-        R1[DeepSeek: enrich task + plan search]
-        R2[GitHub / GitLab / DuckDuckGo]
+        R1["DeepSeek: enrich task + plan search"]
+        R2["GitHub / GitLab / DuckDuckGo"]
         R3[web page -> standard skill]
-        R4[auto-discover MCP servers & agents]
-        R5[dedupe + write + sync]
+        R4["auto-discover MCP servers & agents"]
+        R5["dedupe + write + sync"]
     end
 
     subgraph Catalog["Catalog files"]
-        S1[skills/*/SKILL.md]
-        S2[workflows.json]
-        S3[mcpservers.json]
-        S4[agents.json]
-        S5[sources.json - 215 tracked, purpose-tagged]
+        S1["skills/*/SKILL.md"]
+        S2["workflows.json"]
+        S3["mcpservers.json"]
+        S4["agents.json"]
+        S5["sources.json - 215 tracked, purpose-tagged"]
     end
 
     A1 -->|MCP stdio| MCP
@@ -56,8 +56,8 @@ flowchart TB
     Catalog --> Index
 
     subgraph Web["Web dashboard (Flask, port 8787)"]
-        D1[11 tabs: overview/skills/workflows/mcp/agents/sources/query/stats/mcp/health/events]
-        D2[SSE live log over events.jsonl]
+        D1["11 tabs: overview/skills/workflows/mcp/agents/sources/query/stats/mcp/health/events"]
+        D2["SSE live log over events.jsonl"]
     end
 
     MCP -->|events.jsonl| Web
@@ -68,10 +68,10 @@ flowchart TB
 
 | Component | File(s) | Role |
 |---|---|---|
-| MCP server | `mcp_skills_server.py` | 57 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking, full-catalog advice |
+| MCP server | `mcp_skills_server.py` | 62 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking, full-catalog advice |
 | Research pipeline | `discover.py` | on-demand + daily discovery, multi-backend web search, purpose-aware source tracking |
 | Dashboard | `dashboard.py`, `templates/index.html` | web UI + REST API + SSE event stream |
-| Catalogs | `skills/`, `workflows.json`, `mcpservers.json`, `agents.json`, `docs.json`, `tools.json` | the six indexed catalogs |
+| Catalogs | `skills/`, `workflows.json`, `mcpservers.json`, `agents.json`, `docs.json`, `tools.json`, `features.json` | the seven indexed catalogs |
 | Evaluation | `benchmark.py`, `evals.py`, `evals1000.py`, `evals_catalog.py`, `evals_all.py`, `gen1000.py` | reinforcement-style eval loops |
 
 ## Ranking pipeline (combined)

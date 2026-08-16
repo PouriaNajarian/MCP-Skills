@@ -857,6 +857,7 @@ def _discover_worker() -> None:
                 "agents": " ai agent ide",
                 "docs": " documentation reference",
                 "tools": " free open source tool",
+                "features": " software feature product platform",
             }.get(purpose, "")
             result = discover.research_task(
                 item["task"] + boost,

@@ -49,13 +49,13 @@ Reported results (see README + [evals.md](evals.md)): combined ranker
 
 ```text
 MCP Skills/
-├── mcp_skills_server.py      # MCP server: 57 tools, chroma, BM25, corrective combined, full advice
+├── mcp_skills_server.py      # MCP server: 62 tools, chroma, BM25, corrective combined, full advice
 ├── discover.py               # research pipeline + daily discovery + purpose-aware source tracking
 ├── dashboard.py              # Flask web UI backend + REST API + SSE
 ├── templates/index.html      # single-page dashboard (11 tabs, home = full-catalog recommendation)
 ├── seed_catalog.py           # seeds workflows.json / mcpservers.json / agents.json
 ├── benchmark.py / evals*.py / evals_all.py / evals50.py / gen1000.py   # evaluation harnesses
-├── seed_more.py               # bulk curated entries (merge-only, deduped)
+├── seed_more.py / seed_features.py / populate_workflows.py / link_feature_docs.py   # bulk curated data (merge-only, deduped)
 ├── skills/                   # skill catalog (SKILL.md folders)
 ├── workflows.json            # workflow catalog
 ├── mcpservers.json           # MCP server catalog

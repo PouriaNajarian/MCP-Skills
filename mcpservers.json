@@ -1215,6 +1215,113 @@
     "kibana",
     "logs"
    ]
+  },
+  {
+   "name": "perplexity-mcp",
+   "category": "web",
+   "description": "Perplexity AI search API: grounded answers with citations.",
+   "source_url": "https://docs.perplexity.ai",
+   "install": "npx -y perplexity-mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "perplexity",
+    "search",
+    "answers"
+   ]
+  },
+  {
+   "name": "serper-mcp",
+   "category": "web",
+   "description": "Serper Google search API: fast SERP results.",
+   "source_url": "https://serper.dev",
+   "install": "npx -y @nicholasoxford/serper-mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "serper",
+    "google search",
+    "serp"
+   ]
+  },
+  {
+   "name": "brave-search-mcp",
+   "category": "web",
+   "description": "Brave Search API: private web search.",
+   "source_url": "https://brave.com/search/api",
+   "install": "npx -y @modelcontextprotocol/server-brave-search",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "brave",
+    "search",
+    "web"
+   ]
+  },
+  {
+   "name": "telegram-mcp",
+   "category": "communication",
+   "description": "Telegram bot API: messages, channels, groups.",
+   "source_url": "https://core.telegram.org/bots/api",
+   "install": "pip install telegram-mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "telegram",
+    "bots",
+    "messaging"
+   ]
+  },
+  {
+   "name": "discord-mcp",
+   "category": "communication",
+   "description": "Discord bot API: messages, guilds, embeds.",
+   "source_url": "https://discord.com/developers/docs",
+   "install": "uvx discord-mcp-server",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude"
+   ],
+   "keywords": [
+    "discord",
+    "bots",
+    "messaging"
+   ]
   }
  ]
 }

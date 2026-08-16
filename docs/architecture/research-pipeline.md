@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-    TASK[Task from agent / dashboard] --> ENRICH[DeepSeek: angles + keywords + plan]
+    TASK["Task from agent / dashboard"] --> ENRICH["DeepSeek: angles + keywords + plan"]
     ENRICH --> Q[Search queries]
     Q --> GH[GitHub search API]
     Q --> GL[GitLab projects API]
@@ -10,24 +10,24 @@ flowchart TD
 
     GH --> REPOS[New skill repos]
     GL --> REPOS
-    DDG --> URLS[Web URLs / pages]
+    DDG --> URLS["Web URLs / pages"]
 
-    REPOS --> SCAN[Scan repos for task-relevant SKILL.md]
+    REPOS --> SCAN["Scan repos for task-relevant SKILL.md"]
     URLS --> CONV[Web page -> standard skill]
     SCAN --> CAND[Candidates]
     CONV --> CAND
 
-    CAND --> DEDUP[is_junk + is_duplicate vs catalog & staged]
+    CAND --> DEDUP["is_junk + is_duplicate vs catalog & staged"]
     DEDUP --> SEL{DeepSeek selects top N}
     SEL -->|no api key| KW[keyword-overlap fallback]
-    SEL --> WRITE[write skills/ + ~/.claude/skills]
+    SEL --> WRITE["write skills/ + ~/.claude/skills"]
     KW --> WRITE
 
-    WRITE --> SYNC[_sync_db: chroma + BM25 + IDF]
+    WRITE --> SYNC["_sync_db: chroma + BM25 + IDF"]
     SYNC --> RANK[requested ranking runs on the updated index]
 
-    URLS --> TOOLS[auto-discover MCP servers / agents / docs / tools from web repos]
-    TOOLS --> CATS[add to catalogs + purpose sources]
+    URLS --> TOOLS["auto-discover MCP servers / agents / docs / tools from web repos"]
+    TOOLS --> CATS["add to catalogs + purpose sources"]
 ```
 
 ## On-demand discovery (dashboard "Discover Anything")

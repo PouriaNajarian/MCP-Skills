@@ -116,13 +116,30 @@ activity analysis with DeepSeek remediation + workaround suggestions).
 
 | Catalog | Count | File | Purpose |
 |---|---|---|---|
-| skills | 635 | `skills/*/SKILL.md` | how-to knowledge |
-| workflows | 27 | `workflows.json` | reusable plans |
-| mcpservers | 55 | `mcpservers.json` | tools to connect |
+| skills | 660 | `skills/*/SKILL.md` | how-to knowledge |
+| workflows | 53 | `workflows.json` | reusable plans (26 added via populate_workflows.py) |
+| mcpservers | 60 | `mcpservers.json` | tools to connect |
 | agents | 47 | `agents.json` | AI agents/IDEs |
-| docs | 25 | `docs.json` | doc links |
-| tools | 57 | `tools.json` | FOSS tools |
-| sources | ~215 | `sources.json` | tracked for discovery |
+| docs | 57 | `docs.json` | doc links (32 feature-domain docs added) |
+| tools | 61 | `tools.json` | FOSS tools |
+| features | 117 | `features.json` | software features dataset (COBIT/ITIL, banking, crypto, CRM...) |
+| sources | ~290 | `sources.json` | tracked for discovery |
+
+### Session 4 highlights
+- Features catalog: web-researched COBIT 2019 + ITIL 4/5 practice lists, banking/
+  finance/crypto/CRM/ERP + vertical features (117 entries); Features tab with
+  Help & Guidance panel; feature->docs linking (110/117 have source URLs +
+  related docs via link_feature_docs.py).
+- Workflow population: 26 DeepSeek-knowledge workflows referencing verified
+  skill names (ecommerce, crypto exchange, banking, ITSM/COBIT, CRM, ERP, RAG,
+  K8s, pentest, ...).
+- Duplicate audit: zero exact duplicates across all 7 catalogs (skills fuzzy
+  pairs are intentional vendor variants).
+- Mermaid diagrams: labels with special chars quoted (overview/research/
+  security), cylinder shapes preserved.
+- opencode free-model agent test: 20 wide-domain problems -> 45 MCP calls,
+  0 failures; 20/20 advice with plan+how_to_read+6+ categories; 10/10
+  get_skill with file_content.
 
 ## Known issues / next steps
 - DeepSeek API latency dominates full-advice (2-5 min); consider batching the

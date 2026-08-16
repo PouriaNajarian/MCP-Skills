@@ -1,4 +1,4 @@
-# MCP Tools Reference (57 tools)
+# MCP Tools Reference (62 tools)
 
 All tools are registered via FastMCP (stdio transport; optional `--http` mode
 on `127.0.0.1:8788/mcp`). Every `get_*` tool takes `task`/`requirement` and an
@@ -14,10 +14,11 @@ repo/docs URLs, install commands).
 |---|---|
 | `get_full_advice(requirement, limit=3)` | **Use first for any new task.** DeepSeek preprocesses the requirement (intent + per-catalog search queries), runs **combined** ranking on all six catalogs, then post-processes the hits into a plan: `summary`, `recommended {skills[], workflow, mcpserver, agent, docs[], tools[]}`, phased `plan[]`, `steps[]`, `cautions[]`, per-category `references[]` and `how_to_read` (exact MCP calls to fetch details, e.g. `get_skill("...")`). |
 | `get_task_advice(prompt, limit=3)` | Raw user prompt → DeepSeek parses it (requirement, intent, constraints, focus) → delegates to `get_full_advice` → returns everything including the parsed prompt. |
+| `discover_all(requirement, budget_s, max_new)` | Run the live research pipeline with category-aware GitHub/web queries to grow ALL catalogs at once: skills (written + indexed), MCP servers, AI agents, docs and tools (link-only). Returns a per-category summary. |
 
-## 2. Catalog tool families (6 x 5 = 30 tools)
+## 2. Catalog tool families (7 x 5 = 35 tools)
 
-Each catalog (`skills`, `workflows`, `mcpservers`, `agents`, `docs`, `tools`)
+Each catalog (`skills`, `workflows`, `mcpservers`, `agents`, `docs`, `tools`, `features`)
 exposes the same five variations:
 
 | Tool | Engine | Latency | Use when |

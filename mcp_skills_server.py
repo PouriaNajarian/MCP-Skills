@@ -2579,6 +2579,53 @@ def get_task_advice(prompt: str, *, limit: int = 3) -> dict[str, Any]:
 
 
 @mcp.tool()
+def discover_all(requirement: str, *, budget_s: float = 60.0, max_new: int = 4) -> dict[str, Any]:
+    """Discover EVERYTHING from the web for a requirement.
+
+    Runs the live research pipeline with category-aware GitHub/web queries so
+    one call can grow ALL catalogs: skills (written + indexed), MCP servers,
+    AI agents, documentation links and open-source tools (link-only entries,
+    no download). Returns what was found per category so the agent can use the
+    new items immediately.
+
+    Args:
+        requirement: what the user agent wants to find (e.g. "kusto database",
+            "browser automation", "crypto exchange features").
+        budget_s: max seconds for the research pass (default 60).
+        max_new: max new skills ingested (default 4).
+    """
+    requirement = (requirement or "").strip()
+    if not requirement:
+        return {"error": "requirement is required"}
+    try:
+        import discover  # lazy import avoids circular dependency
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"discovery unavailable: {exc}"}
+    t0 = time.time()
+    result = discover.research_task(
+        requirement,
+        budget_s=budget_s,
+        max_new=max_new,
+    )
+    summary = {
+        "requirement": requirement,
+        "skills_added": [a["name"] for a in result.get("added", [])],
+        "mcpservers_found": result.get("mcp_found", []),
+        "agents_found": result.get("agent_found", []),
+        "docs_found": result.get("docs_found", []),
+        "tools_found": result.get("tools_found", []),
+        "sources_checked": result.get("sources_checked", 0),
+        "elapsed_s": round(time.time() - t0, 1),
+        "detail": result,
+    }
+    emit_event("discover_all", requirement=requirement[:120],
+               skills=len(summary["skills_added"]), mcpservers=len(summary["mcpservers_found"]),
+               agents=len(summary["agents_found"]), docs=len(summary["docs_found"]),
+               tools=len(summary["tools_found"]))
+    return summary
+
+
+@mcp.tool()
 def sync_workflows() -> dict[str, Any]:
     """Re-index ONLY the workflows catalog into the vector DB (add/update/remove by content hash)."""
     stats = _sync_kind("workflows")

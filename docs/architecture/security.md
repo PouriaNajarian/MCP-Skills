@@ -60,11 +60,11 @@ Firewall).
 ```mermaid
 flowchart LR
     A[Agent prompt] -->|trusted| M[MCP tools]
-    M -->|untrusted web data| R[Research: GitHub/GitLab/DDG pages]
+    M -->|untrusted web data| R["Research: GitHub/GitLab/DDG pages"]
     R -->|normalized + deduped| C[Catalog files]
     M -->|task text| L[DeepSeek API]
     L -->|JSON only, parsed leniently| M
-    M -->|events| E[events.jsonl - git-ignored]
+    M -->|events| E["events.jsonl - git-ignored"]
 ```
 
 - Web content is only ever parsed into `name/description/body` frontmatter

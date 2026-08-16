@@ -707,6 +707,58 @@
     "video",
     "transcode"
    ]
+  },
+  {
+   "name": "kubectl",
+   "description": "Kubernetes command-line tool for cluster operations.",
+   "category": "devops",
+   "license": "Apache-2.0",
+   "url": "https://kubernetes.io/docs/reference/kubectl",
+   "skill": "ms-azure-kubernetes",
+   "keywords": [
+    "kubernetes",
+    "cli",
+    "k8s"
+   ]
+  },
+  {
+   "name": "Mermaid Live",
+   "description": "Online editor for Mermaid diagram definitions.",
+   "category": "diagrams",
+   "license": "MIT",
+   "url": "https://mermaid.live",
+   "skill": "diagram-mermaid",
+   "keywords": [
+    "mermaid",
+    "diagrams",
+    "flowchart"
+   ]
+  },
+  {
+   "name": "TensorFlow",
+   "description": "Open-source machine learning framework by Google.",
+   "category": "ai",
+   "license": "Apache-2.0",
+   "url": "https://www.tensorflow.org",
+   "skill": "ml-model-development",
+   "keywords": [
+    "ml",
+    "deep learning",
+    "tensorflow"
+   ]
+  },
+  {
+   "name": "LlamaIndex",
+   "description": "Data framework for RAG and LLM applications.",
+   "category": "ai",
+   "license": "MIT",
+   "url": "https://www.llamaindex.ai",
+   "skill": "ml-fine-tuning",
+   "keywords": [
+    "rag",
+    "llm",
+    "data framework"
+   ]
   }
  ]
 }

@@ -79,241 +79,310 @@
    "name": "user-auth",
    "description": "Registration, login, social auth, sessions and password recovery.",
    "category": "saas",
-   "url": "",
+   "url": "https://docs.stripe.com/billing",
    "keywords": [
     "auth",
     "login",
     "sessions"
+   ],
+   "related_docs": [
+    "saas-billing-docs"
    ]
   },
   {
    "name": "billing-subscriptions",
    "description": "Recurring billing, plans, upgrade/downgrade and invoice history.",
    "category": "saas",
-   "url": "",
+   "url": "https://docs.stripe.com/billing",
    "keywords": [
     "subscriptions",
     "billing",
     "plans"
+   ],
+   "related_docs": [
+    "saas-billing-docs"
    ]
   },
   {
    "name": "team-members",
    "description": "Team management with roles, invitations and permission levels.",
    "category": "saas",
-   "url": "",
+   "url": "https://docs.stripe.com/billing",
    "keywords": [
     "teams",
     "roles",
     "invites"
+   ],
+   "related_docs": [
+    "saas-billing-docs"
    ]
   },
   {
    "name": "audit-log",
    "description": "Immutable audit trail of user and admin actions for compliance.",
    "category": "saas",
-   "url": "",
+   "url": "https://docs.stripe.com/billing",
    "keywords": [
     "audit",
     "logs",
     "compliance"
+   ],
+   "related_docs": [
+    "saas-billing-docs"
    ]
   },
   {
    "name": "push-notifications",
    "description": "Web/mobile push notifications with opt-in and segmentation.",
    "category": "mobile",
-   "url": "",
+   "url": "https://developer.android.com/docs",
    "keywords": [
     "push",
     "notifications"
+   ],
+   "related_docs": [
+    "mobile-app-docs"
    ]
   },
   {
    "name": "offline-sync",
    "description": "Offline-first data sync with conflict resolution and queueing.",
    "category": "mobile",
-   "url": "",
+   "url": "https://developer.android.com/docs",
    "keywords": [
     "offline",
     "sync"
+   ],
+   "related_docs": [
+    "mobile-app-docs"
    ]
   },
   {
    "name": "deep-linking",
    "description": "Deep links routing users into specific app screens.",
    "category": "mobile",
-   "url": "",
+   "url": "https://developer.android.com/docs",
    "keywords": [
     "deep links",
     "routing"
+   ],
+   "related_docs": [
+    "mobile-app-docs"
    ]
   },
   {
    "name": "file-upload",
    "description": "Secure file upload with type/size validation, thumbnails and virus scanning.",
    "category": "backend",
-   "url": "",
+   "url": "https://apis.guru",
    "keywords": [
     "upload",
     "files"
+   ],
+   "related_docs": [
+    "api-gateway-docs"
    ]
   },
   {
    "name": "rate-limiting",
    "description": "API rate limiting with per-user quotas and retry hints.",
    "category": "backend",
-   "url": "",
+   "url": "https://apis.guru",
    "keywords": [
     "rate limit",
     "quota"
+   ],
+   "related_docs": [
+    "api-gateway-docs"
    ]
   },
   {
    "name": "webhooks",
    "description": "Outbound webhook delivery with retries, signatures and replay.",
    "category": "backend",
-   "url": "",
+   "url": "https://apis.guru",
    "keywords": [
     "webhooks",
     "events"
+   ],
+   "related_docs": [
+    "api-gateway-docs"
    ]
   },
   {
    "name": "search",
    "description": "Full-text and faceted search with typo tolerance.",
    "category": "backend",
-   "url": "",
+   "url": "https://apis.guru",
    "keywords": [
     "search",
     "full text",
     "facets"
+   ],
+   "related_docs": [
+    "api-gateway-docs"
    ]
   },
   {
    "name": "analytics-dashboard",
    "description": "Dashboards with KPIs, charts, funnels and exportable reports.",
    "category": "analytics",
-   "url": "",
+   "url": "https://developers.google.com/analytics",
    "keywords": [
     "analytics",
     "dashboard",
     "charts"
+   ],
+   "related_docs": [
+    "analytics-dashboard-docs"
    ]
   },
   {
    "name": "recommendations",
    "description": "Personalized product/content recommendations engine.",
    "category": "analytics",
-   "url": "",
+   "url": "https://developers.google.com/analytics",
    "keywords": [
     "recommendations",
     "personalization"
+   ],
+   "related_docs": [
+    "analytics-dashboard-docs"
    ]
   },
   {
    "name": "a-b-testing",
    "description": "A/B/n experiments with statistical significance reporting.",
    "category": "analytics",
-   "url": "",
+   "url": "https://developers.google.com/analytics",
    "keywords": [
     "a/b testing",
     "experiments"
+   ],
+   "related_docs": [
+    "analytics-dashboard-docs"
    ]
   },
   {
    "name": "chat",
    "description": "Real-time chat with typing indicators, read receipts and history.",
    "category": "communication",
-   "url": "",
+   "url": "https://socket.io/docs",
    "keywords": [
     "chat",
     "realtime"
+   ],
+   "related_docs": [
+    "realtime-chat-docs"
    ]
   },
   {
    "name": "notifications-center",
    "description": "In-app notification center with read/unread state and preferences.",
    "category": "communication",
-   "url": "",
+   "url": "https://socket.io/docs",
    "keywords": [
     "notifications",
     "inbox"
+   ],
+   "related_docs": [
+    "realtime-chat-docs"
    ]
   },
   {
    "name": "sso",
    "description": "Single sign-on with SAML/OIDC and enterprise identity providers.",
    "category": "enterprise",
-   "url": "",
+   "url": "https://www.aiim.org/resources",
    "keywords": [
     "sso",
     "oidc",
     "saml"
+   ],
+   "related_docs": [
+    "dms-enterprise-docs"
    ]
   },
   {
    "name": "rbac",
    "description": "Role-based access control with granular permissions.",
    "category": "enterprise",
-   "url": "",
+   "url": "https://www.aiim.org/resources",
    "keywords": [
     "rbac",
     "permissions",
     "roles"
+   ],
+   "related_docs": [
+    "dms-enterprise-docs"
    ]
   },
   {
    "name": "gdpr-tools",
    "description": "Consent management, data export and right-to-erasure workflows.",
    "category": "compliance",
-   "url": "",
+   "url": "https://gdpr-info.eu",
    "keywords": [
     "gdpr",
     "consent",
     "privacy"
+   ],
+   "related_docs": [
+    "gdpr-compliance-docs"
    ]
   },
   {
    "name": "multi-language",
    "description": "i18n with locale detection, translations and RTL support.",
    "category": "platform",
-   "url": "",
+   "url": "https://designsystemsrepo.com",
    "keywords": [
     "i18n",
     "localization",
     "translations"
+   ],
+   "related_docs": [
+    "design-system-docs"
    ]
   },
   {
    "name": "theme-dark-mode",
    "description": "Dark/light theme switching with design tokens and persistence.",
    "category": "platform",
-   "url": "",
+   "url": "https://designsystemsrepo.com",
    "keywords": [
     "themes",
     "dark mode"
+   ],
+   "related_docs": [
+    "design-system-docs"
    ]
   },
   {
    "name": "onboarding-wizard",
    "description": "Guided multi-step onboarding with progress tracking.",
    "category": "ux",
-   "url": "",
+   "url": "https://www.nngroup.com/articles",
    "keywords": [
     "onboarding",
     "wizard"
+   ],
+   "related_docs": [
+    "ux-guidelines-docs"
    ]
   },
   {
    "name": "feedback-surveys",
    "description": "In-app surveys, NPS and feedback widgets.",
    "category": "ux",
-   "url": "",
+   "url": "https://www.nngroup.com/articles",
    "keywords": [
     "feedback",
     "nps",
     "surveys"
+   ],
+   "related_docs": [
+    "ux-guidelines-docs"
    ]
   },
   {
@@ -328,6 +397,10 @@
     "bai",
     "dss",
     "mea"
+   ],
+   "url": "https://www.isaca.org/resources/cobit",
+   "related_docs": [
+    "cobit-isaca-docs"
    ]
   },
   {
@@ -338,6 +411,10 @@
     "strategy",
     "itil",
     "alignment"
+   ],
+   "url": "https://www.isaca.org/resources/cobit",
+   "related_docs": [
+    "cobit-isaca-docs"
    ]
   },
   {
@@ -348,6 +425,10 @@
     "risk",
     "cobit",
     "assessment"
+   ],
+   "url": "https://www.isaca.org/resources/cobit",
+   "related_docs": [
+    "cobit-isaca-docs"
    ]
   },
   {
@@ -358,6 +439,10 @@
     "compliance",
     "audit",
     "iso 27001"
+   ],
+   "url": "https://www.isaca.org/resources/cobit",
+   "related_docs": [
+    "cobit-isaca-docs"
    ]
   },
   {
@@ -369,6 +454,10 @@
     "assets",
     "license",
     "cmdb"
+   ],
+   "url": "https://www.isaca.org/resources/cobit",
+   "related_docs": [
+    "cobit-isaca-docs"
    ]
   },
   {
@@ -379,6 +468,10 @@
     "itil",
     "catalog",
     "sla"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -390,6 +483,10 @@
     "incidents",
     "tickets",
     "sla"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -400,6 +497,10 @@
     "itil",
     "problems",
     "rca"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -410,6 +511,10 @@
     "itil",
     "changes",
     "cab"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -420,6 +525,10 @@
     "itil",
     "releases",
     "deployment"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -430,6 +539,10 @@
     "itil",
     "helpdesk",
     "support"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -440,6 +553,10 @@
     "itil",
     "requests",
     "workflow"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -450,6 +567,10 @@
     "itil",
     "cmdb",
     "configuration items"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -460,6 +581,10 @@
     "itil",
     "capacity",
     "performance"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -470,6 +595,10 @@
     "itil",
     "availability",
     "uptime"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -481,6 +610,10 @@
     "disaster recovery",
     "bcp",
     "rto"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -491,6 +624,10 @@
     "itil",
     "finance",
     "chargeback"
+   ],
+   "url": "https://www.isaca.org/resources/cobit",
+   "related_docs": [
+    "cobit-isaca-docs"
    ]
   },
   {
@@ -501,6 +638,10 @@
     "itil",
     "sla",
     "service credits"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -511,6 +652,10 @@
     "itil",
     "knowledge base",
     "wiki"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -522,6 +667,10 @@
     "monitoring",
     "alerts",
     "events"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -532,6 +681,10 @@
     "itil",
     "improvement",
     "pdca"
+   ],
+   "url": "https://www.axelos.com/certifications/itil-service-management",
+   "related_docs": [
+    "itil-axelos-docs"
    ]
   },
   {
@@ -542,6 +695,10 @@
     "cobit",
     "portfolio",
     "prioritization"
+   ],
+   "url": "https://www.isaca.org/resources/cobit",
+   "related_docs": [
+    "cobit-isaca-docs"
    ]
   },
   {
@@ -552,6 +709,10 @@
     "accounts",
     "banking",
     "statements"
+   ],
+   "url": "https://www.openbanking.org.uk",
+   "related_docs": [
+    "open-banking-psd2-docs"
    ]
   },
   {
@@ -563,6 +724,10 @@
     "debit",
     "credit",
     "virtual card"
+   ],
+   "url": "https://www.openbanking.org.uk",
+   "related_docs": [
+    "open-banking-psd2-docs"
    ]
   },
   {
@@ -574,6 +739,10 @@
     "transfers",
     "sepa",
     "ach"
+   ],
+   "url": "https://www.openbanking.org.uk",
+   "related_docs": [
+    "open-banking-psd2-docs"
    ]
   },
   {
@@ -585,6 +754,10 @@
     "aml",
     "sanctions",
     "identity"
+   ],
+   "url": "https://www.openbanking.org.uk",
+   "related_docs": [
+    "open-banking-psd2-docs"
    ]
   },
   {
@@ -595,6 +768,10 @@
     "fraud",
     "scoring",
     "case management"
+   ],
+   "url": "https://www.openbanking.org.uk",
+   "related_docs": [
+    "open-banking-psd2-docs"
    ]
   },
   {
@@ -605,6 +782,10 @@
     "loans",
     "credit",
     "origination"
+   ],
+   "url": "https://www.openbanking.org.uk",
+   "related_docs": [
+    "open-banking-psd2-docs"
    ]
   },
   {
@@ -615,6 +796,10 @@
     "mobile",
     "banking app",
     "p2p"
+   ],
+   "url": "https://www.openbanking.org.uk",
+   "related_docs": [
+    "open-banking-psd2-docs"
    ]
   },
   {
@@ -625,6 +810,10 @@
     "open banking",
     "psd2",
     "apis"
+   ],
+   "url": "https://www.openbanking.org.uk",
+   "related_docs": [
+    "open-banking-psd2-docs"
    ]
   },
   {
@@ -635,6 +824,10 @@
     "treasury",
     "liquidity",
     "fx"
+   ],
+   "url": "https://www.openbanking.org.uk",
+   "related_docs": [
+    "open-banking-psd2-docs"
    ]
   },
   {
@@ -645,6 +838,10 @@
     "gl",
     "accounting",
     "journal"
+   ],
+   "url": "https://www.fintechfutures.com/guides",
+   "related_docs": [
+    "fintech-compliance-docs"
    ]
   },
   {
@@ -654,6 +851,10 @@
    "keywords": [
     "invoices",
     "billing"
+   ],
+   "url": "https://www.fintechfutures.com/guides",
+   "related_docs": [
+    "fintech-compliance-docs"
    ]
   },
   {
@@ -664,6 +865,10 @@
     "expenses",
     "receipts",
     "reimbursement"
+   ],
+   "url": "https://www.fintechfutures.com/guides",
+   "related_docs": [
+    "fintech-compliance-docs"
    ]
   },
   {
@@ -674,6 +879,10 @@
     "payroll",
     "salaries",
     "tax"
+   ],
+   "url": "https://www.fintechfutures.com/guides",
+   "related_docs": [
+    "fintech-compliance-docs"
    ]
   },
   {
@@ -685,6 +894,10 @@
     "vat",
     "gst",
     "returns"
+   ],
+   "url": "https://www.fintechfutures.com/guides",
+   "related_docs": [
+    "fintech-compliance-docs"
    ]
   },
   {
@@ -695,6 +908,10 @@
     "budget",
     "forecast",
     "variance"
+   ],
+   "url": "https://www.fintechfutures.com/guides",
+   "related_docs": [
+    "fintech-compliance-docs"
    ]
   },
   {
@@ -704,6 +921,10 @@
    "keywords": [
     "reconciliation",
     "matching"
+   ],
+   "url": "https://www.fintechfutures.com/guides",
+   "related_docs": [
+    "fintech-compliance-docs"
    ]
   },
   {
@@ -715,6 +936,10 @@
     "p&l",
     "ifrs",
     "gaap"
+   ],
+   "url": "https://www.fintechfutures.com/guides",
+   "related_docs": [
+    "fintech-compliance-docs"
    ]
   },
   {
@@ -725,6 +950,10 @@
     "cash flow",
     "working capital",
     "dso"
+   ],
+   "url": "https://www.fintechfutures.com/guides",
+   "related_docs": [
+    "fintech-compliance-docs"
    ]
   },
   {
@@ -735,6 +964,10 @@
     "order book",
     "trading",
     "orders"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -746,6 +979,10 @@
     "futures",
     "margin",
     "leverage"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -756,6 +993,10 @@
     "wallet",
     "withdrawal",
     "multisig"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -766,6 +1007,10 @@
     "kyc",
     "aml",
     "travel rule"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -776,6 +1021,10 @@
     "fiat",
     "on ramp",
     "off ramp"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -786,6 +1035,10 @@
     "staking",
     "rewards",
     "validators"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -796,6 +1049,10 @@
     "market data",
     "tickers",
     "websocket"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -806,6 +1063,10 @@
     "bots",
     "backtesting",
     "automation"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -816,6 +1077,10 @@
     "defi",
     "swaps",
     "liquidity pools"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -826,6 +1091,10 @@
     "nft",
     "auctions",
     "royalties"
+   ],
+   "url": "https://www.binance.com/en/research",
+   "related_docs": [
+    "crypto-exchange-guide"
    ]
   },
   {
@@ -836,6 +1105,10 @@
     "contacts",
     "crm",
     "segmentation"
+   ],
+   "url": "https://www.salesforce.com/resources",
+   "related_docs": [
+    "crm-software-docs"
    ]
   },
   {
@@ -846,6 +1119,10 @@
     "leads",
     "scoring",
     "routing"
+   ],
+   "url": "https://www.salesforce.com/resources",
+   "related_docs": [
+    "crm-software-docs"
    ]
   },
   {
@@ -856,6 +1133,10 @@
     "pipeline",
     "opportunities",
     "forecast"
+   ],
+   "url": "https://www.salesforce.com/resources",
+   "related_docs": [
+    "crm-software-docs"
    ]
   },
   {
@@ -866,6 +1147,10 @@
     "sales",
     "automation",
     "sequences"
+   ],
+   "url": "https://www.salesforce.com/resources",
+   "related_docs": [
+    "crm-software-docs"
    ]
   },
   {
@@ -876,6 +1161,10 @@
     "campaigns",
     "email marketing",
     "ab testing"
+   ],
+   "url": "https://www.salesforce.com/resources",
+   "related_docs": [
+    "crm-software-docs"
    ]
   },
   {
@@ -886,6 +1175,10 @@
     "tickets",
     "support",
     "csat"
+   ],
+   "url": "https://www.salesforce.com/resources",
+   "related_docs": [
+    "crm-software-docs"
    ]
   },
   {
@@ -896,6 +1189,10 @@
     "crm reports",
     "dashboards",
     "funnels"
+   ],
+   "url": "https://www.salesforce.com/resources",
+   "related_docs": [
+    "crm-software-docs"
    ]
   },
   {
@@ -906,6 +1203,10 @@
     "loyalty",
     "points",
     "rewards"
+   ],
+   "url": "https://www.salesforce.com/resources",
+   "related_docs": [
+    "crm-software-docs"
    ]
   },
   {
@@ -916,6 +1217,10 @@
     "cpq",
     "quoting",
     "pricing"
+   ],
+   "url": "https://www.salesforce.com/resources",
+   "related_docs": [
+    "crm-software-docs"
    ]
   },
   {
@@ -926,6 +1231,10 @@
     "inventory",
     "stock",
     "warehouse"
+   ],
+   "url": "https://www.sap.com/products/erp.html",
+   "related_docs": [
+    "erp-software-docs"
    ]
   },
   {
@@ -936,6 +1245,10 @@
     "procurement",
     "purchase orders",
     "suppliers"
+   ],
+   "url": "https://www.sap.com/products/erp.html",
+   "related_docs": [
+    "erp-software-docs"
    ]
   },
   {
@@ -946,6 +1259,10 @@
     "manufacturing",
     "bom",
     "mrp"
+   ],
+   "url": "https://www.sap.com/products/erp.html",
+   "related_docs": [
+    "erp-software-docs"
    ]
   },
   {
@@ -956,6 +1273,10 @@
     "supply chain",
     "logistics",
     "planning"
+   ],
+   "url": "https://www.sap.com/products/erp.html",
+   "related_docs": [
+    "erp-software-docs"
    ]
   },
   {
@@ -967,6 +1288,10 @@
     "ar",
     "gl",
     "fixed assets"
+   ],
+   "url": "https://www.sap.com/products/erp.html",
+   "related_docs": [
+    "erp-software-docs"
    ]
   },
   {
@@ -977,6 +1302,10 @@
     "hr",
     "employees",
     "leave"
+   ],
+   "url": "https://www.sap.com/products/erp.html",
+   "related_docs": [
+    "erp-software-docs"
    ]
   },
   {
@@ -987,6 +1316,10 @@
     "ats",
     "recruiting",
     "applicants"
+   ],
+   "url": "https://www.sap.com/products/erp.html",
+   "related_docs": [
+    "erp-software-docs"
    ]
   },
   {
@@ -997,6 +1330,10 @@
     "okr",
     "reviews",
     "feedback"
+   ],
+   "url": "https://www.sap.com/products/erp.html",
+   "related_docs": [
+    "erp-software-docs"
    ]
   },
   {
@@ -1007,6 +1344,10 @@
     "ehr",
     "patients",
     "appointments"
+   ],
+   "url": "https://www.hl7.org/fhir",
+   "related_docs": [
+    "healthcare-hit-docs"
    ]
   },
   {
@@ -1017,6 +1358,10 @@
     "telehealth",
     "video visit",
     "remote care"
+   ],
+   "url": "https://www.hl7.org/fhir",
+   "related_docs": [
+    "healthcare-hit-docs"
    ]
   },
   {
@@ -1027,6 +1372,10 @@
     "lms",
     "courses",
     "quizzes"
+   ],
+   "url": "https://www.imsglobal.org",
+   "related_docs": [
+    "lms-docs"
    ]
   },
   {
@@ -1037,6 +1386,10 @@
     "fleet",
     "tracking",
     "maintenance"
+   ],
+   "url": "https://www.saps4hana.com/logistics",
+   "related_docs": [
+    "logistics-docs"
    ]
   },
   {
@@ -1047,6 +1400,10 @@
     "claims",
     "insurance",
     "adjudication"
+   ],
+   "url": "https://www.insurancenexus.com",
+   "related_docs": [
+    "insurance-core-docs"
    ]
   },
   {
@@ -1057,6 +1414,10 @@
     "policies",
     "underwriting",
     "quotes"
+   ],
+   "url": "https://www.insurancenexus.com",
+   "related_docs": [
+    "insurance-core-docs"
    ]
   },
   {
@@ -1067,6 +1428,10 @@
     "listings",
     "properties",
     "mortgage"
+   ],
+   "url": "https://www.mls.com",
+   "related_docs": [
+    "real-estate-platform-docs"
    ]
   },
   {
@@ -1077,6 +1442,10 @@
     "booking",
     "flights",
     "hotels"
+   ],
+   "url": "https://developers.amadeus.com",
+   "related_docs": [
+    "travel-booking-docs"
    ]
   },
   {
@@ -1087,6 +1456,10 @@
     "ordering",
     "reservations",
     "delivery"
+   ],
+   "url": "https://www.toasttab.com",
+   "related_docs": [
+    "restaurant-pos-docs"
    ]
   },
   {
@@ -1097,6 +1470,10 @@
     "marketplace",
     "sellers",
     "commissions"
+   ],
+   "url": "https://stripe.com/connect",
+   "related_docs": [
+    "marketplace-platform-docs"
    ]
   },
   {
@@ -1107,6 +1484,10 @@
     "social",
     "feeds",
     "moderation"
+   ],
+   "url": "https://developers.facebook.com/docs",
+   "related_docs": [
+    "social-platform-docs"
    ]
   },
   {
@@ -1117,6 +1498,10 @@
     "streaming",
     "video",
     "drm"
+   ],
+   "url": "https://developers.google.com/streaming",
+   "related_docs": [
+    "video-streaming-docs"
    ]
   },
   {
@@ -1127,6 +1512,10 @@
     "gaming",
     "leaderboards",
     "matchmaking"
+   ],
+   "url": "https://unity.com/solutions/live-ops",
+   "related_docs": [
+    "gaming-liveops-docs"
    ]
   },
   {
@@ -1137,6 +1526,10 @@
     "fitness",
     "workouts",
     "wearables"
+   ],
+   "url": "https://developer.apple.com/health-fitness",
+   "related_docs": [
+    "fitness-app-docs"
    ]
   },
   {
@@ -1147,6 +1540,10 @@
     "dating",
     "matching",
     "profiles"
+   ],
+   "url": "https://developers.facebook.com/docs",
+   "related_docs": [
+    "social-platform-docs"
    ]
   },
   {
@@ -1157,6 +1554,10 @@
     "jobs",
     "candidates",
     "applications"
+   ],
+   "url": "https://www.sap.com/products/erp.html",
+   "related_docs": [
+    "erp-software-docs"
    ]
   },
   {
@@ -1167,6 +1568,10 @@
     "ai",
     "chatbot",
     "copilot"
+   ],
+   "url": "https://www.zendesk.com/resources",
+   "related_docs": [
+    "helpdesk-docs"
    ]
   },
   {
@@ -1177,6 +1582,10 @@
     "merchants",
     "payouts",
     "split payments"
+   ],
+   "url": "https://docs.stripe.com/payments",
+   "related_docs": [
+    "payments-platform-docs"
    ]
   },
   {
@@ -1187,6 +1596,10 @@
     "identity",
     "verification",
     "liveness"
+   ],
+   "url": "https://oauth.net/2",
+   "related_docs": [
+    "identity-oauth-docs"
    ]
   },
   {
@@ -1197,6 +1610,10 @@
     "dms",
     "ocr",
     "e-signature"
+   ],
+   "url": "https://www.aiim.org/resources",
+   "related_docs": [
+    "dms-enterprise-docs"
    ]
   }
  ]

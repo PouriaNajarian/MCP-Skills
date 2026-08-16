@@ -1050,6 +1050,19 @@ def research_task(
         if fallback not in queries:
             queries.append(fallback)
 
+    # category-aware queries: let GitHub return mcp-server / agent / docs /
+    # tool repos too, so auto-discovery covers every catalog, not just skills
+    for kw in (
+        " ".join(kws[:3]) + " mcp server",
+        " ".join(kws[:3]) + " model context protocol server",
+        " ".join(kws[:3]) + " ai agent",
+        " ".join(kws[:3]) + " documentation",
+        " ".join(kws[:3]) + " open source tool",
+        " ".join(kws[:3]) + " software feature",
+    ):
+        if kw not in queries:
+            queries.append(kw)
+
     # 1. multi-backend search: GitHub (if quota), GitLab, DuckDuckGo
     sources = load_sources()
     new_repos: list[str] = []

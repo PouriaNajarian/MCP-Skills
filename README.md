@@ -23,17 +23,18 @@ flowchart LR
 
 ## Features
 
-- **57 MCP tools** across 6 catalog families, each with the full ranker set:
-  `get_{skills,workflows,mcpservers,agents,docs,tools}_{vector,llm,combined,for_task,batch}`
+- **63 MCP tools** across 7 catalog families, each with the full ranker set:
+  `get_{skills,workflows,mcpservers,agents,docs,tools,features}_{vector,llm,combined,for_task,batch}`
   plus `get_full_advice` (LLM preprocess -> combined search on ALL catalogs ->
   LLM post-processed guidance with **plan, references and how_to_read**),
   `get_task_advice` (raw prompt -> DeepSeek parse -> full advice), per-kind
   `sync_*`, catalog admin (`add_skill`, `create_workflow`, `add_mcp_server`,
   `add_agent`, deletes), browsing (`list_*`, `get_*`, `similar_skills`,
   `skill_health`) and `get_help` / `status`.
-- **Six vector-indexed catalogs**: 635+ skills, 27 workflows (reusable
-  skill+LLM plans), 55 MCP servers (install/platform/IDE guides), 47 AI
-  agents/IDEs, 25 docs (reference links), 57 free/open-source tools - each
+- **Seven vector-indexed catalogs**: 660+ skills, 53 workflows (reusable
+  skill+LLM plans), 60 MCP servers (install/platform/IDE guides), 47 AI
+  agents/IDEs, 57 docs (reference links), 61 free/open-source tools, 117
+  product features (ecommerce, crypto, banking, COBIT/ITIL, CRM...) - each
   indexed in chroma with per-kind IDF + BM25.
 - **Three ranking engines** per catalog: **vector** (chroma cosine + BM25,
   ~10ms), **LLM** (DeepSeek semantic with reasons, ~10-30s), **combined**

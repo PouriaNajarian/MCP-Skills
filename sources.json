@@ -2495,6 +2495,78 @@
       "enabled": true,
       "last_checked": null,
       "skills_found": 0
+    },
+    {
+      "name": "henkisdabro/wookstar-claude-plugins",
+      "url": "https://github.com/henkisdabro/wookstar-claude-plugins",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Bin-Huang/google-analytics-cli",
+      "url": "https://github.com/Bin-Huang/google-analytics-cli",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Dataslayer-AI/Marketing-skills",
+      "url": "https://github.com/Dataslayer-AI/Marketing-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "MorvanZhou/data-driven-product",
+      "url": "https://github.com/MorvanZhou/data-driven-product",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "alphaparkinc/genpark-unified-marketing-analyst-skill",
+      "url": "https://github.com/alphaparkinc/genpark-unified-marketing-analyst-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "NestieGuilas/Google-Musurment-controller-controller-Data-Protection-Tearms",
+      "url": "https://github.com/NestieGuilas/Google-Musurment-controller-controller-Data-Protection-Tearms",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "adswerve/ga4-bigquery-agent-skill",
+      "url": "https://github.com/adswerve/ga4-bigquery-agent-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "usetemi/skills",
+      "url": "https://github.com/usetemi/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
     }
   ]
 }
