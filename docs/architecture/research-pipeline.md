@@ -7,7 +7,8 @@ flowchart TD
     Q --> GH[GitHub search API]
     Q --> GL[GitLab projects API]
     Q --> DDG[DuckDuckGo web search]
-    Q --> GOOG[Google search (CSE / Serper, optional)]
+    Q --> GOOG[Google search (CSE / Serper)]
+    Q --> MCPSEARCH[Search-MCP backends: Tavily / Exa / Brave / Perplexity / Firecrawl]
 
     GH --> REPOS[New skill repos]
     GL --> REPOS
@@ -53,9 +54,13 @@ batches across days. Skips itself if already run today (idempotent).
 `sources.json` entries: `{name, url, type (github/gitlab/marketplace), purpose
 (skills/mcp/agents), enabled, last_checked, skills_found, last_offset}`.
 
-- Web search backends: DuckDuckGo (always) + **Google** via Google Custom
-  Search JSON API (`GOOGLE_CSE_KEY` + `GOOGLE_CSE_ID`) or Serper.dev
-  (`SERPER_API_KEY`) - both optional, gracefully skipped when unset.
+- Web search backends: DuckDuckGo (always-on fallback) + **Google** (CSE
+  `GOOGLE_CSE_KEY`/`GOOGLE_CSE_ID` or Serper `SERPER_API_KEY`) + every
+  **search-MCP server in the mcpservers catalog**: Tavily, Exa, Brave Search,
+  Perplexity and Firecrawl. A backend activates only when its API key env var
+  is present AND the matching MCP server is registered in the catalog - so the
+  catalog itself controls which searches discovery can use. All are optional
+  and gracefully skipped on failure.
 - New repos found by research/discovery are **auto-added** (purpose-tagged).
 - **Manual registration**: `POST /api/sources {name, url, type, purpose}` from
   the Sources tab "＋ Add Source" panel - registers a source for future

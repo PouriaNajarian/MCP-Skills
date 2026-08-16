@@ -651,6 +651,119 @@ def _google_search(query: str, limit: int = 6) -> list[str]:
     return []
 
 
+# ---------------------------------------------------------------------------
+# Search-MCP backends: every web-search MCP server in the mcpservers catalog
+# gets an HTTP backend here. Backends activate only when their API key env var
+# is present AND the matching MCP server is registered in the catalog.
+# ---------------------------------------------------------------------------
+
+def _tavily_search(query: str, limit: int = 6) -> list[str]:
+    data = http_post_json(
+        "https://api.tavily.com/search",
+        {"api_key": os.environ["TAVILY_API_KEY"], "query": query, "max_results": min(limit, 10)},
+        timeout=20,
+    )
+    return [r.get("url") for r in data.get("results", []) if r.get("url")][:limit]
+
+
+def _exa_search(query: str, limit: int = 6) -> list[str]:
+    data = http_post_json(
+        "https://api.exa.ai/search",
+        {"query": query, "numResults": min(limit, 10)},
+        headers={"x-api-key": os.environ["EXA_API_KEY"]},
+        timeout=20,
+    )
+    return [r.get("url") for r in data.get("results", []) if r.get("url")][:limit]
+
+
+def _brave_search(query: str, limit: int = 6) -> list[str]:
+    data = http_get_json(
+        "https://api.search.brave.com/res/v1/web/search?q=" + urllib.parse.quote(query)
+        + f"&count={min(limit, 10)}",
+        timeout=20,
+    )
+    return [r.get("url") for r in data.get("web", {}).get("results", []) if r.get("url")][:limit]
+
+
+def _perplexity_search(query: str, limit: int = 6) -> list[str]:
+    data = http_post_json(
+        "https://api.perplexity.ai/chat/completions",
+        {
+            "model": os.environ.get("PERPLEXITY_MODEL", "sonar"),
+            "messages": [{"role": "user", "content": f"List the top {min(limit, 10)} URLs (one per line, bare URLs only) about: {query}"}],
+            "max_tokens": 300,
+        },
+        headers={"Authorization": f"Bearer {os.environ['PERPLEXITY_API_KEY']}"},
+        timeout=30,
+    )
+    urls = []
+    text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+    for m in re.findall(r"https?://[^\s\)\]]+", text):
+        if m not in urls:
+            urls.append(m)
+    return urls[:limit]
+
+
+def _firecrawl_search(query: str, limit: int = 6) -> list[str]:
+    data = http_post_json(
+        "https://api.firecrawl.dev/v1/search",
+        {"query": query, "limit": min(limit, 10)},
+        headers={"Authorization": f"Bearer {os.environ['FIRECRAWL_API_KEY']}"},
+        timeout=25,
+    )
+    return [r.get("url") for r in data.get("data", []) if r.get("url")][:limit]
+
+
+# catalog mcp-server name fragment -> (env var, backend fn, display name)
+_SEARCH_MCP_BACKENDS: dict[str, tuple[str, object, str]] = {
+    "tavily": ("TAVILY_API_KEY", _tavily_search, "tavily"),
+    "exa": ("EXA_API_KEY", _exa_search, "exa"),
+    "brave-search": ("BRAVE_API_KEY", _brave_search, "brave"),
+    "perplexity": ("PERPLEXITY_API_KEY", _perplexity_search, "perplexity"),
+    "firecrawl": ("FIRECRAWL_API_KEY", _firecrawl_search, "firecrawl"),
+}
+
+_search_backends_active: list[tuple[object, str]] | None = None
+
+
+def _active_search_backends() -> list[tuple[object, str]]:
+    """Backends enabled = API key present AND the MCP server exists in the
+    mcpservers catalog (so the catalog itself controls discovery)."""
+    global _search_backends_active
+    if _search_backends_active is not None:
+        return _search_backends_active
+    active: list[tuple[object, str]] = []
+    try:
+        catalog_names = {s["name"].lower() for s in srv._load_kind("mcpservers")}
+    except Exception:  # noqa: BLE001
+        catalog_names = set()
+    for frag, (env, fn, label) in _SEARCH_MCP_BACKENDS.items():
+        if any(frag in n for n in catalog_names) and os.environ.get(env, "").strip():
+            active.append((fn, label))
+    _search_backends_active = active
+    return active
+
+
+def _search_web(query: str, limit: int = 6) -> list[str]:
+    """Run the query across every enabled search backend (Google CSE/Serper +
+    the search-MCP backends), then DuckDuckGo as the always-on fallback."""
+    urls: list[str] = []
+    try:
+        urls.extend(_google_search(query, limit))
+    except Exception as exc:  # noqa: BLE001
+        print(f"google_search failed ({exc})", file=sys.stderr)
+    for fn, label in _active_search_backends():
+        try:
+            urls.extend(fn(query, limit))
+        except Exception as exc:  # noqa: BLE001
+            print(f"{label} search failed ({exc})", file=sys.stderr)
+    try:
+        urls.extend(_search_ddg(query)[:limit])
+    except Exception as exc:  # noqa: BLE001
+        print(f"ddg_search failed ({exc})", file=sys.stderr)
+    return list(dict.fromkeys(urls))[: limit * 4]
+
+
 def _github_available() -> bool:
     """Quick check whether the GitHub API still has quota (cheap rate_limit call)."""
     try:
@@ -1140,17 +1253,13 @@ def research_task(
                     new_repos.append(full)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"gitlab_search: {str(exc)[:100]}")
-        # DuckDuckGo general web search
+        # web search across ALL enabled backends: Google CSE/Serper,
+        # search-MCP backends (Tavily/Exa/Brave/Perplexity/Firecrawl) and
+        # DuckDuckGo as the always-on fallback
         try:
-            web_urls.extend(_search_ddg(q)[:6])
+            web_urls.extend(_search_web(q)[:12])
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"ddg_search: {str(exc)[:100]}")
-        # Google search (Google CSE or Serper - configured via env, optional)
-        if os.environ.get("GOOGLE_CSE_KEY") or os.environ.get("SERPER_API_KEY"):
-            try:
-                web_urls.extend(_google_search(q)[:6])
-            except Exception as exc:  # noqa: BLE001
-                errors.append(f"google_search: {str(exc)[:100]}")
+            errors.append(f"web_search: {str(exc)[:100]}")
 
     # 2. candidate repos: newly discovered repos FIRST, then the largest
     # untapped tracked source (affaan-m/ECC has ~600 unexplored skills), then
