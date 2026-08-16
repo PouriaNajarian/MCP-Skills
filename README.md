@@ -127,33 +127,34 @@ other backend is optional and falls back gracefully when unset.
 
 ### Required
 
-| Variable | What it powers | Where to get it |
-|---|---|---|
-| `DEEPSEEK_API_KEY` | LLM ranking, corrective/combined ranking, `get_full_advice` / `get_task_advice`, research planning, workflow composition, incident analysis | [platform.deepseek.com](https://platform.deepseek.com) → API keys |
+| Variable | What it powers | Free tier | How to get it |
+|---|---|---|---|
+| `DEEPSEEK_API_KEY` | LLM ranking, corrective/combined ranking, `get_full_advice` / `get_task_advice`, research planning, workflow composition, incident analysis | No free tier - small one-time trial credit on signup, then pay-as-you-go (very cheap) | 1. Create an account at [platform.deepseek.com](https://platform.deepseek.com) · 2. Open **API Keys** → **Create new API key** · 3. Copy it into `.env` |
 
 ### Embeddings (optional - falls back to the built-in hashing embedder)
 
-| Variable | What it powers | Where to get it |
-|---|---|---|
-| `EMBED_BASE_URL` | OpenAI-compatible embeddings endpoint (OpenAI, Voyage, ...). DeepSeek has no embeddings API - the probe fails and the offline embedder is used automatically. | your embedding provider |
-| `EMBED_API_KEY` | embeddings key (defaults to `DEEPSEEK_API_KEY`) | your embedding provider |
-| `EMBED_MODEL` | embeddings model id (default `deepseek-embedding`) | provider docs |
+| Variable | What it powers | Free tier | How to get it |
+|---|---|---|---|
+| `EMBED_BASE_URL` | OpenAI-compatible embeddings endpoint (OpenAI, Voyage, ...). DeepSeek has no embeddings API - the probe fails and the offline embedder is used automatically. | depends on provider | Your embedding provider's API base URL, e.g. `https://api.openai.com/v1` |
+| `EMBED_API_KEY` | embeddings key (defaults to `DEEPSEEK_API_KEY`) | depends on provider | From the same provider as `EMBED_BASE_URL` |
+| `EMBED_MODEL` | embeddings model id (default `deepseek-embedding`) | — | Provider docs, e.g. `text-embedding-3-small` |
 
 ### Discovery web-search backends (all optional - DuckDuckGo is the always-on fallback)
 
 Search backends activate only when the API key is set **and** the matching
 search MCP server is registered in the `mcpservers` catalog.
+**Recommended free setup:** Brave (2k/mo) + Google CSE (100/day) + Tavily (1k/mo).
 
-| Variable | Backend | Where to get it |
-|---|---|---|
-| `GOOGLE_CSE_KEY` + `GOOGLE_CSE_ID` | Google Custom Search JSON API | [programmablesearchengine.google.com](https://programmablesearchengine.google.com) |
-| `SERPER_API_KEY` | Serper.dev Google-SERP API | [serper.dev](https://serper.dev) |
-| `TAVILY_API_KEY` | Tavily search (`tavily-mcp`) | [tavily.com](https://tavily.com) |
-| `EXA_API_KEY` | Exa semantic search (`exa-mcp`) | [exa.ai](https://exa.ai) |
-| `BRAVE_API_KEY` | Brave Search API (`brave-search-mcp`) | [brave.com/search/api](https://brave.com/search/api) |
-| `PERPLEXITY_API_KEY` | Perplexity LLM search (`perplexity-mcp`) | [docs.perplexity.ai](https://docs.perplexity.ai) |
-| `PERPLEXITY_MODEL` | Perplexity model id (default `sonar`) | — |
-| `FIRECRAWL_API_KEY` | Firecrawl search (`firecrawl`) | [firecrawl.dev](https://firecrawl.dev) |
+| Variable | Backend | Free tier | How to get it |
+|---|---|---|---|
+| `GOOGLE_CSE_KEY` + `GOOGLE_CSE_ID` | Google Custom Search JSON API | ✅ **100 searches/day free**, then $5/1k | 1. [programmablesearchengine.google.com](https://programmablesearchengine.google.com) → create a search engine (any site, e.g. `*`) → copy the **Search engine ID (CX)** · 2. [console.cloud.google.com](https://console.cloud.google.com) → enable **Custom Search API** → **Credentials** → create API key |
+| `SERPER_API_KEY` | Serper.dev Google-SERP API | ⚠️ 2,500 one-time free credits | [serper.dev](https://serper.dev) → sign up → copy the API key from the dashboard |
+| `TAVILY_API_KEY` | Tavily search (`tavily-mcp`) | ✅ **1,000 credits/month free** | [tavily.com](https://tavily.com) → sign up → dashboard → **API Keys** |
+| `EXA_API_KEY` | Exa semantic search (`exa-mcp`) | ✅ **Free plan** (~1,000 requests/month) | [exa.ai](https://exa.ai) → sign up → dashboard → **API Key** |
+| `BRAVE_API_KEY` | Brave Search API (`brave-search-mcp`) | ✅ **2,000 queries/month free** (1 QPS) | [brave.com/search/api](https://brave.com/search/api) → sign up → **Subscribe** (free Developer plan) → copy the key |
+| `PERPLEXITY_API_KEY` | Perplexity LLM search (`perplexity-mcp`) | ❌ No free tier (pay-as-you-go) | [docs.perplexity.ai](https://docs.perplexity.ai) → sign up → **API Keys** |
+| `PERPLEXITY_MODEL` | Perplexity model id (default `sonar`) | — | Leave default unless you want another model |
+| `FIRECRAWL_API_KEY` | Firecrawl search (`firecrawl`) | ✅ **500 credits/month free** | [firecrawl.dev](https://firecrawl.dev) → sign up → dashboard → **API Keys** |
 
 ### Tuning (no keys)
 
