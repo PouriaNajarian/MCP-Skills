@@ -123,6 +123,7 @@
     <button data-tab="agents">Agents</button>
     <button data-tab="sources">Sources</button>
     <button data-tab="tools">Tools</button>
+    <button data-tab="features">Features</button>
     <button data-tab="query">Query</button>
     <button data-tab="stats">Stats</button>
     <button data-tab="mcp">MCP</button>
@@ -167,6 +168,7 @@
             <option value="agents">Agents</option>
             <option value="docs">Docs</option>
             <option value="tools">Tools</option>
+            <option value="features">Features</option>
             <option value="all">All catalogs</option>
             <option value="advice">Full advice (all + guidance)</option>
           </select>
@@ -545,6 +547,72 @@
     </div>
   </section>
 
+  <!-- FEATURES -->
+  <section class="tab" id="tab-features">
+    <div class="panel">
+      <h2>Product Features <span style="font-weight:400;font-size:12px;color:var(--muted)">- software / platform / framework features dataset (e.g. ecommerce: basket, checkout, wishlist...)</span></h2>
+      <details open style="margin:10px 0; border:1px solid rgba(79,140,255,.3); border-radius:10px; padding:10px 14px; background:rgba(79,140,255,.05)">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px;font-weight:600">Help & Guidance</summary>
+        <div style="color:var(--muted);font-size:12px;line-height:1.8;margin-top:8px">
+          <b style="color:var(--text)">What this is:</b> a curated dataset of software features you can include in a product or platform -
+          e.g. an ecommerce platform needs <code>shopping-basket</code>, <code>checkout</code>, <code>product-catalog</code>,
+          <code>wishlist</code>; a crypto exchange needs <code>order-book-trading</code>, <code>spot-futures-margin</code>,
+          <code>staking</code>; IT teams follow COBIT/ITIL practices like <code>incident-management</code> and
+          <code>change-management</code>.<br>
+          <b style="color:var(--text)">How agents use it:</b> every feature is ranked like any other catalog - MCP tools
+          <code>get_features_vector / _llm / _combined / _for_task / _batch</code>, and <code>get_full_advice</code> returns a
+          Features category with what to include in your build.<br>
+          <b style="color:var(--text)">Curating:</b> add your own features with the panel below (name, category, description,
+          optional source/docs URL, keywords). Missing an industry? Suggest entries via the add form - the dataset grows with
+          each discovery run.<br>
+          <b style="color:var(--text)">Sources:</b> curated from industry practice - IT governance frameworks (COBIT 2019,
+          ITIL 4/5 practices), banking &amp; finance regulation (KYC/AML, PSD2 open banking, IFRS/GAAP), crypto exchanges,
+          CRM/ERP suites, and vertical marketplaces. See
+          <a href="docs/user-guide-frontend.md" target="_blank" style="color:var(--accent)">docs/user-guide-frontend.md</a>
+          for the full dashboard guide.
+        </div>
+      </details>
+      <div class="toolbar">
+        <input id="ftSearch" placeholder="Search features (name / description / category)..." oninput="debouncedFeatures()">
+        <select id="ftCat" onchange="loadFeatures()"><option value="">All categories</option></select>
+        <button class="btn ghost" onclick="loadFeatures()">Refresh</button>
+        <span id="ftCount" style="color:var(--muted);font-size:12px"></span>
+      </div>
+      <details style="margin:12px 0; border:1px solid var(--border); border-radius:10px; padding:10px 14px; background:var(--panel2)">
+        <summary style="cursor:pointer;color:var(--accent);font-size:13px;font-weight:600">＋ Add Feature (manual)</summary>
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label>Name (slug)</label>
+            <input id="ftName" placeholder="e.g. shopping-basket">
+            <label>Category</label>
+            <input id="ftCat2" placeholder="e.g. ecommerce, saas, mobile, backend, analytics">
+            <label>Keywords (comma separated)</label>
+            <input id="ftKeywords" placeholder="cart, basket, ecommerce">
+          </div>
+          <div>
+            <label>Description</label>
+            <textarea id="ftDesc" rows="2" placeholder="What the feature does and when to include it"></textarea>
+            <label>Source / docs URL (optional)</label>
+            <input id="ftUrl" placeholder="https://...">
+            <div style="margin-top:10px"><button class="btn" onclick="addFeatureManual()">Add Feature</button></div>
+          </div>
+        </div>
+      </details>
+      <div style="overflow:auto; max-height:58vh">
+        <table id="ftTable">
+          <thead><tr>
+            <th class="sortable" data-key="name" style="width:170px">Name <span class="caret"></span></th>
+            <th class="sortable" data-key="category" style="width:120px">Category <span class="caret"></span></th>
+            <th>Description</th>
+            <th style="width:60px">Source</th>
+            <th style="width:60px"></th>
+          </tr></thead>
+          <tbody><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- QUERY -->
   <section class="tab" id="tab-query">
     <div class="panel">
@@ -561,6 +629,7 @@
             <option value="agents">Agents</option>
             <option value="docs">Docs</option>
             <option value="tools">Tools</option>
+            <option value="features">Features</option>
             <option value="all">All catalogs</option>
             <option value="advice">Full advice (all + guidance)</option>
           </select>
@@ -595,6 +664,7 @@
               <option value="agents">Agents</option>
               <option value="docs">Docs</option>
               <option value="tools">Tools</option>
+              <option value="features">Features</option>
               <option value="browse">Browse / Info</option>
               <option value="admin">Admin / Sync</option>
             </select>
@@ -624,6 +694,9 @@
       <div class="panel"><h2>Workflows by category</h2><div id="stWorkflows"></div></div>
       <div class="panel"><h2>MCP Servers by category</h2><div id="stMcp"></div></div>
       <div class="panel"><h2>Agents by category & usage area</h2><div id="stAgents"></div></div>
+      <div class="panel"><h2>Docs by category</h2><div id="stDocs"></div></div>
+      <div class="panel"><h2>Tools by category</h2><div id="stTools"></div></div>
+      <div class="panel"><h2>Features by category</h2><div id="stFeatures"></div></div>
     </div>
     <div class="panel">
       <h2>Coverage</h2>
@@ -667,6 +740,7 @@
             <option value="agents">Agents</option>
             <option value="docs">Docs</option>
             <option value="tools">Tools</option>
+            <option value="features">Features</option>
             <option value="admin">Admin</option>
             <option value="help">Help</option>
           </select>
@@ -832,6 +906,7 @@ function switchTab(name) {
   if (name === "agents") { loadCatalogFilters("agents"); loadCatalog("agents"); }
   if (name === "sources") { loadSourceTypes(); loadSources(); }
   if (name === "tools") { loadToolCats(); loadTools(); }
+  if (name === "features") { loadFeatureCats(); loadFeatures(); }
   if (name === "query") loadToolRunner();
   if (name === "mcp") loadMcpInfo();
   if (name === "stats") loadStats();
@@ -1154,10 +1229,10 @@ async function runOverviewQuery() {
     if (catalog === "advice") {
       await runAdvicePolling("ovResults", task, limit);
     } else if (catalog === "all") {
-      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.14)", tools: "rgba(56,189,248,.12)" };
-      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents", docs: "Docs & References", tools: "Tools" };
+      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.14)", tools: "rgba(56,189,248,.12)", features: "rgba(45,212,191,.14)" };
+      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents", docs: "Docs & References", tools: "Tools", features: "Features" };
       let html = `<div style="color:var(--muted)">all catalogs · ${Math.round(r.elapsed_ms / 1000)}s</div>`;
-      for (const kind of ["skills", "workflows", "mcpservers", "agents", "docs", "tools"]) {
+      for (const kind of ["skills", "workflows", "mcpservers", "agents", "docs", "tools", "features"]) {
         const items = (r.results && r.results[kind]) || [];
         html += `<h3 style="margin:12px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
           (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
@@ -1174,18 +1249,30 @@ async function runOverviewQuery() {
 }
 
 /* ---------- shared full-advice rendering + async polling ---------- */
-const ADVICE_KINDS = ["skills", "workflows", "mcpservers", "agents", "docs", "tools"];
-const ADVICE_LABELS = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents", docs: "Docs & References", tools: "Tools" };
-const ADVICE_COLORS = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.14)", tools: "rgba(56,189,248,.12)" };
+const ADVICE_KINDS = ["skills", "workflows", "mcpservers", "agents", "docs", "tools", "features"];
+const ADVICE_LABELS = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents", docs: "Docs & References", tools: "Tools", features: "Features" };
+const ADVICE_COLORS = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.14)", tools: "rgba(56,189,248,.12)", features: "rgba(45,212,191,.14)" };
+function renderSteps(steps) {
+  if (!steps || !steps.length) return "";
+  const lis = steps.map(st => {
+    const sk = st && st.skill ? `<code style="font-size:11px;color:var(--violet)">${esc(st.skill)}</code> ` : "";
+    const ins = st && st.instruction ? `<span style="color:var(--muted);font-size:11px">- ${esc(String(st.instruction).slice(0, 120))}</span>` : "";
+    const num = st && st.step ? `<b>${esc(String(st.step))}.</b> ` : "";
+    return `<li style="margin:2px 0">${num}${sk}${ins}</li>`;
+  }).join("");
+  return `<details style="margin-top:4px;font-size:12px"><summary style="cursor:pointer;color:var(--accent);font-size:11px">workflow steps (${steps.length})</summary><ol style="margin:4px 0 0 16px;padding-left:8px;line-height:1.7">${lis}</ol></details>`;
+}
 function renderAdvice(container, r) {
   const a = r.results || {};
   const adv = a.advice || {};
   const rec = adv.recommended || {};
   const render = (s, i, color) => {
-    const refs = (s.references || []).slice(0, 5).map(r => {
+    const refs = (s.references || []).slice(0, 6).map(r => {
       if (r.url) return `<a href="${esc(r.url)}" target="_blank" title="${esc(r.type)}" style="color:var(--accent);font-size:11px;margin-right:4px">${esc(r.type === "web" ? "link" : r.type === "repo" ? "repo" : r.type === "docs" ? "docs" : r.type === "install" ? "install" : r.type)}</a>`;
-      if (r.resource) return `<a href="${esc(r.resource)}" title="${esc(r.resource)}" style="color:var(--violet);font-size:11px;margin-right:4px;text-decoration:underline dotted">${esc(r.type)}</a>`;
-      if (r.path) return `<span title="${esc(r.path)}" style="color:var(--muted);font-size:11px;margin-right:4px;cursor:help;border-bottom:1px dotted var(--muted)">${esc(r.type)}</span>`;
+      if (r.type === "skill_file") return `<a href="#" onclick="event.preventDefault(); openSkill('${esc(r.name)}'); return false;" title="Open SKILL.md: ${esc(r.path || "")}" style="color:var(--violet);font-size:11px;margin-right:4px;text-decoration:underline dotted">skill_file</a>`;
+      if (r.type === "skill") return `<a href="#" onclick="event.preventDefault(); openSkill('${esc(r.name)}'); return false;" title="Step skill: ${esc(r.name)}" style="color:var(--violet);font-size:11px;margin-right:4px;text-decoration:underline dotted">skill:${esc(r.name)}</a>`;
+      if (r.type === "catalog_file") return `<span title="${esc(r.path || "")}" style="color:var(--muted);font-size:11px;margin-right:4px;cursor:help;border-bottom:1px dotted var(--muted)">${esc(r.type)}</span>`;
+      if (r.resource) return `<span title="${esc(r.resource)}" style="color:var(--muted);font-size:11px;margin-right:4px;cursor:help">${esc(r.type)}</span>`;
       if (r.name) return `<code style="font-size:10px;margin-right:4px">${esc(r.name)}</code>`;
       return "";
     }).filter(Boolean).join("");
@@ -1201,6 +1288,7 @@ function renderAdvice(container, r) {
         <div class="rdesc">${esc((s.description || "").slice(0, 180))}</div>
         ${s.install ? `<div class="rdesc" style="color:var(--muted);font-size:11px">install: ${esc(s.install.slice(0, 80))}</div>` : ""}
         ${refs ? `<div class="rdesc" style="color:var(--muted);font-size:11px;margin-top:2px">refs: ${refs}</div>` : ""}
+        ${s.steps ? renderSteps(s.steps) : ""}
       </div>
     </div>`;
   };
@@ -1218,6 +1306,7 @@ function renderAdvice(container, r) {
   if (rec.agent) pickLine.push("agent: <b>" + esc(rec.agent) + "</b>");
   if ((rec.docs || []).length) pickLine.push("docs: " + rec.docs.map(esc).join(", "));
   if ((rec.tools || []).length) pickLine.push("tools: " + rec.tools.map(esc).join(", "));
+  if ((rec.features || []).length) pickLine.push("features: " + rec.features.map(esc).join(", "));
   if (pickLine.length) html += `<div style="margin-top:6px;font-size:13px">recommended → ${pickLine.join(" · ")}</div>`;
   if ((adv.steps || []).length) html += "<div style='margin-top:8px'><b>steps:</b><ol style='margin:4px 0 0 18px;font-size:12px;line-height:1.7'>" + adv.steps.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol></div>";
   if ((adv.cautions || []).length) html += "<div style='margin-top:6px;color:var(--warn);font-size:12px'>cautions: " + adv.cautions.map(esc).join(" · ") + "</div>";
@@ -1319,6 +1408,77 @@ async function delTool(name) {
   } catch (e) { toast(e.message, "error"); }
 }
 
+/* ---------- features tab ---------- */
+let allFeatures = [], ftSort = { key: "name", dir: "asc" }, ftTimer;
+function debouncedFeatures() { clearTimeout(ftTimer); ftTimer = setTimeout(loadFeatures, 250); }
+async function loadFeatureCats() {
+  try {
+    const cats = await api("/api/features/categories");
+    const sel = $("ftCat");
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">All categories</option>' + cats.map(c => `<option>${esc(c)}</option>`).join("");
+    sel.value = cur;
+  } catch (e) { /* ignore */ }
+}
+async function loadFeatures() {
+  const q = encodeURIComponent($("ftSearch").value.trim());
+  const cat = encodeURIComponent($("ftCat").value);
+  try {
+    allFeatures = await api(`/api/features?q=${q}&category=${cat}`);
+    renderFeatures();
+  } catch (e) { toast("load features failed: " + e.message, "error"); }
+}
+function renderFeatures() {
+  $("ftCount").textContent = allFeatures.length + " features";
+  const tb = $("ftTable").querySelector("tbody");
+  if (!allFeatures.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">No features match</td></tr>'; return; }
+  const mul = ftSort.dir === "asc" ? 1 : -1;
+  allFeatures.sort((a, b) => {
+    let va = a[ftSort.key], vb = b[ftSort.key];
+    va = (va == null ? "" : String(va)).toLowerCase(); vb = (vb == null ? "" : String(vb)).toLowerCase();
+    return va < vb ? -1 * mul : va > vb ? 1 * mul : 0;
+  });
+  document.querySelectorAll("#ftTable th.sortable").forEach(th => {
+    th.classList.toggle("active", th.dataset.key === ftSort.key);
+    th.classList.toggle("asc", th.dataset.key === ftSort.key && ftSort.dir === "asc");
+    th.classList.toggle("desc", th.dataset.key === ftSort.key && ftSort.dir === "desc");
+  });
+  tb.innerHTML = allFeatures.map(f => `
+    <tr>
+      <td><span class="name">${esc(f.name)}</span></td>
+      <td><span class="cat">${esc(f.category || "")}</span></td>
+      <td class="desc">${esc((f.description || "").slice(0, 150))}</td>
+      <td>${f.url ? `<a href="${esc(f.url)}" target="_blank" style="color:var(--accent);font-size:12px">link</a>` : ""}</td>
+      <td><button class="btn danger sm" onclick="delFeature('${esc(f.name)}')">Del</button></td>
+    </tr>`).join("");
+}
+document.querySelectorAll("#ftTable th.sortable").forEach(th => {
+  th.onclick = () => {
+    if (ftSort.key === th.dataset.key) ftSort.dir = ftSort.dir === "asc" ? "desc" : "asc";
+    else ftSort = { key: th.dataset.key, dir: "asc" };
+    renderFeatures();
+  };
+});
+async function addFeatureManual() {
+  const name = $("ftName").value.trim();
+  if (!name) { toast("name required", "error"); return; }
+  try {
+    const r = await api("/api/features", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, description: $("ftDesc").value.trim(), category: $("ftCat2").value.trim() || "general",
+        url: $("ftUrl").value.trim(), keywords: ($("ftKeywords").value || "").split(",").map(x => x.trim()).filter(Boolean) }) });
+    if (r.added) { toast(`Feature added: ${r.name}`); ["ftName", "ftDesc", "ftCat2", "ftUrl", "ftKeywords"].forEach(i => $(i).value = ""); loadFeatures(); loadFeatureCats(); }
+    else toast(r.error || "failed", "error");
+  } catch (e) { toast(e.message, "error"); }
+}
+async function delFeature(name) {
+  if (!confirm("Delete feature '" + name + "'?")) return;
+  try {
+    await api("/api/features/" + encodeURIComponent(name), { method: "DELETE" });
+    toast("Feature removed");
+    loadFeatures(); loadFeatureCats();
+  } catch (e) { toast(e.message, "error"); }
+}
+
 /* ---------- query ---------- */
 function qCatalogChanged() {
   // all catalogs support vector / LLM / combined now - keep the ranker visible;
@@ -1370,6 +1530,7 @@ function trGroupOf(name) {
   if (name.startsWith("get_agents_") || name === "search_agents") return "agents";
   if (name.startsWith("get_docs_") || name === "get_related_docs") return "docs";
   if (name.startsWith("get_tools_") || name === "search_tools") return "tools";
+  if (name.startsWith("get_features_") || name === "search_features") return "features";
   if (name.startsWith("add_") || name.startsWith("create_") || name.startsWith("sync_")) return "admin";
   return "browse";
 }
@@ -1541,10 +1702,10 @@ async function runQuery() {
     if (catalog === "advice") {
       await runAdvicePolling("qResults", task, limit);
     } else if (catalog === "all") {
-      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.14)", tools: "rgba(56,189,248,.12)" };
-      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents", docs: "Docs & References", tools: "Tools" };
+      const colors = { skills: null, workflows: "rgba(110,231,183,.15)", mcpservers: "rgba(167,139,250,.15)", agents: "rgba(251,191,36,.12)", docs: "rgba(248,113,113,.14)", tools: "rgba(56,189,248,.12)", features: "rgba(45,212,191,.14)" };
+      const labels = { skills: "Skills", workflows: "Workflows", mcpservers: "MCP Servers", agents: "Agents", docs: "Docs & References", tools: "Tools", features: "Features" };
       let html = "";
-      for (const kind of ["skills", "workflows", "mcpservers", "agents", "docs", "tools"]) {
+      for (const kind of ["skills", "workflows", "mcpservers", "agents", "docs", "tools", "features"]) {
         const items = (r.results && r.results[kind]) || [];
         html += `<h3 style="margin:12px 0 6px;font-size:13px">${labels[kind]} (${items.length})</h3>` +
           (items.length ? items.map((s, i) => render(s, i + 1, colors[kind])).join("") : '<div class="empty">none</div>');
@@ -1907,6 +2068,9 @@ async function loadStats() {
       <div class="card violet"><div class="label">MCP Servers</div><div class="value">${c.mcp_servers}</div><div class="sub">servers cataloged</div></div>
       <div class="card"><div class="label">Agents / IDEs</div><div class="value">${c.agents}</div><div class="sub">across usage areas</div></div>
       <div class="card"><div class="label">Sources</div><div class="value">${c.sources}</div><div class="sub">${Object.entries(c.sources_by_purpose || {}).map(([k, v]) => `${k}: ${v}`).join(" · ")}</div></div>
+      <div class="card"><div class="label">Docs</div><div class="value">${c.docs ?? 0}</div><div class="sub">reference links</div></div>
+      <div class="card"><div class="label">Tools</div><div class="value">${c.tools ?? 0}</div><div class="sub">free/open-source</div></div>
+      <div class="card"><div class="label">Features</div><div class="value">${c.features ?? 0}</div><div class="sub">software features dataset</div></div>
       <div class="card"><div class="label">Activity today</div><div class="value">${s.activity.research_runs_today}</div><div class="sub">research runs · +${s.activity.research_added_today} skills</div></div>`;
     $("stSkills").innerHTML = barList(s.skills_by_category);
     $("stWorkflows").innerHTML = barList(s.workflows_by_category);
@@ -1914,6 +2078,9 @@ async function loadStats() {
     $("stAgents").innerHTML =
       "<b style='font-size:12px'>by category</b>" + barList(s.agents_by_category, 6) +
       "<b style='font-size:12px;display:block;margin-top:10px'>by usage area</b>" + barList(s.agents_by_usage_area, 10);
+    $("stDocs").innerHTML = barList(s.docs_by_category, 8);
+    $("stTools").innerHTML = barList(s.tools_by_category, 10);
+    $("stFeatures").innerHTML = barList(s.features_by_category, 12);
     $("stCoverage").innerHTML =
       `platforms: ${(s.platforms || []).map(p => `<code>${esc(p)}</code>`).join(" ")}<br>` +
       `IDEs/agents supported by MCP servers: ${(s.ides || []).map(i => `<code>${esc(i)}</code>`).join(" ")}<br>` +
@@ -1933,6 +2100,7 @@ function toolGroup(name) {
   if (name.includes("agent")) return "agents";
   if (name.startsWith("get_docs_") || name === "get_related_docs") return "docs";
   if (name.startsWith("get_tools_") || name === "search_tools") return "tools";
+  if (name.startsWith("get_features_") || name === "search_features") return "features";
   if (name === "get_help") return "help";
   return "admin";
 }

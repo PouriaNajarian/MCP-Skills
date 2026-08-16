@@ -294,7 +294,7 @@ def run_query():
         return jsonify({"error": "task is required"}), 400
     t0 = time.time()
 
-    if catalog in ("workflows", "mcpservers", "agents", "docs", "tools"):
+    if catalog in ("workflows", "mcpservers", "agents", "docs", "tools", "features"):
         mode = str(data.get("mode") or "vector")
         if mode == "llm":
             results = srv._rank_kind_llm(catalog, task, srv._load_kind(catalog), limit)
@@ -342,7 +342,7 @@ def run_query():
             {**s, "relevance": round(sc, 3), "catalog": "skills"}
             for s, sc in srv._vector_search(task, limit)
         ]
-        for kind in ("workflows", "mcpservers", "agents", "docs", "tools"):
+        for kind in ("workflows", "mcpservers", "agents", "docs", "tools", "features"):
             out[kind] = [
                 {**i, "relevance": round(sc, 3), "catalog": kind}
                 for i, sc in srv._search_kind(kind, task, limit)
@@ -1294,6 +1294,9 @@ def stats():
     workflows = srv._load_kind("workflows")
     mcps = srv._load_kind("mcpservers")
     agents = srv._load_kind("agents")
+    docs = srv._load_kind("docs")
+    tools = srv._load_kind("tools")
+    features = srv._load_kind("features")
     sources = discover.load_sources()
 
     def breakdown(items, field):
@@ -1330,6 +1333,7 @@ def stats():
             "counts": {
                 "skills": len(skills), "workflows": len(workflows),
                 "mcp_servers": len(mcps), "agents": len(agents),
+                "docs": len(docs), "tools": len(tools), "features": len(features),
                 "sources": len(sources),
                 "sources_by_purpose": sources_purpose,
             },
@@ -1338,6 +1342,9 @@ def stats():
             "mcpservers_by_category": breakdown(mcps, "category"),
             "agents_by_category": breakdown(agents, "category"),
             "agents_by_usage_area": breakdown(agents, "usage_areas"),
+            "docs_by_category": breakdown(docs, "category"),
+            "tools_by_category": breakdown(tools, "category"),
+            "features_by_category": breakdown(features, "category"),
             "platforms": platforms,
             "ides": ides,
             "usage_areas": usage_areas,
@@ -1697,6 +1704,84 @@ def tools_delete(name: str):
     if len(remaining) == len(items):
         return jsonify({"error": "tool not found"}), 404
     _save_tools(remaining)
+    return jsonify({"removed": name})
+
+
+# ---------------------------------------------------------------------------
+# Features catalog (software / platform / framework features dataset)
+# ---------------------------------------------------------------------------
+
+FEATURES_FILE = BASE_DIR / "features.json"
+
+
+def _load_features() -> list[dict]:
+    try:
+        return json.loads(FEATURES_FILE.read_text(encoding="utf-8")).get("features", [])
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def _save_features(items: list[dict]) -> None:
+    FEATURES_FILE.write_text(json.dumps({"features": items}, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+@app.get("/api/features")
+def features_list():
+    q = (request.args.get("q") or "").strip().lower()
+    cat = (request.args.get("category") or "").strip().lower()
+    items = _load_features()
+    if q:
+        items = [i for i in items if q in i.get("name", "").lower()
+                 or q in (i.get("description") or "").lower()
+                 or q in (i.get("category") or "").lower()
+                 or q in " ".join(i.get("keywords", [])).lower()]
+    if cat:
+        items = [i for i in items if i.get("category", "").lower() == cat]
+    return jsonify(items)
+
+
+@app.get("/api/features/categories")
+def features_categories():
+    return jsonify(sorted({i.get("category", "general") for i in _load_features()}))
+
+
+@app.post("/api/features")
+def features_add():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    if not name:
+        return jsonify({"error": "name is required"}), 400
+    items = _load_features()
+    if any(i.get("name", "").lower() == name.lower() for i in items):
+        return jsonify({"error": f"feature '{name}' already exists"}), 409
+    entry = {
+        "name": name,
+        "description": (data.get("description") or "").strip() or f"Feature: {name}",
+        "category": (data.get("category") or "general").strip(),
+        "url": (data.get("url") or "").strip(),
+        "keywords": data.get("keywords") or [],
+    }
+    items.append(entry)
+    _save_features(items)
+    try:
+        srv._sync_kind("features")
+    except Exception:  # noqa: BLE001
+        pass
+    srv.emit_event("feature_added", name=name, category=entry["category"])
+    return jsonify({**entry, "added": True})
+
+
+@app.delete("/api/features/<path:name>")
+def features_delete(name: str):
+    items = _load_features()
+    remaining = [i for i in items if i.get("name", "").lower() != name.lower()]
+    if len(remaining) == len(items):
+        return jsonify({"error": "feature not found"}), 404
+    _save_features(remaining)
+    try:
+        srv._sync_kind("features")
+    except Exception:  # noqa: BLE001
+        pass
     return jsonify({"removed": name})
 
 

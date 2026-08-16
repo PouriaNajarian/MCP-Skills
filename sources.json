@@ -2117,6 +2117,384 @@
       "enabled": true,
       "last_checked": null,
       "skills_found": 0
+    },
+    {
+      "name": "prompt-security/clawsec",
+      "url": "https://github.com/prompt-security/clawsec",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "haodehaode378/repo2skill",
+      "url": "https://github.com/haodehaode378/repo2skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "escoffier-labs/skillet",
+      "url": "https://github.com/escoffier-labs/skillet",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "evilork/skills",
+      "url": "https://github.com/evilork/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "bharat3645/agent-rules-audit",
+      "url": "https://github.com/bharat3645/agent-rules-audit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "myou260312-eng/GEMINI.md",
+      "url": "https://github.com/myou260312-eng/GEMINI.md",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "vladimiracunadev-create/claude-skills-toolkit",
+      "url": "https://github.com/vladimiracunadev-create/claude-skills-toolkit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "FreeSpirity/claudeguard-il",
+      "url": "https://gitlab.com/FreeSpirity/claudeguard-il",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "johnturner/github-repo-scanner",
+      "url": "https://gitlab.com/johnturner/github-repo-scanner",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Unclecheng-li/DeepSec",
+      "url": "https://github.com/Unclecheng-li/DeepSec",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "panguard-ai/panguard-ai",
+      "url": "https://github.com/panguard-ai/panguard-ai",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "screem500/prompt-injection-auditor",
+      "url": "https://github.com/screem500/prompt-injection-auditor",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "miclivne/oc-security-audit",
+      "url": "https://github.com/miclivne/oc-security-audit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Thomaszhou22/credential-exposure-map",
+      "url": "https://github.com/Thomaszhou22/credential-exposure-map",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "mitulpatelp112-svg/fortify",
+      "url": "https://github.com/mitulpatelp112-svg/fortify",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "chiraleo2000/thai-gov-agent-skills",
+      "url": "https://github.com/chiraleo2000/thai-gov-agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "benolenick/openclaw-netsec-toolkit",
+      "url": "https://github.com/benolenick/openclaw-netsec-toolkit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "motiful/skill-forge",
+      "url": "https://github.com/motiful/skill-forge",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "bestdeejay-design/agent-skills",
+      "url": "https://github.com/bestdeejay-design/agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "danygiguere/audit-skills",
+      "url": "https://github.com/danygiguere/audit-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "BuildThingsThatBuildthings/github-repo-scanner",
+      "url": "https://github.com/BuildThingsThatBuildthings/github-repo-scanner",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "thonysn/repo-security-audit",
+      "url": "https://github.com/thonysn/repo-security-audit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "MarPek6/Security-audit-AI-Skills-for-Claude",
+      "url": "https://github.com/MarPek6/Security-audit-AI-Skills-for-Claude",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Frun1753/claude-codecraft-toolkit",
+      "url": "https://github.com/Frun1753/claude-codecraft-toolkit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "eltociear/skill-audit-mcp",
+      "url": "https://github.com/eltociear/skill-audit-mcp",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "AtulPurohit/Antigravity-Awesome-Skills",
+      "url": "https://github.com/AtulPurohit/Antigravity-Awesome-Skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Tom-Law-Sec/README.md",
+      "url": "https://github.com/Tom-Law-Sec/README.md",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "rhrishi007-ship-it/Md-Hero-Ali",
+      "url": "https://github.com/rhrishi007-ship-it/Md-Hero-Ali",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "iancarterkulani/Accurate-Cyber-Box-Beta-Version",
+      "url": "https://gitlab.com/iancarterkulani/Accurate-Cyber-Box-Beta-Version",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "labex-labs/penetration-testing-for-beginners",
+      "url": "https://gitlab.com/labex-labs/penetration-testing-for-beginners",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "chaitanyarahalkar/Cyberfort-CTF-Website",
+      "url": "https://gitlab.com/chaitanyarahalkar/Cyberfort-CTF-Website",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "chaitanyarahalkar/lakshya-ctf-2020",
+      "url": "https://gitlab.com/chaitanyarahalkar/lakshya-ctf-2020",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "ahmedmah987/security-guardian-Skill",
+      "url": "https://github.com/ahmedmah987/security-guardian-Skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "sauzzswork/fullstack-ecommerce-app",
+      "url": "https://github.com/sauzzswork/fullstack-ecommerce-app",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "ArthurYanyan/ecommerce-builder",
+      "url": "https://github.com/ArthurYanyan/ecommerce-builder",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "sambabhouria/nextjs-ecommerce-clothing-web",
+      "url": "https://github.com/sambabhouria/nextjs-ecommerce-clothing-web",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "adildotes/Full-stack-Ecommerce-website",
+      "url": "https://github.com/adildotes/Full-stack-Ecommerce-website",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "tanvirbadsha/ecommerce-website",
+      "url": "https://github.com/tanvirbadsha/ecommerce-website",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "JOHANJAY/next-ecommerce",
+      "url": "https://github.com/JOHANJAY/next-ecommerce",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Brenno-Savio/nextjs-ecommerce",
+      "url": "https://github.com/Brenno-Savio/nextjs-ecommerce",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "jumanihussain289/HackathonEcommerceWebsite",
+      "url": "https://github.com/jumanihussain289/HackathonEcommerceWebsite",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "vibhanshuverma02/NextShop",
+      "url": "https://github.com/vibhanshuverma02/NextShop",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
     }
   ]
 }

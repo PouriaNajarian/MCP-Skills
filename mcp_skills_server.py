@@ -110,8 +110,9 @@ CATALOG_FILES = {
     "agents": BASE_DIR / "agents.json",
     "docs": BASE_DIR / "docs.json",
     "tools": BASE_DIR / "tools.json",
+    "features": BASE_DIR / "features.json",
 }
-CATALOG_KEY = {"workflows": "workflows", "mcpservers": "servers", "agents": "agents", "docs": "docs", "tools": "tools"}
+CATALOG_KEY = {"workflows": "workflows", "mcpservers": "servers", "agents": "agents", "docs": "docs", "tools": "tools", "features": "features"}
 _bm25_indexes: dict[str, "Bm25Index | None"] = {}
 
 # chromadb and numpy are imported lazily (first use) so the server finishes
@@ -794,6 +795,10 @@ def _references_for(kind: str, item: dict[str, Any]) -> list[dict[str, Any]]:
         if item.get("url"):
             refs.append({"type": "web", "url": item["url"], "hint": "The documentation page itself"})
         refs.append({"type": "catalog_file", "name": name, "path": str(CATALOG_FILES["docs"])})
+    elif kind == "features":
+        if item.get("url"):
+            refs.append({"type": "web", "url": item["url"], "hint": "Feature spec / docs"})
+        refs.append({"type": "catalog_file", "name": name, "path": str(CATALOG_FILES["features"])})
     elif kind == "tools":
         if item.get("url"):
             refs.append({"type": "web", "url": item["url"], "hint": "Official site / source repository"})
@@ -1061,7 +1066,7 @@ def _register_catalog_tool_family(kind: str) -> None:
         globals()[f"get_{kind}_{suffix}"] = tool.fn  # dashboard getattr() resolution
 
 
-for _kind in ("workflows", "mcpservers", "agents", "docs", "tools"):
+for _kind in ("workflows", "mcpservers", "agents", "docs", "tools", "features"):
     _register_catalog_tool_family(_kind)
 
 
@@ -1456,7 +1461,7 @@ def get_skills_vector(
     """
     _research_for_task(task)
     results = [
-        {**skill, "relevance": score, "ranking": "vector", "engines": ["vector"]}
+        {**_with_refs("skills", skill), "relevance": score, "ranking": "vector", "engines": ["vector"]}
         for skill, score in _vector_search(task, limit)
     ]
     emit_event(
@@ -1495,6 +1500,7 @@ def get_skills_llm(
         ranked = []
     if not ranked:
         ranked = get_skills_vector(task, limit=limit)
+    ranked = [_with_refs("skills", r) for r in ranked]
     emit_event(
         "query",
         task=task[:200],
@@ -1647,6 +1653,7 @@ def get_skills_combined(
         except Exception:  # noqa: BLE001
             llm = []
         ranked = _fuse(vector, llm, limit)
+    ranked = [_with_refs("skills", r) for r in ranked]
     emit_event(
         "query",
         task=task[:200],
@@ -1794,7 +1801,7 @@ def get_skills_batch(
         results.append(
             {
                 "task": t,
-                "skills": ranked.get(t, []),
+                "skills": [_with_refs("skills", sk) for sk in ranked.get(t, [])],
             }
         )
     emit_event(
@@ -1850,7 +1857,7 @@ def list_workflows(category: str | None = None) -> list[dict[str, Any]]:
     items = _load_kind("workflows")
     if category:
         items = [i for i in items if str(i.get("category", "")).lower() == category.lower()]
-    return items
+    return [_with_refs("workflows", i) for i in items]
 
 
 @mcp.tool()
@@ -1940,7 +1947,7 @@ def create_workflow(
         _save_kind("workflows", items)
         _sync_kind("workflows")
         emit_event("workflow_created", name=wf["name"], task=task[:150])
-    return wf
+    return _with_refs("workflows", wf)
 
 
 def _sanitize_name_workflow(text: str) -> str:
@@ -2187,7 +2194,7 @@ def list_all_skills(category: str | None = None) -> list[dict[str, Any]]:
     skills = _load_catalog()
     if category:
         skills = [s for s in skills if s.get("category", "").lower() == category.lower()]
-    return skills
+    return [_with_refs("skills", s) for s in skills]
 
 
 @mcp.tool()
@@ -2276,7 +2283,7 @@ def _advice_preprocess(requirement: str) -> dict[str, Any]:
     """LLM pre-processing: requirement -> intent + per-catalog search queries."""
     fallback = {
         "intent": requirement,
-        "queries": {k: [requirement] for k in ("skills", "workflows", "mcpservers", "agents", "docs", "tools")},
+        "queries": {k: [requirement] for k in ("skills", "workflows", "mcpservers", "agents", "docs", "tools", "features")},
     }
     prompt = (
         "You are a task-intent analyst for an AI coding agent.\n"
@@ -2285,7 +2292,7 @@ def _advice_preprocess(requirement: str) -> dict[str, Any]:
         '"queries": {"skills": ["<1-2 short search phrases>"], '
         '"workflows": ["<1-2 phrases>"], "mcpservers": ["<1-2 phrases>"], '
         '"agents": ["<1-2 phrases>"], "docs": ["<1-2 phrases>"], '
-        '"tools": ["<1-2 phrases>"]}}. Each phrase '
+        '"tools": ["<1-2 phrases>"], "features": ["<1-2 phrases>"]}}. Each phrase '
         "is 5-12 words, optimized for semantic catalog search (skills = how-to "
         "knowledge, workflows = reusable step plans, mcpservers = tools/servers "
         "to connect, agents = AI agents/IDEs/platforms, docs = official "
@@ -2295,7 +2302,7 @@ def _advice_preprocess(requirement: str) -> dict[str, Any]:
         data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=1200)
         obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
         out = {"intent": str(obj.get("intent") or requirement), "queries": {}}
-        for kind in ("skills", "workflows", "mcpservers", "agents", "docs", "tools"):
+        for kind in ("skills", "workflows", "mcpservers", "agents", "docs", "tools", "features"):
             raw = (obj.get("queries", {}) or {}).get(kind, []) or []
             qs = [str(q).strip() for q in raw if str(q).strip()]
             out["queries"][kind] = qs[:2] or [requirement]
@@ -2320,7 +2327,8 @@ def _advice_postprocess(
         'Return ONLY JSON: {"summary": "<2-3 sentence plan>", '
         '"recommended": {"skills": ["<EXACT names>"], "workflow": "<name or null>", '
         '"mcpserver": "<name or null>", "agent": "<name or null>", '
-        '"docs": ["<EXACT doc names>"], "tools": ["<EXACT tool names>"]}, '
+        '"docs": ["<EXACT doc names>"], "tools": ["<EXACT tool names>"], '
+        '"features": ["<EXACT feature names>"]}, '
         '"plan": [{"phase": "<phase name>", "actions": ["<action>", ...]} ...2-4 phases], '
         '"steps": ["<step>", ...3-6], "cautions": ["<caution>", ...0-3]}. '
         "Use EXACT catalog names; use null / empty array when a category adds nothing. "
@@ -2344,6 +2352,8 @@ def _advice_postprocess(
             steps.append("Consult the documentation: " + ", ".join(top["docs"][:2]))
         if top.get("tools"):
             steps.append("Use the open-source tools: " + ", ".join(top["tools"][:2]))
+        if top.get("features"):
+            steps.append("Include the features: " + ", ".join(top["features"][:2]))
         steps.append("Implement, then verify before completing.")
         return {
             "summary": f"Apply the recommended skills, workflow and tools for: {requirement}",
@@ -2354,6 +2364,7 @@ def _advice_postprocess(
                 "agent": (top.get("agents") or [None])[0],
                 "docs": top.get("docs", []),
                 "tools": top.get("tools", []),
+                "features": top.get("features", []),
             },
             "plan": [
                 {"phase": "Setup", "actions": [s for s in steps[:2]]},
@@ -2389,6 +2400,7 @@ def _advice_postprocess(
                 "agent": rec.get("agent") or None,
                 "docs": [str(s) for s in rec.get("docs", []) if str(s).strip()],
                 "tools": [str(s) for s in rec.get("tools", []) if str(s).strip()],
+                "features": [str(s) for s in rec.get("features", []) if str(s).strip()],
             },
             "plan": plan,
             "steps": steps,
@@ -2417,7 +2429,7 @@ def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None
         progress_cb("preprocessing requirement (DeepSeek)")
     intent_obj = _advice_preprocess(requirement)
     categories: dict[str, list[dict[str, Any]]] = {}
-    kinds = ("skills", "workflows", "mcpservers", "agents", "docs", "tools")
+    kinds = ("skills", "workflows", "mcpservers", "agents", "docs", "tools", "features")
 
     def _rank_one(kind: str) -> list[dict[str, Any]]:
         queries = intent_obj.get("queries", {}).get(kind) or [requirement]
@@ -2475,6 +2487,7 @@ def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None
         "agents": [f'get_agent("{i["name"]}")' for i in categories["agents"][:3]],
         "docs": [i.get("url", f'get_related_docs("{i["name"]}")') for i in categories["docs"][:3]],
         "tools": [i.get("url", f'search_tools("{i["name"]}")') for i in categories["tools"][:3]],
+        "features": [i.get("url", f'get_features_combined("{i["name"]}")') for i in categories["features"][:3]],
     }
     emit_event(
         "full_advice", requirement=requirement[:80], intent=intent_obj.get("intent", "")[:80],
@@ -2630,6 +2643,7 @@ def status() -> dict[str, Any]:
         "agents": len(_load_kind("agents")),
         "docs": len(_load_kind("docs")),
         "tools": len(_load_kind("tools")),
+        "features": len(_load_kind("features")),
         "chroma_dir": str(CHROMA_DIR),
     }
 
