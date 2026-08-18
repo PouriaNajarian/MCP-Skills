@@ -1322,6 +1322,72 @@
     "bots",
     "messaging"
    ]
+  },
+  {
+   "name": "servers",
+   "category": "discovered",
+   "description": "Model Context Protocol Servers",
+   "source_url": "https://github.com/modelcontextprotocol/servers",
+   "install": "npx -y servers",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "mcp",
+    "server",
+    "discovered"
+   ]
+  },
+  {
+   "name": "awesome-mcp-servers",
+   "category": "discovered",
+   "description": "A collection of MCP servers.",
+   "source_url": "https://github.com/punkpeye/awesome-mcp-servers",
+   "install": "pip install awesome-mcp-servers",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "mcp",
+    "server",
+    "discovered"
+   ]
+  },
+  {
+   "name": "google-analytics-mcp",
+   "category": "discovered",
+   "description": "MCP server at googleanalytics/google-analytics-mcp",
+   "source_url": "https://github.com/googleanalytics/google-analytics-mcp",
+   "install": "pip install google-analytics-mcp",
+   "platforms": [
+    "windows",
+    "linux",
+    "mac"
+   ],
+   "ides": [
+    "opencode",
+    "claude",
+    "cursor"
+   ],
+   "keywords": [
+    "mcp",
+    "server",
+    "discovered"
+   ]
   }
  ]
 }

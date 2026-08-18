@@ -1058,6 +1058,7 @@ def _discover_tools_from_web(
             srv._save_kind("agents", items)
             srv._sync_kind("agents")
             add_source(load_sources(), full, data.get("html_url", url), "github", purpose="agents")
+            added_agent.add(name.lower())
             agent_found.append(entry["name"])
             srv.emit_event("agent_discovered", name=entry["name"], source=entry["source_url"])
     return mcp_found, agent_found
@@ -1236,6 +1237,12 @@ def research_task(
                     full = repo["full_name"]
                     desc = repo.get("description") or ""
                     if "skill" not in desc.lower() and "skill" not in full.lower():
+                        # Non-skill repo: don't drop it - route it to the web
+                        # detectors so MCP servers / agents / tools / docs are
+                        # discovered too (e.g. google-analytics-mcp).
+                        if repo.get("html_url") and repo["html_url"] not in web_urls:
+                            web_urls.append(repo["html_url"])
+                            sources_checked += 1
                         continue
                     sources_checked += 1
                     if not any(s["name"].lower() == full.lower() for s in sources):
@@ -1282,6 +1289,18 @@ def research_task(
 
     # 4. web pages -> standard skills (raw SKILL.md OR LLM-converted content)
     web_pool = list(dict.fromkeys(plan.get("urls", []) + web_urls))
+
+    # 4a. auto-discovery FIRST (cheap API calls): MCP servers / agents / docs /
+    # tools from the web results. Running before the expensive page fetches
+    # guarantees these detectors get budget (fetching SKILL.md pages used to
+    # consume the whole deadline and starved them). They also get a guaranteed
+    # ~15s slice even if DeepSeek planning + queries ate the global budget.
+    detect_deadline = min(deadline, time.time() + 15)
+    mcp_found, agent_found = _discover_tools_from_web(web_pool, detect_deadline, dry_run)
+    docs_found = _discover_docs_from_web(web_pool, task, detect_deadline, dry_run)
+    tools_found = _discover_foss_tools(web_pool, task, detect_deadline, dry_run)
+
+    # 4b. skill conversion with whatever budget remains
     for url in web_pool[:4]:
         if time.time() > deadline:
             break
@@ -1294,15 +1313,6 @@ def research_task(
                 candidates.append(entry)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"url {url}: {str(exc)[:100]}")
-
-    # 4b. discover MCP servers / AI agents from web results (auto-discovery)
-    mcp_found, agent_found = _discover_tools_from_web(web_pool, deadline, dry_run)
-
-    # 4c. register documentation pages as docs catalog entries + sources (no download)
-    docs_found = _discover_docs_from_web(web_pool, task, deadline, dry_run)
-
-    # 4d. register free/open-source tool repos (link only, no download)
-    tools_found = _discover_foss_tools(web_pool, task, deadline, dry_run)
 
     # 5. DeepSeek selects the most relevant NEW candidates
     existing = srv._load_catalog()

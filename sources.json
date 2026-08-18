@@ -2585,6 +2585,105 @@
       "enabled": true,
       "last_checked": null,
       "skills_found": 0
+    },
+    {
+      "name": "Sperax/sperax-skills",
+      "url": "https://github.com/Sperax/sperax-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Zensoro/agent-called-what",
+      "url": "https://github.com/Zensoro/agent-called-what",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "suvinbrettleeroy/suvinbrettleeroy.github.io",
+      "url": "https://github.com/suvinbrettleeroy/suvinbrettleeroy.github.io",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "raunakkathuria/skillify",
+      "url": "https://github.com/raunakkathuria/skillify",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "smrafiu/AuraTask",
+      "url": "https://github.com/smrafiu/AuraTask",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "aryanvaniya231-gif/git",
+      "url": "https://github.com/aryanvaniya231-gif/git",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Jayarani05/EduPulse-AI",
+      "url": "https://github.com/Jayarani05/EduPulse-AI",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "MrBridgeHQ/ga4-analyst-claude",
+      "url": "https://github.com/MrBridgeHQ/ga4-analyst-claude",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "modelcontextprotocol/servers",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "github",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "punkpeye/awesome-mcp-servers",
+      "url": "https://github.com/punkpeye/awesome-mcp-servers",
+      "type": "github",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "googleanalytics/google-analytics-mcp",
+      "url": "https://github.com/googleanalytics/google-analytics-mcp",
+      "type": "github",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
     }
   ]
 }
