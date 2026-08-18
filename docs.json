@@ -669,6 +669,19 @@
     "processors",
     "payouts"
    ]
+  },
+  {
+   "name": "google-maps-platform-docs",
+   "description": "Google Maps Platform documentation - Maps JS, Geocoding, Places, Directions, Routes APIs.",
+   "category": "apis",
+   "url": "https://developers.google.com/maps",
+   "keywords": [
+    "google maps",
+    "maps",
+    "geocoding",
+    "places",
+    "directions"
+   ]
   }
  ]
 }

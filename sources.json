@@ -2684,6 +2684,96 @@
       "enabled": true,
       "last_checked": null,
       "skills_found": 0
+    },
+    {
+      "name": "AgriciDaniel/claude-seo",
+      "url": "https://github.com/AgriciDaniel/claude-seo",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "growthenginenowoslawski/coldoutboundskills",
+      "url": "https://github.com/growthenginenowoslawski/coldoutboundskills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "AgriciDaniel/codex-seo",
+      "url": "https://github.com/AgriciDaniel/codex-seo",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "gmapsscraper/google-maps-agent-skills",
+      "url": "https://github.com/gmapsscraper/google-maps-agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "mjmirza/app-store-compliance",
+      "url": "https://github.com/mjmirza/app-store-compliance",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "aiagentslibrary/awesome-gemini-spark-skills",
+      "url": "https://github.com/aiagentslibrary/awesome-gemini-spark-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Hyaxia/local_places",
+      "url": "https://github.com/Hyaxia/local_places",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "house-window-replacement-installation/House_Window_Replacement_and_Installation",
+      "url": "https://gitlab.com/house-window-replacement-installation/House_Window_Replacement_and_Installation",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "jamesmchilufya0/full_uber_driver",
+      "url": "https://gitlab.com/jamesmchilufya0/full_uber_driver",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "jamesmchilufya0/full_uber_rider",
+      "url": "https://gitlab.com/jamesmchilufya0/full_uber_rider",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
     }
   ]
 }

@@ -92,7 +92,40 @@ def _load_dotenv() -> None:
             os.environ[key] = value
 
 
-_load_dotenv()
+def _load_windows_user_env() -> None:
+    """Fallback: read API keys stored as persistent Windows USER environment
+    variables (HKCU\\Environment) when they are missing from the process env.
+    This lets users keep keys in a "safe place" (setx / [Environment]
+    SetEnvironmentVariable) instead of .env."""
+    import winreg  # noqa: PLC0415
+
+    names = (
+        "DEEPSEEK_API_KEY", "EMBED_API_KEY", "EMBED_BASE_URL", "EMBED_MODEL",
+        "GOOGLE_CSE_KEY", "GOOGLE_CSE_ID", "SERPER_API_KEY",
+        "TAVILY_API_KEY", "EXA_API_KEY", "BRAVE_API_KEY",
+        "PERPLEXITY_API_KEY", "PERPLEXITY_MODEL", "FIRECRAWL_API_KEY",
+    )
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+            for name in names:
+                if os.environ.get(name):
+                    continue
+                try:
+                    value, _ = winreg.QueryValueEx(k, name)
+                    if value:
+                        os.environ[name] = str(value)
+                except OSError:
+                    pass
+    except OSError:
+        pass
+
+
+def _env_init() -> None:
+    _load_dotenv()
+    _load_windows_user_env()
+
+
+_env_init()
 
 EMBED_BASE_URL = os.environ.get("EMBED_BASE_URL", "https://api.deepseek.com/v1")
 EMBED_API_KEY = os.environ.get("EMBED_API_KEY", os.environ.get("DEEPSEEK_API_KEY", ""))

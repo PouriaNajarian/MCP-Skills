@@ -765,11 +765,15 @@ def _search_web(query: str, limit: int = 6) -> list[str]:
 
 
 def _github_available() -> bool:
-    """Quick check whether the GitHub API still has quota (cheap rate_limit call)."""
+    """Quick check whether the GitHub API still has quota (cheap rate_limit
+    call). Checks BOTH limits: core (60/hr) and search (10/min - the search
+    quota is what discovery actually consumes)."""
     try:
         data = http_get_json("https://api.github.com/rate_limit", timeout=15)
-        core = data.get("resources", {}).get("core", {})
-        return int(core.get("remaining", 0)) > 5
+        res = data.get("resources", {})
+        core = int(res.get("core", {}).get("remaining", 0))
+        search = int(res.get("search", {}).get("remaining", 0))
+        return core > 5 and search > 2
     except Exception:  # noqa: BLE001
         return False
 
@@ -1224,15 +1228,18 @@ def research_task(
     new_repos: list[str] = []
     web_urls: list[str] = []
     gh_ok = _github_available()
+    gh_used = 0  # search quota consumed this run (10/min limit)
+    gh_quota_warned = False
     for q in queries[:3]:
         if time.time() > deadline:
             break
-        if gh_ok:
+        if gh_ok and gh_used < 3:
             try:
                 data = http_get_json(
                     f"{GITHUB_API}/search/repositories?q={urllib.parse.quote(q)}"
                     "&sort=stars&order=desc&per_page=8"
                 )
+                gh_used += 1
                 for repo in data.get("items", []):
                     full = repo["full_name"]
                     desc = repo.get("description") or ""
@@ -1249,8 +1256,14 @@ def research_task(
                         add_source(sources, full, repo["html_url"], "github")
                         new_repos.append(full)
             except Exception as exc:  # noqa: BLE001
-                errors.append(f"github_search: {str(exc)[:100]}")
-            time.sleep(2)  # unauthenticated search limit (10/min)
+                if "403" in str(exc) and not gh_quota_warned:
+                    errors.append("github_search: rate limit exceeded - using GitLab + web search")
+                    gh_quota_warned = True
+                    gh_ok = False
+                elif "403" not in str(exc):
+                    errors.append(f"github_search: {str(exc)[:100]}")
+            if gh_ok:
+                time.sleep(2)  # unauthenticated search limit (10/min)
         # GitLab search (own quota, keeps working when GitHub is limited)
         try:
             for full in _search_gitlab(q)[:4]:
