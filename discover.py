@@ -744,6 +744,78 @@ def _active_search_backends() -> list[tuple[object, str]]:
     return active
 
 
+_browser_search_instance = None
+
+
+def _browser_search(query: str, limit: int = 6) -> list[str]:
+    """Browser-based web search fallback via Playwright (headless chromium).
+
+    Used when every API backend fails (rate limits, 403/400, timeouts) - the
+    browser renders a real search engine (Bing tolerates automation best) and
+    extracts result URLs. The browser is launched once and reused. Disable
+    with PLAYWRIGHT_SEARCH_ENABLED=0 if you do not want a browser dependency.
+    """
+    global _browser_search_instance
+    if os.environ.get("PLAYWRIGHT_SEARCH_ENABLED", "1").lower() in ("0", "false", "no"):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright  # noqa: PLC0415
+    except Exception as exc:  # noqa: BLE001
+        print(f"browser search unavailable (playwright not installed): {exc}", file=sys.stderr)
+        return []
+    try:
+        if _browser_search_instance is None:
+            _browser_search_instance = sync_playwright().start()
+        browser = _browser_search_instance.chromium.launch(headless=True)
+        page = browser.new_page()
+        urls: list[str] = []
+        q = urllib.parse.quote(query)
+        # try several engines: DuckDuckGo lite (direct URLs), Brave, Bing
+        # (Bing results are redirects - unwrap the base64 target)
+        def unwrap(href: str) -> str | None:
+            if "bing.com/ck/a" in href:
+                m = re.search(r"[?&]u=a1([A-Za-z0-9_-]+)", href)
+                if m:
+                    try:
+                        import base64
+
+                        return base64.urlsafe_b64decode(m.group(1) + "==").decode("utf-8", "replace")
+                    except Exception:  # noqa: BLE001
+                        return None
+            return href if href.startswith("http") else None
+
+        for engine, url, sel in (
+            ("ddg-lite", f"https://lite.duckduckgo.com/lite/?q={q}", "a.result-link"),
+            ("brave", f"https://search.brave.com/search?q={q}", "div.snippet a"),
+            ("bing", f"https://www.bing.com/search?q={q}", "li.b_algo h2 a"),
+        ):
+            try:
+                page.goto(url, timeout=20000)
+                page.wait_for_selector(sel, timeout=12000)
+                for a in page.query_selector_all(sel)[:limit]:
+                    href = unwrap(a.get_attribute("href") or "")
+                    if href and href not in urls:
+                        urls.append(href)
+                if urls:
+                    break
+            except Exception:  # noqa: BLE001 - try next engine
+                continue
+        if not urls:
+            # last resort: regex the raw HTML for result links
+            html = page.content()
+            for href in re.findall(r'href="(https?://[^"]+)"', html):
+                if any(x in href for x in ("brave.com", "duckduckgo", "bing.com", "microsoft", "javascript", "w3.org")):
+                    continue
+                if href not in urls:
+                    urls.append(href)
+        page.close()
+        browser.close()
+        return urls[:limit]
+    except Exception as exc:  # noqa: BLE001
+        print(f"browser search failed ({str(exc)[:120]})", file=sys.stderr)
+        return []
+
+
 def _search_web(query: str, limit: int = 6) -> list[str]:
     """Run the query across every enabled search backend (Google CSE/Serper +
     the search-MCP backends), then DuckDuckGo as the always-on fallback."""
@@ -761,6 +833,9 @@ def _search_web(query: str, limit: int = 6) -> list[str]:
         urls.extend(_search_ddg(query)[:limit])
     except Exception as exc:  # noqa: BLE001
         print(f"ddg_search failed ({exc})", file=sys.stderr)
+    if not urls:
+        # every API backend failed/returned nothing -> browser fallback
+        urls.extend(_browser_search(query, limit))
     return list(dict.fromkeys(urls))[: limit * 4]
 
 

@@ -61,6 +61,10 @@ batches across days. Skips itself if already run today (idempotent).
   is present AND the matching MCP server is registered in the catalog - so the
   catalog itself controls which searches discovery can use. All are optional
   and gracefully skipped on failure.
+- **Browser fallback** (`PLAYWRIGHT_SEARCH_ENABLED=1`, default on): when every
+  API backend fails or returns nothing (rate limits, 403/400, timeouts),
+  discovery renders a real search engine with headless chromium (DuckDuckGo
+  lite, Brave, Bing with redirect unwrapping) and extracts result URLs.
 - New repos found by research/discovery are **auto-added** (purpose-tagged).
 - **Manual registration**: `POST /api/sources {name, url, type, purpose}` from
   the Sources tab "＋ Add Source" panel - registers a source for future
