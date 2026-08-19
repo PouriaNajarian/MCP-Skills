@@ -1188,7 +1188,8 @@ def research_task(
     plan = _deepseek_research_plan(task)
     enriched = _enrich_task(task)
 
-    # build search queries: DeepSeek plan angles + enriched keywords + fallbacks
+    # build search queries: DeepSeek plan angles + enriched keywords, then
+    # category-aware queries, then generic fallbacks (in that priority order)
     def clean_query(q: str) -> str:
         words = re.findall(r"[a-z0-9]+", q.lower())
         return " ".join(w for w in words if w not in srv._STOPWORDS)[:100]
@@ -1198,10 +1199,42 @@ def research_task(
         cq = clean_query(src)
         if cq and cq not in queries:
             queries.append(cq)
+    # keep short but meaningful tech tokens (mcp, api, ai, ui, db, ...)
+    SHORT_TOKENS = {"mcp", "api", "ai", "ui", "db", "sql", "git", "k8s", "aws", "gcp", "seo", "crm", "erp", "ml", "qa", "sso", "iot", "cli", "ci", "cd"}
     kws = [
-        w for w in re.findall(r"[a-z0-9]{4,}", task.lower())
-        if w not in srv._STOPWORDS
+        w for w in re.findall(r"[a-z0-9]+", task.lower())
+        if w not in srv._STOPWORDS and (len(w) >= 4 or w in SHORT_TOKENS)
     ][:3] or ["skills"]
+
+    # category-aware queries: for each category, add a keyword-boosted query
+    # ONLY when the phrase does not already contain that category's keywords
+    # (e.g. "kusto database skill" already has 'skill' -> no skills query
+    # added, but it lacks 'mcp'/'docs'/'tool' -> those queries are added).
+    CATEGORY_KEYWORDS = {
+        "skills": ("skill",),
+        "mcp": ("mcp", "model context protocol"),
+        "agents": ("agent",),
+        "docs": ("docs", "documentation", "reference"),
+        "tools": ("tool", "open source"),
+        "features": ("feature",),
+    }
+    CATEGORY_BOOST = {
+        "skills": " skill",
+        "mcp": " mcp server",
+        "agents": " ai agent",
+        "docs": " documentation reference",
+        "tools": " open source tool",
+        "features": " software feature",
+    }
+    task_low = task.lower()
+    base_q = " ".join(kws[:3])
+    for category, markers in CATEGORY_KEYWORDS.items():
+        if any(m in task_low for m in markers):
+            continue  # phrase already targets this category
+        boost_q = base_q + CATEGORY_BOOST[category]
+        if boost_q not in queries:
+            queries.append(boost_q)
+
     for fallback in (
         " ".join(kws) + " skills",
         " ".join(kws[:2]) + " skill",
@@ -1210,19 +1243,6 @@ def research_task(
         if fallback not in queries:
             queries.append(fallback)
 
-    # category-aware queries: let GitHub return mcp-server / agent / docs /
-    # tool repos too, so auto-discovery covers every catalog, not just skills
-    for kw in (
-        " ".join(kws[:3]) + " mcp server",
-        " ".join(kws[:3]) + " model context protocol server",
-        " ".join(kws[:3]) + " ai agent",
-        " ".join(kws[:3]) + " documentation",
-        " ".join(kws[:3]) + " open source tool",
-        " ".join(kws[:3]) + " software feature",
-    ):
-        if kw not in queries:
-            queries.append(kw)
-
     # 1. multi-backend search: GitHub (if quota), GitLab, DuckDuckGo
     sources = load_sources()
     new_repos: list[str] = []
@@ -1230,10 +1250,10 @@ def research_task(
     gh_ok = _github_available()
     gh_used = 0  # search quota consumed this run (10/min limit)
     gh_quota_warned = False
-    for q in queries[:3]:
+    for q in queries[:5]:
         if time.time() > deadline:
             break
-        if gh_ok and gh_used < 3:
+        if gh_ok and gh_used < 4:
             try:
                 data = http_get_json(
                     f"{GITHUB_API}/search/repositories?q={urllib.parse.quote(q)}"

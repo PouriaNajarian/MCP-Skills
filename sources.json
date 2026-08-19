@@ -2774,6 +2774,42 @@
       "enabled": true,
       "last_checked": null,
       "skills_found": 0
+    },
+    {
+      "name": "mhadhbijassem7/notebooklm-skill",
+      "url": "https://gitlab.com/mhadhbijassem7/notebooklm-skill",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "auxilim/browserwing_auxilim",
+      "url": "https://gitlab.com/auxilim/browserwing_auxilim",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "agrimthevarjain/all-round-crm-dev-skill",
+      "url": "https://gitlab.com/agrimthevarjain/all-round-crm-dev-skill",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "jonirootman714/crm",
+      "url": "https://gitlab.com/jonirootman714/crm",
+      "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
     }
   ]
 }
