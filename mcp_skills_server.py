@@ -727,6 +727,12 @@ def _sync_kind(kind: str) -> dict[str, Any]:
 
 def _sync_kind_locked(kind: str) -> dict[str, Any]:
     items = _load_kind(kind)
+    # dedupe by name: two sources can resolve to the same slug (e.g. a repo
+    # and its fork) - chroma upsert would raise DuplicateIDError
+    uniq: dict[str, dict[str, Any]] = {}
+    for i in items:
+        uniq.setdefault(i.get("name", "").lower(), i)
+    items = list(uniq.values())
     col = _get_collection(kind)
     hashes = {i["name"]: _content_hash(i) for i in items}
     existing = col.get(include=["metadatas"]) or {}

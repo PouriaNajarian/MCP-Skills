@@ -1072,6 +1072,8 @@ def _discover_tools_from_web(
     agent_found: list[str] = []
     seen_mcp = {i["name"].lower() for i in srv._load_kind("mcpservers")}
     seen_agent = {i["name"].lower() for i in srv._load_kind("agents")}
+    added_mcp: set[str] = set()
+    added_agent: set[str] = set()
 
     for url in urls[:6]:
         if time.time() > deadline:
@@ -1089,7 +1091,7 @@ def _discover_tools_from_web(
         full = data.get("full_name", slug)
 
         if ("mcp" in name.lower() or "mcp" in desc.lower() or "model context protocol" in desc.lower()):
-            if name.lower() in seen_mcp:
+            if name.lower() in seen_mcp or name.lower() in added_mcp:
                 continue
             entry = {
                 "name": name[:60],
@@ -1109,12 +1111,13 @@ def _discover_tools_from_web(
             srv._save_kind("mcpservers", items)
             srv._sync_kind("mcpservers")
             add_source(load_sources(), full, data.get("html_url", url), "github", purpose="mcp")
+            added_mcp.add(name.lower())
             mcp_found.append(entry["name"])
             srv.emit_event("mcpserver_discovered", name=entry["name"], source=entry["source_url"])
 
         if ("agent" in desc.lower() or "cli" in desc.lower() or "coding assistant" in desc.lower()):
             slug_name = re.sub(r"[^a-z0-9-]+", "-", name.lower()).strip("-")[:60]
-            if slug_name in seen_agent:
+            if slug_name in seen_agent or slug_name in added_agent:
                 continue
             entry = {
                 "name": slug_name,

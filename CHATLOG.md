@@ -141,6 +141,27 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   0 failures; 20/20 advice with plan+how_to_read+6+ categories; 10/10
   get_skill with file_content.
 
+### Session 5 highlights
+- Discovery robustness: GitHub quota guard checks BOTH core+search limits (403s
+  no longer spam per-query errors - GitHub skipped gracefully, GitLab + web
+  fallback used); keyword-aware category queries (skill/docs/mcp/agent/tool/
+  feature added only when the phrase lacks them, priority over fallbacks,
+  short tech tokens like mcp/crm kept); non-skill GitHub repos routed to the
+  MCP/agent/docs/tool detectors instead of being dropped (google-analytics-mcp
+  bug); detectors run before page fetches with a guaranteed 15s slice;
+  same-name fork dedupe (added_mcp/added_agent sets) + _sync_kind_locked
+  dedupe -> no more chroma DuplicateIDError; Playwright browser search
+  fallback (DDG-lite/Brave/Bing with redirect unwrapping) when every API
+  backend fails - verified it found google-analytics-mcp with all APIs down;
+  Windows USER env fallback loader (HKCU\Environment) so setx-stored keys are
+  picked up by fresh processes; Firecrawl backend live with real key; Google
+  CSE cx stored (e7969d02bfafa4281) - 403 = Custom Search API must be enabled
+  in Google Cloud Console for the key's project.
+- Agent integration fix: the live opencode instructions file was the OLD
+  version (get_skills_combined only) - synced with repo's global-instructions
+  (get_full_advice first). Verified 63 mcp-skills tools incl. get_full_advice
+  appear in fresh opencode sessions (6.4s handshake).
+
 ## Known issues / next steps
 - DeepSeek API latency dominates full-advice (2-5 min); consider batching the
   6 combined rankings into fewer LLM calls.
