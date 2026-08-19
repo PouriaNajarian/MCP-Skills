@@ -104,6 +104,7 @@ def _load_windows_user_env() -> None:
         "GOOGLE_CSE_KEY", "GOOGLE_CSE_ID", "SERPER_API_KEY",
         "TAVILY_API_KEY", "EXA_API_KEY", "BRAVE_API_KEY",
         "PERPLEXITY_API_KEY", "PERPLEXITY_MODEL", "FIRECRAWL_API_KEY",
+        "REVIEWER_ENABLED", "REVIEWER_BASE_URL", "REVIEWER_API_KEY", "REVIEWER_MODEL",
     )
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
@@ -2317,6 +2318,14 @@ def add_skill(
 
 _ADVICE_DEADLINE_S = 140  # hard cap: degrade remaining categories to vector after this
 
+# Final reviewer step for full advice (polish/optimize the report before it
+# reaches the user agent). Point REVIEWER_BASE_URL/API_KEY/MODEL at any
+# OpenAI-compatible API (e.g. Claude Opus 5) - defaults to DeepSeek.
+REVIEWER_ENABLED = os.environ.get("REVIEWER_ENABLED", "1").lower() not in ("0", "false", "no")
+REVIEWER_BASE_URL = os.environ.get("REVIEWER_BASE_URL", "https://api.deepseek.com")
+REVIEWER_API_KEY = os.environ.get("REVIEWER_API_KEY", "") or os.environ.get("DEEPSEEK_API_KEY", "")
+REVIEWER_MODEL = os.environ.get("REVIEWER_MODEL", "deepseek-v4-flash")
+
 
 def _advice_preprocess(requirement: str) -> dict[str, Any]:
     """LLM pre-processing: requirement -> intent + per-catalog search queries."""
@@ -2451,6 +2460,42 @@ def _advice_postprocess(
 
 
 @mcp.tool()
+def _advice_review(requirement: str, advice: dict[str, Any]) -> dict[str, Any]:
+    """Final reviewer: polish + optimize the full-advice report with the
+    configured reviewer model (REVIEWER_MODEL, default DeepSeek; point it at
+    Claude Opus 5 etc. via REVIEWER_BASE_URL/API_KEY/MODEL). The schema is
+    preserved; on any failure the original report is returned unchanged."""
+    if not REVIEWER_ENABLED or not REVIEWER_API_KEY:
+        return advice
+    prompt = (
+        "You are the FINAL REVIEWER for a full-catalog advice report produced "
+        "by the MCP Skills server. Polish and optimize the report so an AI "
+        "coding agent can act on it immediately.\n\n"
+        "REQUIREMENT: " + requirement + "\n\n"
+        "ADVICE REPORT (JSON): " + json.dumps(advice, ensure_ascii=False) + "\n\n"
+        "Rules:\n"
+        "- Keep the EXACT same JSON schema (summary, recommended, plan, steps, "
+        "cautions, references, how_to_read, recommended_workflow).\n"
+        "- Use EXACT catalog names from the report - never invent new ones.\n"
+        "- Sharpen the summary to be concrete and actionable.\n"
+        "- Reorder/merge steps and plan phases for the best execution order "
+        "(3-6 steps, 2-4 phases).\n"
+        "- Keep cautions concise and high-value (max 4).\n"
+        "- Do not add recommendations that are not in the report.\n"
+        'Respond with ONLY the polished JSON, no markdown.'
+    )
+    try:
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=3000)
+        content = data["choices"][0]["message"].get("content", "")
+        polished = _parse_json_object(content)
+        if isinstance(polished, dict) and polished.get("summary") and polished.get("steps"):
+            return polished
+        print("advice reviewer returned incomplete JSON; keeping original", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001
+        print(f"advice reviewer failed ({exc}); keeping original", file=sys.stderr)
+    return advice
+
+
 def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None) -> dict[str, Any]:
     """FULL-CATALOG advisor for any requirement (skills + workflows + MCP servers + agents).
 
@@ -2507,6 +2552,9 @@ def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None
     if progress_cb:
         progress_cb("writing final advice (DeepSeek)")
     advice = _advice_postprocess(requirement, intent_obj.get("intent", ""), categories)
+    if progress_cb:
+        progress_cb("final review (polishing report)")
+    advice = _advice_review(requirement, advice)
     advice["references"] = {
         kind: [r for item in items for r in (item.get("references") or [])]
         for kind, items in categories.items()

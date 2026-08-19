@@ -66,6 +66,13 @@ requirement
 ```
 
 Design notes:
+- **Final review step** (`_advice_review`): after post-processing, the report is
+  polished by a dedicated reviewer model before it reaches the user agent -
+  sharper summary, optimized step/phase order, trimmed cautions, schema and
+  catalog names preserved. Configured via `REVIEWER_ENABLED` /
+  `REVIEWER_BASE_URL` / `REVIEWER_API_KEY` / `REVIEWER_MODEL` (defaults to
+  DeepSeek; point at Claude Opus 5 etc. for the best polish). On reviewer
+  failure the original report is returned unchanged.
 - **Preprocess** decomposes one requirement into six search intents
   (how-to knowledge vs reusable plans vs tools-to-connect vs agents-to-run vs
   docs vs tools) - a single keyword query cannot span all six catalog languages.

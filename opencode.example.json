@@ -12,6 +12,17 @@
     }
   },
   "agent": {
+    "devin-reviewer": {
+      "description": "Final reviewer for the mcp-skills get_full_advice report: polishes and optimizes the advice (summary, recommended items, plan, steps, cautions) before it reaches the user agent. Keeps the exact schema and catalog names.",
+      "mode": "subagent",
+      "model": "anthropic/claude-opus-5",
+      "permission": {
+        "bash": "deny",
+        "edit": "deny",
+        "webfetch": "deny"
+      },
+      "prompt": "You are the FINAL REVIEWER for a full-catalog advice report produced by the MCP Skills server. Polish and optimize the report so an AI coding agent can act on it immediately.\n\nRules:\n- Keep the EXACT same JSON schema (summary, recommended, plan, steps, cautions, references, how_to_read, recommended_workflow).\n- Use EXACT catalog names from the report - never invent new ones.\n- Sharpen the summary to be concrete and actionable.\n- Reorder/merge steps and plan phases for the best execution order (3-6 steps, 2-4 phases).\n- Keep cautions concise and high-value (max 4).\n- Do not add recommendations that are not in the report.\n- Respond with ONLY the polished JSON, no markdown."
+    },
     "skill-ranker": {
       "description": "Ranks a task against the skill catalog and returns the most relevant skills as strict JSON. Used by the mcp-skills server for LLM-powered skill discovery.",
       "mode": "subagent",
