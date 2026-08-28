@@ -1303,6 +1303,10 @@ function renderAdvice(container, r) {
       .map(([k, v]) => `${k}: <code>${esc(v.join("</code>, <code>"))}</code>`).join("<br>");
     html += `<div style="margin-top:6px;padding:8px 10px;border:1px solid rgba(79,140,255,.3);border-radius:8px;background:rgba(79,140,255,.06);font-size:12px"><b style="color:var(--accent)">Read full details (call these MCP tools):</b><br>${hints}</div>`;
   }
+  if (adv.combined_ranking && typeof adv.combined_ranking === "object" && Object.keys(adv.combined_ranking).length) {
+    const pairs = Object.entries(adv.combined_ranking).map(([, f]) => `<code>${esc(f)}</code>`).join(" · ");
+    html += `<div style="margin-top:6px;padding:8px 10px;border:1px solid rgba(146,110,255,.4);border-radius:8px;background:rgba(146,110,255,.06);font-size:12px"><b style="color:var(--violet)">Re-rank any catalog (combined = best default):</b><br>${pairs}</div>`;
+  }
   const pickLine = [];
   if ((rec.skills || []).length) pickLine.push("skills: " + rec.skills.map(esc).join(", "));
   if (rec.workflow) pickLine.push("workflow: <b>" + esc(rec.workflow) + "</b>");
@@ -2183,6 +2187,10 @@ async function loadMcpInfo() {
             <span class="rrel">one-call advisor · use this first</span>
             <div class="rdesc" style="color:var(--text)">${esc(adv.tagline)}</div>
             <div style="color:var(--muted); margin-top:4px">${esc(adv.returns)}</div>
+            ${(adv.combined_functions || []).length ? `
+            <div style="margin-top:8px; font-weight:600; color:var(--text)">COMBINED functions (best default per catalog)</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px">${adv.combined_functions.map(([k, f]) =>
+              `<span style="background:rgba(146,110,255,.12);color:var(--violet);border:1px solid rgba(146,110,255,.4);border-radius:6px;padding:2px 8px;font-family:Consolas,monospace;font-size:11px">${esc(k)} &rarr; ${esc(f)}</span>`).join("")}</div>` : ""}
             <div style="margin-top:8px; font-weight:600; color:var(--text)">Follow-up calls (from how_to_read)</div>
             <ul style="margin:4px 0 0 18px; padding:0; color:var(--muted); line-height:1.8">${(adv.follow_up || []).map(s => `<li>${mdCode(s)}</li>`).join("")}</ul>
             <div style="margin-top:8px; color:var(--muted); font-size:12px">${esc(adv.single_catalog || "")}</div>

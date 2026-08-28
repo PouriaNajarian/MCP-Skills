@@ -207,3 +207,16 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   'prefer combined') + example_calls now include get_workflows_combined.
   Docs synced: README, global-instructions, tools.md, advice-and-ranking,
   overview, user-guide-frontend.
+
+### Session 8 highlights
+- Precise combined function names everywhere: get_task_advice now returns
+  advice.combined_ranking (per-catalog COMBINED function mapping: skills ->
+  get_skills_combined(task), workflows -> get_workflows_combined(task), ...).
+  Dashboard MCP tab advice panel now shows a COMBINED-functions grid
+  (catalog -> function) + follow-up line naming all 7 combined functions
+  first, then how_to_read fetchers (get_skill/get_workflow/get_mcp_server/
+  get_agent) for full instructions; agent_flow step 3 lists the precise
+  combined functions from advice.combined_ranking. Usage guide gained a
+  'Combined variants per catalog' mapping block. Advice query results in the
+  dashboard render a 'Re-rank any catalog (combined)' line. Docs synced
+  (README, tools.md, advice-and-ranking, user-guide-frontend).

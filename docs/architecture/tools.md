@@ -12,16 +12,24 @@ repo/docs URLs, install commands).
 
 | Tool | Description |
 |---|---|
-| `get_task_advice(prompt, limit=3)` | **Use first for any new task.** DeepSeek parses the raw prompt (requirement, intent, constraints, focus), preprocesses intent + per-catalog search queries, runs **combined** ranking on all seven catalogs, then post-processes the hits into a plan: `summary`, `recommended {skills[], workflow, mcpserver, agent, docs[], tools[]}`, phased `plan[]`, `steps[]`, `cautions[]`, per-category `references[]` and `how_to_read` (exact MCP calls to fetch details, e.g. `get_skill("...")`). Returns the parsed prompt alongside everything else. |
+| `get_task_advice(prompt, limit=3)` | **Use first for any new task.** DeepSeek parses the raw prompt (requirement, intent, constraints, focus), preprocesses intent + per-catalog search queries, runs **combined** ranking on all seven catalogs, then post-processes the hits into a plan: `summary`, `recommended {skills[], workflow, mcpserver, agent, docs[], tools[], features[]}`, phased `plan[]`, `steps[]`, `cautions[]`, per-category `references[]`, `how_to_read` (exact MCP calls to fetch details, e.g. `get_skill("...")`) and `combined_ranking` (the precise COMBINED function per catalog, e.g. `get_skills_combined(task)`). Returns the parsed prompt alongside everything else. |
 | `discover_all(requirement, budget_s, max_new)` | Run the live research pipeline with category-aware GitHub/web queries to grow ALL catalogs at once: skills (written + indexed), MCP servers, AI agents, docs and tools (link-only). Returns a per-category summary. |
 
 ## 2. Catalog tool families (7 x 5 = 35 tools)
 
 Each catalog (`skills`, `workflows`, `mcpservers`, `agents`, `docs`, `tools`, `features`)
 exposes the same five variations. The **combined** variant is the best default
-for every catalog - prefer `get_skills_combined`, `get_workflows_combined`,
-`get_mcpservers_combined`, `get_agents_combined`, `get_docs_combined`,
-`get_tools_combined`, `get_features_combined` over the single-engine variants.
+for every catalog. Precise names:
+
+| Catalog | Combined (best default) |
+|---|---|
+| skills | `get_skills_combined(task)` |
+| workflows | `get_workflows_combined(task)` |
+| mcpservers | `get_mcpservers_combined(task)` |
+| agents | `get_agents_combined(task)` |
+| docs | `get_docs_combined(task)` |
+| tools | `get_tools_combined(task)` |
+| features | `get_features_combined(task)` |
 
 | Tool | Engine | Latency | Use when |
 |---|---|---|---|

@@ -73,7 +73,7 @@ prompt
    v
 {original_prompt, parsed, requirement, intent, categories, advice
  (summary/recommended/plan/steps/cautions), references, how_to_read,
- recommended_workflow, elapsed_s}
+ combined_ranking, recommended_workflow, elapsed_s}
 ```
 
 Design notes:
@@ -98,6 +98,13 @@ Design notes:
   calls to fetch full details - `get_skill("...")`, `get_workflow("...")`,
   `get_mcp_server("...")`, `get_agent("...")`) so the agent goes from plan to
   full instructions without re-ranking.
+- **combined_ranking**: the result also carries the precise COMBINED function
+  per catalog (skills -> `get_skills_combined(task)`, workflows ->
+  `get_workflows_combined(task)`, mcpservers -> `get_mcpservers_combined(task)`,
+  agents -> `get_agents_combined(task)`, docs -> `get_docs_combined(task)`,
+  tools -> `get_tools_combined(task)`, features ->
+  `get_features_combined(task)`) - the best default when the agent needs
+  fresh candidates in a single catalog.
 - JSON parsing is fence- and trailing-comma tolerant (`_parse_json_object`).
 - `emit_event("task_advice", ...)` feeds the dashboard Live Log.
 

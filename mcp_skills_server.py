@@ -2665,6 +2665,15 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
         "tools": [i.get("url", f'get_tools_combined("{i["name"]}")') for i in categories["tools"][:3]],
         "features": [i.get("url", f'get_features_combined("{i["name"]}")') for i in categories["features"][:3]],
     }
+    advice["combined_ranking"] = {
+        "skills": "get_skills_combined(task)",
+        "workflows": "get_workflows_combined(task)",
+        "mcpservers": "get_mcpservers_combined(task)",
+        "agents": "get_agents_combined(task)",
+        "docs": "get_docs_combined(task)",
+        "tools": "get_tools_combined(task)",
+        "features": "get_features_combined(task)",
+    }
     emit_event(
         "task_advice", prompt=prompt[:80], requirement=requirement[:80],
         intent=intent_obj.get("intent", "")[:80],
@@ -2867,9 +2876,16 @@ RESEARCH_BUDGET (s, default 25), RESEARCH_MAX_NEW (default 4).
 - get_workflows_* / get_mcpservers_* / get_agents_* / get_docs_* / get_tools_*
   / get_features_* - same five variations (vector/llm/combined/for_task/batch)
   for the other six catalogs. The COMBINED variant is the best default for
-  every catalog: get_workflows_combined, get_mcpservers_combined,
-  get_agents_combined, get_docs_combined, get_tools_combined,
-  get_features_combined.
+  every catalog.
+
+Combined variants per catalog (use these first):
+  skills     -> get_skills_combined(task)
+  workflows  -> get_workflows_combined(task)
+  mcpservers -> get_mcpservers_combined(task)
+  agents     -> get_agents_combined(task)
+  docs       -> get_docs_combined(task)
+  tools      -> get_tools_combined(task)
+  features   -> get_features_combined(task)
 - get_skill(name) / get_workflow(name) / get_mcp_server(name) / get_agent(name)
   - full instructions + references for one item.
 - get_related_docs(task, limit) - combined ranking over the docs catalog.

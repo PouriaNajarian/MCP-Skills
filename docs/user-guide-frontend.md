@@ -50,7 +50,9 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
 ## Query
 
 - **Test Discovery & Search** — same engine as the home box: any catalog, any
-  ranker, or Task advice (async with progress).
+  ranker, or Task advice (async with progress). Advice results include a
+  "Re-rank any catalog (combined)" line naming the precise combined function
+  per catalog (`get_skills_combined` / `get_workflows_combined` / ...).
 - **Tool Runner** — call any of the 63 MCP tools directly:
   - picker: search by name/description, group filter (incl. ★ Recently used),
     click to select; the panel shows the param schema (required/default hints)
@@ -68,7 +70,9 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
 
 - **Task advice** panel first: the `get_task_advice` one-call advisor - what it
   returns (parsed prompt, 7 catalogs, plan/steps/cautions, references,
-  how_to_read) and the follow-up calls an agent should make.
+  how_to_read, combined_ranking) plus a COMBINED-functions grid
+  (`get_skills_combined` / `get_workflows_combined` / ... - best default per
+  catalog) and the follow-up calls an agent should make.
 - "How agents use this MCP" - the advice-first agent flow (get_task_advice ->
   how_to_read -> get_skill / get_workflow / get_mcp_server / get_agent ->
   apply -> verify), with the combined variants (get_skills_combined /
