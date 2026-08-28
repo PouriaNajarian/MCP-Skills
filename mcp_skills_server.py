@@ -2553,6 +2553,7 @@ _SECTION_SPECS: list[tuple[str, str, list[str]]] = [
     ("api", "API Methodology", ["skills"]),
     ("frontend", "Frontend / UI Methodology", ["skills"]),
     ("agent_model", "Agent-MCP Operating Model", ["agents", "mcpservers"]),
+    ("system_mcp", "System MCP Discovery (agent-mcp-orchestrator)", []),
     ("knowledge", "Knowledge / Memory Model", ["tools", "skills"]),
     ("lifecycle", "Full Development Lifecycle", ["workflows"]),
     ("testing", "Testing Strategy", ["skills", "tools"]),
@@ -2603,6 +2604,11 @@ def _build_plan_report(
             "For EACH section below write 1-4 concise, imperative sentences "
             "specific to this task (name the concrete stack/services/domains "
             "from the hits; no generic filler). "
+            "For the system_mcp section, describe how the agent must use the "
+            "locally-running agent-mcp-orchestrator MCP (get_mcp_status, "
+            "list_mcp_servers, get_server_info, get_server_logs, "
+            "get_open_incidents) to discover every MCP server on the system "
+            "and wire the suitable ones into the other sections of this report. "
             'Return ONLY JSON: {"sections": [{"id": "<id>", "content": "<text>"}, ...]} '
             "in the given order. IDs: "
             + ", ".join(sid for sid, _, _ in _SECTION_SPECS) + "."
@@ -2644,6 +2650,16 @@ def _build_plan_report(
         "api": _fallback_content(["skills"]),
         "frontend": _fallback_content(["skills"]),
         "agent_model": _fallback_content(["agents", "mcpservers"]),
+        "system_mcp": (
+            "The agent-mcp-orchestrator MCP is running locally. Call its tools "
+            "to discover every MCP server on this system and connect the "
+            "suitable ones where the sections above need them: "
+            "get_mcp_status() for live status, list_mcp_servers(filter) for "
+            "all known servers (transport, port, install, agent hints), "
+            "get_server_info(name) for how to connect one, "
+            "get_server_logs(server) for health, get_open_incidents() for "
+            "known problems."
+        ),
         "knowledge": _fallback_content(["tools", "skills"]),
         "lifecycle": step_text or _fallback_content(["workflows"]),
         "testing": _fallback_content(["skills", "tools"]),
@@ -2658,6 +2674,24 @@ def _build_plan_report(
 
     report: list[dict[str, Any]] = []
     for sid, title, kinds in _SECTION_SPECS:
+        if sid == "system_mcp":
+            # Locally-running companion MCP: every MCP server on the system.
+            report.append(
+                {
+                    "id": sid,
+                    "title": title,
+                    "content": sections.get(sid) or defaults["system_mcp"],
+                    "functions": [
+                        "get_mcp_status()",
+                        'list_mcp_servers(filter="")',
+                        'get_server_info(name="<server-name>")',
+                        'get_server_logs(server="<server-name>", limit=20)',
+                        "get_open_incidents()",
+                    ],
+                    "hits": [{"catalog": "system", "name": "agent-mcp-orchestrator"}],
+                }
+            )
+            continue
         content = sections.get(sid) or defaults.get(sid) or _fallback_content(kinds)
         fns: list[str] = []
         hits: list[dict[str, str]] = []
@@ -2700,10 +2734,14 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
     catalog.
 
     The reply also carries advice.report: a generalized methodology report
-    (~19 sections, professional project-plan style). Every section lists the
+    (20 sections, professional project-plan style). Every section lists the
     exact MCP functions to call (get_*_combined per catalog + item readers
     for the top hits) and the actual combined-ranked hits for that section -
-    so the agent can act section by section without re-ranking.
+    so the agent can act section by section without re-ranking. One section
+    ('System MCP Discovery') points at the locally-running
+    agent-mcp-orchestrator MCP (get_mcp_status / list_mcp_servers /
+    get_server_info / get_server_logs / get_open_incidents) to discover
+    every MCP server on the system.
     """
     prompt = (prompt or "").strip()
     if not prompt:
@@ -3003,6 +3041,20 @@ get_task_advice(prompt, limit=3) - ONE call for any new task:
 6. Make it reusable: create_workflow(task) saves the plan; reuse it later
    with get_workflows_for_task(task).
 
+## System MCP discovery (companion MCP)
+A separate agent-mcp-orchestrator MCP runs locally on this machine. Use its
+tools to see EVERY MCP server on the system and connect the suitable ones
+where the advice needs them:
+- get_mcp_status() - live status of all servers (HTTP/SSE, frontends, stdio,
+  remote)
+- list_mcp_servers(filter) - every known MCP server with transport, port,
+  install command and agent hints
+- get_server_info(name) - connect/install instructions for one server
+- get_server_logs(server, limit) - recent logs / health of a server
+- get_open_incidents() - known open problems across servers
+The task-advice report includes a 'System MCP Discovery
+(agent-mcp-orchestrator)' section that points here.
+
 ## Live research
 Every skills request (get_skills_vector / get_skills_llm / get_skills_combined)
 FIRST runs a live research pass (unless disabled or within the cooldown):
@@ -3124,7 +3176,11 @@ def skill_discovery_prompt() -> str:
         "2. Follow how_to_read: call get_skill(name) for full instructions, "
         "get_workflow(name) for the workflow steps, and get_mcp_server(name) / "
         "get_agent(name) for install guides.\n"
-        "3. Apply the instructions to the task, then verify before completion.\n"
+        "3. Discover the MCP servers running on this system via the local "
+        "agent-mcp-orchestrator MCP: get_mcp_status() / "
+        "list_mcp_servers(filter) / get_server_info(name) - and connect the "
+        "ones the task needs.\n"
+        "4. Apply the instructions to the task, then verify before completion.\n"
         "Single catalog only? Use get_skills_combined(task) (or "
         "get_workflows_combined / get_mcpservers_combined / get_agents_combined). "
         "Unsure how to use the server? Call get_help()."

@@ -105,14 +105,18 @@ Design notes:
   tools -> `get_tools_combined(task)`, features ->
   `get_features_combined(task)`) - the best default when the agent needs
   fresh candidates in a single catalog.
-- **report (generalized plan)**: `_build_plan_report` attaches a 19-section
+- **report (generalized plan)**: `_build_plan_report` attaches a 20-section
   methodology report (Executive Summary ... First Execution Checklist). Section
   content is LLM-written per task (falls back to advice-derived text); the
   `functions` per section are computed in CODE from a fixed section->catalog
   mapping (`get_*_combined(task)` + item readers for the top hits), and `hits`
   embeds the actual combined-ranked results already run for this advice. The
   agent executes the report section by section by calling the listed
-  functions.
+  functions. The **System MCP Discovery** section is special-cased: it carries
+  the tools of the locally-running `agent-mcp-orchestrator` MCP
+  (`get_mcp_status`, `list_mcp_servers`, `get_server_info`,
+  `get_server_logs`, `get_open_incidents`) so the agent discovers every MCP
+  server on the system and wires the suitable ones into the other sections.
 - JSON parsing is fence- and trailing-comma tolerant (`_parse_json_object`).
 - `emit_event("task_advice", ...)` feeds the dashboard Live Log.
 

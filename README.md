@@ -48,8 +48,9 @@ flowchart LR
   docs URLs, install commands), **how_to_read** (exact MCP calls to fetch
   full details), **combined_ranking** (the precise COMBINED function per
   catalog, e.g. `get_skills_combined(task)`) and **report** (a generalized
-  19-section methodology report where every section lists the MCP functions
-  to call and the actual combined-ranked hits).
+  20-section methodology report where every section lists the MCP functions
+  to call and the actual combined-ranked hits - including a System MCP
+  Discovery section for the local `agent-mcp-orchestrator` MCP).
 - **Live research on every request**: DeepSeek enriches the task, searches
   GitHub + GitLab + DuckDuckGo, converts web pages into standard skills,
   auto-detects MCP servers & AI agents, dedupes, writes, syncs, indexes -

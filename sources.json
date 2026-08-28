@@ -1170,7 +1170,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:30",
+      "last_checked": "2026-08-28T09:51:56",
       "skills_found": 1
     },
     {
@@ -1179,7 +1179,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:33",
+      "last_checked": "2026-08-28T09:52:05",
       "skills_found": 1
     },
     {
@@ -1188,7 +1188,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:36",
+      "last_checked": "2026-08-28T09:52:18",
       "skills_found": 1
     },
     {
@@ -1197,7 +1197,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:41",
+      "last_checked": "2026-08-28T09:52:40",
       "skills_found": 2
     },
     {
@@ -1206,7 +1206,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:44",
+      "last_checked": "2026-08-28T09:52:50",
       "skills_found": 1
     },
     {
@@ -1215,7 +1215,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:46",
+      "last_checked": "2026-08-28T09:52:53",
       "skills_found": 0
     },
     {
@@ -1224,7 +1224,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:48",
+      "last_checked": "2026-08-28T09:52:58",
       "skills_found": 1
     },
     {
@@ -1233,7 +1233,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:51",
+      "last_checked": "2026-08-28T09:53:17",
       "skills_found": 1
     },
     {
@@ -1242,7 +1242,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:53",
+      "last_checked": "2026-08-28T09:53:19",
       "skills_found": 0
     },
     {
@@ -1251,8 +1251,8 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:09:57",
-      "skills_found": 1
+      "last_checked": "2026-08-28T09:54:23",
+      "skills_found": 0
     },
     {
       "name": "redis",
@@ -1260,7 +1260,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:00",
+      "last_checked": "2026-08-28T09:54:30",
       "skills_found": 1
     },
     {
@@ -1269,7 +1269,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:03",
+      "last_checked": "2026-08-28T09:54:38",
       "skills_found": 1
     },
     {
@@ -1278,7 +1278,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:07",
+      "last_checked": "2026-08-28T09:54:47",
       "skills_found": 1
     },
     {
@@ -1287,7 +1287,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:10",
+      "last_checked": "2026-08-28T09:54:59",
       "skills_found": 1
     },
     {
@@ -1296,7 +1296,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:13",
+      "last_checked": "2026-08-28T09:55:18",
       "skills_found": 1
     },
     {
@@ -1305,7 +1305,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:16",
+      "last_checked": "2026-08-28T09:55:45",
       "skills_found": 1
     },
     {
@@ -1314,7 +1314,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:19",
+      "last_checked": "2026-08-28T09:55:57",
       "skills_found": 1
     },
     {
@@ -1323,7 +1323,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:37",
+      "last_checked": "2026-08-28T09:56:49",
       "skills_found": 4
     },
     {
@@ -1332,7 +1332,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:42",
+      "last_checked": "2026-08-28T09:57:25",
       "skills_found": 1
     },
     {
@@ -1341,7 +1341,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:45",
+      "last_checked": "2026-08-28T09:57:56",
       "skills_found": 1
     },
     {
@@ -1350,7 +1350,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:50",
+      "last_checked": "2026-08-28T09:58:11",
       "skills_found": 1
     },
     {
@@ -1359,7 +1359,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:52",
+      "last_checked": "2026-08-28T09:58:17",
       "skills_found": 0
     },
     {
@@ -1368,7 +1368,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:54",
+      "last_checked": "2026-08-28T09:58:25",
       "skills_found": 0
     },
     {
@@ -1377,7 +1377,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:10:57",
+      "last_checked": "2026-08-28T09:58:36",
       "skills_found": 1
     },
     {
@@ -1386,7 +1386,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:00",
+      "last_checked": "2026-08-28T09:58:39",
       "skills_found": 0
     },
     {
@@ -1395,7 +1395,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:04",
+      "last_checked": "2026-08-28T09:58:51",
       "skills_found": 1
     },
     {
@@ -1404,7 +1404,7 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:16",
+      "last_checked": "2026-08-28T09:59:30",
       "skills_found": 6
     },
     {
@@ -1413,8 +1413,8 @@
       "type": "marketplace",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:19",
-      "skills_found": 1
+      "last_checked": "2026-08-28T10:00:19",
+      "skills_found": 7
     },
     {
       "name": "opencode",
@@ -1422,7 +1422,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:21",
+      "last_checked": "2026-08-28T10:00:23",
       "skills_found": 0
     },
     {
@@ -1431,7 +1431,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:29",
+      "last_checked": "2026-08-28T10:01:29",
       "skills_found": 0
     },
     {
@@ -1440,7 +1440,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:45",
+      "last_checked": "2026-08-28T10:03:02",
       "skills_found": 8
     },
     {
@@ -1449,7 +1449,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:46",
+      "last_checked": "2026-08-28T10:03:04",
       "skills_found": 0
     },
     {
@@ -1458,7 +1458,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:49",
+      "last_checked": "2026-08-28T10:03:14",
       "skills_found": 0
     },
     {
@@ -1467,7 +1467,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:52",
+      "last_checked": "2026-08-28T10:03:31",
       "skills_found": 0
     },
     {
@@ -1476,7 +1476,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:54",
+      "last_checked": "2026-08-28T10:03:34",
       "skills_found": 0
     },
     {
@@ -1485,7 +1485,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:55",
+      "last_checked": "2026-08-28T10:03:42",
       "skills_found": 0
     },
     {
@@ -1494,7 +1494,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:11:58",
+      "last_checked": "2026-08-28T10:03:52",
       "skills_found": 0
     },
     {
@@ -1503,7 +1503,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:00",
+      "last_checked": "2026-08-28T10:03:55",
       "skills_found": 0
     },
     {
@@ -1512,7 +1512,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:04",
+      "last_checked": "2026-08-28T10:04:13",
       "skills_found": 2
     },
     {
@@ -1521,7 +1521,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:07",
+      "last_checked": "2026-08-28T10:04:24",
       "skills_found": 1
     },
     {
@@ -1530,7 +1530,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:09",
+      "last_checked": "2026-08-28T10:04:26",
       "skills_found": 0
     },
     {
@@ -1539,7 +1539,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:12",
+      "last_checked": "2026-08-28T10:04:32",
       "skills_found": 0
     },
     {
@@ -1548,7 +1548,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:16",
+      "last_checked": "2026-08-28T10:04:51",
       "skills_found": 1
     },
     {
@@ -1557,7 +1557,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:18",
+      "last_checked": "2026-08-28T10:05:52",
       "skills_found": 0
     },
     {
@@ -1566,7 +1566,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:21",
+      "last_checked": "2026-08-28T10:06:19",
       "skills_found": 0
     },
     {
@@ -1575,7 +1575,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:23",
+      "last_checked": "2026-08-28T10:06:33",
       "skills_found": 0
     },
     {
@@ -1584,7 +1584,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:26",
+      "last_checked": "2026-08-28T10:06:49",
       "skills_found": 0
     },
     {
@@ -1593,7 +1593,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:29",
+      "last_checked": "2026-08-28T10:07:14",
       "skills_found": 0
     },
     {
@@ -1602,7 +1602,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:30",
+      "last_checked": "2026-08-28T10:07:32",
       "skills_found": 0
     },
     {
@@ -1611,7 +1611,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:32",
+      "last_checked": "2026-08-28T10:07:40",
       "skills_found": 0
     },
     {
@@ -1620,7 +1620,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:34",
+      "last_checked": "2026-08-28T10:07:50",
       "skills_found": 0
     },
     {
@@ -1629,7 +1629,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:36",
+      "last_checked": "2026-08-28T10:07:53",
       "skills_found": 0
     },
     {
@@ -1638,7 +1638,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:40",
+      "last_checked": "2026-08-28T10:08:13",
       "skills_found": 0
     },
     {
@@ -1647,7 +1647,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:41",
+      "last_checked": "2026-08-28T10:08:20",
       "skills_found": 0
     },
     {
@@ -1656,7 +1656,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:45",
+      "last_checked": "2026-08-28T10:08:28",
       "skills_found": 1
     },
     {
@@ -1665,7 +1665,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:48",
+      "last_checked": "2026-08-28T10:08:59",
       "skills_found": 1
     },
     {
@@ -1674,7 +1674,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:51",
+      "last_checked": "2026-08-28T10:09:06",
       "skills_found": 0
     },
     {
@@ -1683,7 +1683,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:53",
+      "last_checked": "2026-08-28T10:09:25",
       "skills_found": 0
     },
     {
@@ -1692,7 +1692,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:56",
+      "last_checked": "2026-08-28T10:10:22",
       "skills_found": 0
     },
     {
@@ -1701,7 +1701,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:57",
+      "last_checked": "2026-08-28T10:10:32",
       "skills_found": 0
     },
     {
@@ -1710,7 +1710,7 @@
       "type": "marketplace",
       "purpose": "agents",
       "enabled": true,
-      "last_checked": "2026-08-20T09:12:59",
+      "last_checked": "2026-08-28T10:10:38",
       "skills_found": 0
     },
     {
@@ -1719,7 +1719,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:01",
+      "last_checked": "2026-08-28T10:10:50",
       "skills_found": 0
     },
     {
@@ -1728,7 +1728,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:03",
+      "last_checked": "2026-08-28T10:11:00",
       "skills_found": 0
     },
     {
@@ -1737,7 +1737,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:06",
+      "last_checked": "2026-08-28T10:11:05",
       "skills_found": 0
     },
     {
@@ -1746,7 +1746,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:08",
+      "last_checked": "2026-08-28T10:11:19",
       "skills_found": 0
     },
     {
@@ -1755,7 +1755,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:10",
+      "last_checked": "2026-08-28T10:11:28",
       "skills_found": 0
     },
     {
@@ -1764,7 +1764,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:12",
+      "last_checked": "2026-08-28T10:11:32",
       "skills_found": 0
     },
     {
@@ -1773,7 +1773,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:14",
+      "last_checked": "2026-08-28T10:11:42",
       "skills_found": 0
     },
     {
@@ -1782,7 +1782,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:16",
+      "last_checked": "2026-08-28T10:11:51",
       "skills_found": 0
     },
     {
@@ -1827,7 +1827,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:18",
+      "last_checked": "2026-08-28T10:11:55",
       "skills_found": 0
     },
     {
@@ -1836,7 +1836,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:20",
+      "last_checked": "2026-08-28T10:12:04",
       "skills_found": 0
     },
     {
@@ -1845,7 +1845,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:22",
+      "last_checked": "2026-08-28T10:12:09",
       "skills_found": 0
     },
     {
@@ -1854,7 +1854,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:25",
+      "last_checked": "2026-08-28T10:12:20",
       "skills_found": 0
     },
     {
@@ -1863,7 +1863,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:27",
+      "last_checked": "2026-08-28T10:12:22",
       "skills_found": 0
     },
     {
@@ -1872,7 +1872,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:29",
+      "last_checked": "2026-08-28T10:12:32",
       "skills_found": 0
     },
     {
@@ -1881,7 +1881,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:31",
+      "last_checked": "2026-08-28T10:12:41",
       "skills_found": 0
     },
     {
@@ -1890,7 +1890,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:33",
+      "last_checked": "2026-08-28T10:12:51",
       "skills_found": 0
     },
     {
@@ -1899,7 +1899,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:35",
+      "last_checked": "2026-08-28T10:13:03",
       "skills_found": 0
     },
     {
@@ -1908,7 +1908,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:37",
+      "last_checked": "2026-08-28T10:13:17",
       "skills_found": 0
     },
     {
@@ -1926,7 +1926,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:40",
+      "last_checked": "2026-08-28T10:13:29",
       "skills_found": 0
     },
     {
@@ -1935,7 +1935,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:42",
+      "last_checked": "2026-08-28T10:13:33",
       "skills_found": 0
     },
     {
@@ -1944,7 +1944,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:44",
+      "last_checked": "2026-08-28T10:13:41",
       "skills_found": 0
     },
     {
@@ -1953,7 +1953,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:46",
+      "last_checked": "2026-08-28T10:13:50",
       "skills_found": 0
     },
     {
@@ -1962,7 +1962,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:48",
+      "last_checked": "2026-08-28T10:13:59",
       "skills_found": 0
     },
     {
@@ -1971,7 +1971,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:50",
+      "last_checked": "2026-08-28T10:14:09",
       "skills_found": 0
     },
     {
@@ -1980,7 +1980,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:52",
+      "last_checked": "2026-08-28T10:14:16",
       "skills_found": 0
     },
     {
@@ -2016,7 +2016,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:54",
+      "last_checked": "2026-08-28T10:14:19",
       "skills_found": 0
     },
     {
@@ -2034,7 +2034,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:56",
+      "last_checked": "2026-08-28T10:14:27",
       "skills_found": 0
     },
     {
@@ -2043,7 +2043,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:13:59",
+      "last_checked": "2026-08-28T10:14:38",
       "skills_found": 0
     },
     {
@@ -2052,7 +2052,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:01",
+      "last_checked": "2026-08-28T10:14:47",
       "skills_found": 0
     },
     {
@@ -2061,7 +2061,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:03",
+      "last_checked": "2026-08-28T10:14:56",
       "skills_found": 0
     },
     {
@@ -2070,7 +2070,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:05",
+      "last_checked": "2026-08-28T10:15:05",
       "skills_found": 0
     },
     {
@@ -2079,7 +2079,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:07",
+      "last_checked": "2026-08-28T10:15:14",
       "skills_found": 0
     },
     {
@@ -2088,7 +2088,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:09",
+      "last_checked": "2026-08-28T10:15:23",
       "skills_found": 0
     },
     {
@@ -2097,7 +2097,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:11",
+      "last_checked": "2026-08-28T10:15:26",
       "skills_found": 0
     },
     {
@@ -2106,7 +2106,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:13",
+      "last_checked": "2026-08-28T10:15:51",
       "skills_found": 0
     },
     {
@@ -2124,7 +2124,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:15",
+      "last_checked": "2026-08-28T10:16:01",
       "skills_found": 0
     },
     {
@@ -2133,7 +2133,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:17",
+      "last_checked": "2026-08-28T10:16:11",
       "skills_found": 0
     },
     {
@@ -2142,7 +2142,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:19",
+      "last_checked": "2026-08-28T10:16:20",
       "skills_found": 0
     },
     {
@@ -2151,7 +2151,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:21",
+      "last_checked": "2026-08-28T10:16:28",
       "skills_found": 0
     },
     {
@@ -2160,7 +2160,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:23",
+      "last_checked": "2026-08-28T10:16:31",
       "skills_found": 0
     },
     {
@@ -2169,7 +2169,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:26",
+      "last_checked": "2026-08-28T10:16:45",
       "skills_found": 0
     },
     {
@@ -2178,7 +2178,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:28",
+      "last_checked": "2026-08-28T10:16:49",
       "skills_found": 0
     },
     {
@@ -2205,7 +2205,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:30",
+      "last_checked": "2026-08-28T10:16:58",
       "skills_found": 0
     },
     {
@@ -2214,7 +2214,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:32",
+      "last_checked": "2026-08-28T10:17:09",
       "skills_found": 0
     },
     {
@@ -2223,7 +2223,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:34",
+      "last_checked": "2026-08-28T10:17:19",
       "skills_found": 0
     },
     {
@@ -2232,7 +2232,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:36",
+      "last_checked": "2026-08-28T10:17:28",
       "skills_found": 0
     },
     {
@@ -2241,7 +2241,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:38",
+      "last_checked": "2026-08-28T10:17:32",
       "skills_found": 0
     },
     {
@@ -2250,7 +2250,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:40",
+      "last_checked": "2026-08-28T10:17:42",
       "skills_found": 0
     },
     {
@@ -2259,7 +2259,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:42",
+      "last_checked": "2026-08-28T10:18:13",
       "skills_found": 0
     },
     {
@@ -2268,7 +2268,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:44",
+      "last_checked": "2026-08-28T10:18:16",
       "skills_found": 0
     },
     {
@@ -2277,7 +2277,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:46",
+      "last_checked": "2026-08-28T10:18:25",
       "skills_found": 0
     },
     {
@@ -2286,7 +2286,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:48",
+      "last_checked": "2026-08-28T10:18:37",
       "skills_found": 0
     },
     {
@@ -2295,7 +2295,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:50",
+      "last_checked": "2026-08-28T10:18:47",
       "skills_found": 0
     },
     {
@@ -2304,7 +2304,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:52",
+      "last_checked": "2026-08-28T10:18:56",
       "skills_found": 0
     },
     {
@@ -2313,7 +2313,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:54",
+      "last_checked": "2026-08-28T10:19:04",
       "skills_found": 0
     },
     {
@@ -2322,7 +2322,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:56",
+      "last_checked": "2026-08-28T10:19:14",
       "skills_found": 0
     },
     {
@@ -2331,7 +2331,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:14:58",
+      "last_checked": "2026-08-28T10:19:23",
       "skills_found": 0
     },
     {
@@ -2340,7 +2340,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:00",
+      "last_checked": "2026-08-28T10:19:28",
       "skills_found": 0
     },
     {
@@ -2349,7 +2349,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:02",
+      "last_checked": "2026-08-28T10:19:39",
       "skills_found": 0
     },
     {
@@ -2358,7 +2358,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:04",
+      "last_checked": "2026-08-28T10:19:49",
       "skills_found": 0
     },
     {
@@ -2367,7 +2367,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:06",
+      "last_checked": "2026-08-28T10:20:03",
       "skills_found": 0
     },
     {
@@ -2412,7 +2412,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:08",
+      "last_checked": "2026-08-28T10:20:12",
       "skills_found": 0
     },
     {
@@ -2421,7 +2421,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:10",
+      "last_checked": "2026-08-28T10:20:22",
       "skills_found": 0
     },
     {
@@ -2430,7 +2430,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:13",
+      "last_checked": "2026-08-28T10:20:49",
       "skills_found": 0
     },
     {
@@ -2439,7 +2439,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:15",
+      "last_checked": "2026-08-28T10:20:58",
       "skills_found": 0
     },
     {

@@ -245,3 +245,17 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   accordion (content + top hits + callable functions). Fixed pre-existing
   _rank_kind_llm retry bug ('content' unbound when the first LLM call
   raised -> docs ranking silently degraded to vector-only).
+
+### Session 11 highlights
+- System MCP Discovery section: advice.report gained a special-cased
+  'System MCP Discovery (agent-mcp-orchestrator)' section (after Agent-MCP
+  Operating Model) that carries the tools of the locally-running
+  agent-mcp-orchestrator MCP - get_mcp_status(), list_mcp_servers(filter),
+  get_server_info(name), get_server_logs(server, limit),
+  get_open_incidents() - so the user agent discovers every MCP server on the
+  system and connects the suitable ones where the advice needs them.
+  Report is now 20 sections. Usage guide gained a 'System MCP discovery
+  (companion MCP)' section; skill-discovery prompt step 3 added; dashboard
+  agent_flow step 5 (discover system MCPs via orchestrator) + advice
+  follow_up line; docs synced (tools.md 1b, advice-and-ranking, README,
+  user-guide-frontend).

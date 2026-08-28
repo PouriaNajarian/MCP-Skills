@@ -53,8 +53,10 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
   ranker, or Task advice (async with progress). Advice results include a
   "Re-rank any catalog (combined)" line naming the precise combined function
   per catalog (`get_skills_combined` / `get_workflows_combined` / ...) and a
-  **Generated plan report** accordion (19 sections; each shows its content,
-  top catalog hits and the exact MCP functions to call in that section).
+  **Generated plan report** accordion (20 sections; each shows its content,
+  top catalog hits and the exact MCP functions to call in that section -
+  including the System MCP Discovery section with the agent-mcp-orchestrator
+  tools).
 - **Tool Runner** — call any of the 63 MCP tools directly:
   - picker: search by name/description, group filter (incl. ★ Recently used),
     click to select; the panel shows the param schema (required/default hints)
@@ -79,9 +81,12 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
 - "How agents use this MCP" - the advice-first agent flow (get_task_advice ->
   COMBINED functions per catalog (get_skills_combined / get_workflows_combined
   / ...) -> how_to_read item fetchers (get_skill / get_workflow /
-  get_mcp_server / get_agent) -> apply -> verify), with the combined variants
-  as the best per-catalog default, ranking engines, example calls, discovery
-  flow, resources, HTTP transport, live research, catalog health, stats.
+  get_mcp_server / get_agent) -> System MCP Discovery via the local
+  agent-mcp-orchestrator (get_mcp_status / list_mcp_servers /
+  get_server_info / get_server_logs / get_open_incidents) -> apply -> verify),
+  with the combined variants as the best per-catalog default, ranking engines,
+  example calls, discovery flow, resources, HTTP transport, live research,
+  catalog health, stats.
 - **MCP Tools** table: search + group filter (Task advice / Skills / Workflows /
   MCP Servers / Agents / Docs / Tools / Admin / Help), sortable, **Test**
   button jumps to the Tool Runner pre-loaded.

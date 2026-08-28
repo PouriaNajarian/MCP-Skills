@@ -18,14 +18,15 @@ repo/docs URLs, install commands).
 ### 1b. Generated plan report (`advice.report`)
 
 Every `get_task_advice` result carries `advice.report` - a generalized
-methodology report (professional project-plan style, 19 sections):
+methodology report (professional project-plan style, 20 sections):
 Executive Summary, Goals & Success Criteria, Core Engineering Constraints,
 Target Architecture & Stack, Repository / Monorepo Strategy, Functional Domain
 Decomposition, Data Architecture & Schema, API Methodology, Frontend / UI
-Methodology, Agent-MCP Operating Model, Knowledge / Memory Model, Full
-Development Lifecycle, Testing Strategy, Deployment & Environments,
-Implementation Phases, Master Backlog / TODOs, Definition of Done, Risks &
-Mitigations, First Execution Checklist.
+Methodology, Agent-MCP Operating Model, **System MCP Discovery
+(agent-mcp-orchestrator)**, Knowledge / Memory Model, Full Development
+Lifecycle, Testing Strategy, Deployment & Environments, Implementation
+Phases, Master Backlog / TODOs, Definition of Done, Risks & Mitigations,
+First Execution Checklist.
 
 Each section has:
 
@@ -38,6 +39,13 @@ Each section has:
 
 The agent can therefore execute the report section by section: read the
 content, then call the listed functions instead of re-ranking.
+
+The **System MCP Discovery** section carries the tools of the locally-running
+`agent-mcp-orchestrator` MCP (not a catalog): `get_mcp_status()`,
+`list_mcp_servers(filter)`, `get_server_info(name)`,
+`get_server_logs(server, limit)`, `get_open_incidents()` - so the agent can
+discover every MCP server on the system and connect the suitable ones where
+the other sections need them.
 
 ## 2. Catalog tool families (7 x 5 = 35 tools)
 
