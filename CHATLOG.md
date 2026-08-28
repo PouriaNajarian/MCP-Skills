@@ -259,3 +259,24 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   agent_flow step 5 (discover system MCPs via orchestrator) + advice
   follow_up line; docs synced (tools.md 1b, advice-and-ranking, README,
   user-guide-frontend).
+
+### Session 12 highlights
+- Catalog expansion via 4 new repos cloned into D:\Projects:
+  - VoltAgent/awesome-agent-skills + heilcheng/awesome-agent-skills: awesome
+    lists - 214 unique linked repos registered as discovery sources (purpose
+    skills), no direct entries.
+  - sickn33/agentic-awesome-skills: 2,000 skill folders - 1,828 imported into
+    skills/ after dedupe (39 exact-name dupes vs existing catalog, 123
+    near-duplicate descriptions at >=0.9 token overlap, 10 skipped for bad
+    frontmatter); every imported SKILL.md gets source_repo:
+    sickn33/agentic-awesome-skills.
+  - obra/superpowers: all 14 skills already integrated as dev-* variants
+    (verified: brainstorming ~ dev-brainstorming, etc.) - 0 imports, repo was
+    already a source.
+- sources.json: 330 -> 547 sources (3 repo sources + 214 awesome-list links).
+- Full re-index via dashboard POST /api/sync: added 1918, total 2629 indexed
+  (43s). Catalog 711 -> 2629 skills. Verified with a vector spot-check
+  (accessibility audit task -> accessibility-compliance-accessibility-audit
+  rank 1). New-vs-new near-dupe audit run: only template-family false
+  positives (azure-*-sdk descriptions, psychologist family) - no action.
+- Docs: README counts (2,600+ skills, 540+ sources), overview mermaid.

@@ -31,7 +31,7 @@ flowchart LR
   `sync_*`, catalog admin (`add_skill`, `create_workflow`, `add_mcp_server`,
   `add_agent`, deletes), browsing (`list_*`, `get_*`, `similar_skills`,
   `skill_health`) and `get_help` / `status`.
-- **Seven vector-indexed catalogs**: 660+ skills, 53 workflows (reusable
+- **Seven vector-indexed catalogs**: 2,600+ skills, 83 workflows (reusable
   skill+LLM plans), 60 MCP servers (install/platform/IDE guides), 47 AI
   agents/IDEs, 57 docs (reference links), 61 free/open-source tools, 117
   product features (ecommerce, crypto, banking, COBIT/ITIL, CRM...) - each
@@ -55,7 +55,7 @@ flowchart LR
   GitHub + GitLab + DuckDuckGo, converts web pages into standard skills,
   auto-detects MCP servers & AI agents, dedupes, writes, syncs, indexes -
   then ranks.
-- **Daily auto-discovery** (Windows Task Scheduler) + **215 tracked sources**
+- **Daily auto-discovery** (Windows Task Scheduler) + **540+ tracked sources**
   with purpose filters (skills / mcp / agents); manual "Add Source" from the
   dashboard for future discovery runs.
 - **Web dashboard** (:8787): Overview with all-catalog recommendation box

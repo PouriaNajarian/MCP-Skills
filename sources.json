@@ -2448,7 +2448,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:17",
+      "last_checked": "2026-08-28T10:21:40",
       "skills_found": 0
     },
     {
@@ -2457,7 +2457,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:19",
+      "last_checked": "2026-08-28T10:22:03",
       "skills_found": 0
     },
     {
@@ -2466,7 +2466,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:21",
+      "last_checked": "2026-08-28T10:22:12",
       "skills_found": 0
     },
     {
@@ -2475,7 +2475,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:23",
+      "last_checked": "2026-08-28T10:22:30",
       "skills_found": 0
     },
     {
@@ -2493,8 +2493,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:27",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:22:57",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "henkisdabro/wookstar-claude-plugins",
@@ -2502,8 +2503,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:29",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:24:07",
+      "skills_found": 12,
+      "last_offset": 12
     },
     {
       "name": "Bin-Huang/google-analytics-cli",
@@ -2511,8 +2513,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:31",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:24:32",
+      "skills_found": 1,
+      "last_offset": 1
     },
     {
       "name": "Dataslayer-AI/Marketing-skills",
@@ -2520,8 +2523,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:33",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:25:23",
+      "skills_found": 10,
+      "last_offset": 10
     },
     {
       "name": "MorvanZhou/data-driven-product",
@@ -2529,8 +2533,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:36",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:25:48",
+      "skills_found": 1,
+      "last_offset": 1
     },
     {
       "name": "alphaparkinc/genpark-unified-marketing-analyst-skill",
@@ -2538,8 +2543,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:38",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:26:01",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "NestieGuilas/Google-Musurment-controller-controller-Data-Protection-Tearms",
@@ -2547,8 +2553,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:40",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:26:09",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "adswerve/ga4-bigquery-agent-skill",
@@ -2556,8 +2563,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:42",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:26:23",
+      "skills_found": 2,
+      "last_offset": 2
     },
     {
       "name": "usetemi/skills",
@@ -2565,8 +2573,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:44",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:27:35",
+      "skills_found": 8,
+      "last_offset": 8
     },
     {
       "name": "1clickreport/skills",
@@ -2574,8 +2583,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:46",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:28:37",
+      "skills_found": 12,
+      "last_offset": 12
     },
     {
       "name": "reme1982/pgraph-platform",
@@ -2583,8 +2593,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:48",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:30:10",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "Sperax/sperax-skills",
@@ -2592,8 +2603,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:50",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:30:48",
+      "skills_found": 12,
+      "last_offset": 12
     },
     {
       "name": "Zensoro/agent-called-what",
@@ -2610,8 +2622,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:56",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:31:51",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "raunakkathuria/skillify",
@@ -2619,8 +2632,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:15:59",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:32:27",
+      "skills_found": 8,
+      "last_offset": 8
     },
     {
       "name": "smrafiu/AuraTask",
@@ -2628,8 +2642,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:01",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:32:55",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "aryanvaniya231-gif/git",
@@ -2637,7 +2652,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:04",
+      "last_checked": "2026-08-28T10:33:05",
       "skills_found": 0
     },
     {
@@ -2646,8 +2661,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:07",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:33:17",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "MrBridgeHQ/ga4-analyst-claude",
@@ -2655,8 +2671,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:10",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:33:34",
+      "skills_found": 1,
+      "last_offset": 1
     },
     {
       "name": "modelcontextprotocol/servers",
@@ -2664,8 +2681,9 @@
       "type": "github",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:13",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:33:47",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "punkpeye/awesome-mcp-servers",
@@ -2673,8 +2691,9 @@
       "type": "github",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:16",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:33:57",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "googleanalytics/google-analytics-mcp",
@@ -2682,8 +2701,9 @@
       "type": "github",
       "purpose": "mcp",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:19",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:34:15",
+      "skills_found": 0,
+      "last_offset": 0
     },
     {
       "name": "AgriciDaniel/claude-seo",
@@ -2691,8 +2711,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:21",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:34:56",
+      "skills_found": 12,
+      "last_offset": 12
     },
     {
       "name": "growthenginenowoslawski/coldoutboundskills",
@@ -2700,8 +2721,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:24",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:35:52",
+      "skills_found": 12,
+      "last_offset": 12
     },
     {
       "name": "AgriciDaniel/codex-seo",
@@ -2709,8 +2731,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:27",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:38:45",
+      "skills_found": 12,
+      "last_offset": 12
     },
     {
       "name": "gmapsscraper/google-maps-agent-skills",
@@ -2718,8 +2741,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:30",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:39:17",
+      "skills_found": 8,
+      "last_offset": 8
     },
     {
       "name": "mjmirza/app-store-compliance",
@@ -2727,8 +2751,9 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:33",
-      "skills_found": 0
+      "last_checked": "2026-08-28T10:40:24",
+      "skills_found": 1,
+      "last_offset": 1
     },
     {
       "name": "aiagentslibrary/awesome-gemini-spark-skills",
@@ -2736,7 +2761,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:35",
+      "last_checked": "2026-08-28T10:40:33",
       "skills_found": 0
     },
     {
@@ -2745,7 +2770,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": "2026-08-20T09:16:38",
+      "last_checked": "2026-08-28T10:40:43",
       "skills_found": 0
     },
     {
@@ -2817,7 +2842,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": null,
+      "last_checked": "2026-08-28T10:40:51",
       "skills_found": 0
     },
     {
@@ -2826,7 +2851,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": null,
+      "last_checked": "2026-08-28T10:40:59",
       "skills_found": 0
     },
     {
@@ -2835,7 +2860,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": null,
+      "last_checked": "2026-08-28T10:41:03",
       "skills_found": 0
     },
     {
@@ -2844,7 +2869,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": null,
+      "last_checked": "2026-08-28T10:41:13",
       "skills_found": 0
     },
     {
@@ -2853,7 +2878,7 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": null,
+      "last_checked": "2026-08-28T10:41:28",
       "skills_found": 0
     },
     {
@@ -2862,13 +2887,2210 @@
       "type": "github",
       "purpose": "skills",
       "enabled": true,
-      "last_checked": null,
+      "last_checked": "2026-08-28T10:41:32",
       "skills_found": 0
     },
     {
       "name": "julien.taste/banking-system-copilot-skills",
       "url": "https://gitlab.com/julien.taste/banking-system-copilot-skills",
       "type": "gitlab",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "VoltAgent/awesome-agent-skills",
+      "url": "https://github.com/VoltAgent/awesome-agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "heilcheng/awesome-agent-skills",
+      "url": "https://github.com/heilcheng/awesome-agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "VoltAgent/voltagent",
+      "url": "https://github.com/VoltAgent/voltagent",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "user-attachments/assets",
+      "url": "https://github.com/user-attachments/assets",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "LambdaTest/agent-skills",
+      "url": "https://github.com/LambdaTest/agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "modem-dev/skills",
+      "url": "https://github.com/modem-dev/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "officialzeroxyz/zero-plugins",
+      "url": "https://github.com/officialzeroxyz/zero-plugins",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "angular/skills",
+      "url": "https://github.com/angular/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "trycourier/courier-skills",
+      "url": "https://github.com/trycourier/courier-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "veniceai/skills",
+      "url": "https://github.com/veniceai/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "coreyhaines31/marketingskills",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "realkimbarrett/advertising-skills",
+      "url": "https://github.com/realkimbarrett/advertising-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "deanpeters/Product-Manager-Skills",
+      "url": "https://github.com/deanpeters/Product-Manager-Skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "phuryn/pm-skills",
+      "url": "https://github.com/phuryn/pm-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "makenotion/notion-cookbook",
+      "url": "https://github.com/makenotion/notion-cookbook",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "makenotion/claude-code-notion-plugin",
+      "url": "https://github.com/makenotion/claude-code-notion-plugin",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "resend/resend-skills",
+      "url": "https://github.com/resend/resend-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "redis/agent-skills",
+      "url": "https://github.com/redis/agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "NVIDIA/skills",
+      "url": "https://github.com/NVIDIA/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "google/skills",
+      "url": "https://github.com/google/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "cypress-io/ai-toolkit",
+      "url": "https://github.com/cypress-io/ai-toolkit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "qdrant/skills",
+      "url": "https://github.com/qdrant/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "BrianRWagner/ai-marketing-skills",
+      "url": "https://github.com/BrianRWagner/ai-marketing-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "wshuyi/x-article-publisher-skill",
+      "url": "https://github.com/wshuyi/x-article-publisher-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "CosmoBlk/email-marketing-bible",
+      "url": "https://github.com/CosmoBlk/email-marketing-bible",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "smixs/creative-director-skill",
+      "url": "https://github.com/smixs/creative-director-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Xquik-dev/x-twitter-scraper",
+      "url": "https://github.com/Xquik-dev/x-twitter-scraper",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Xquik-dev/tweetclaw",
+      "url": "https://github.com/Xquik-dev/tweetclaw",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "SHADOWPR0/beautiful_prose",
+      "url": "https://github.com/SHADOWPR0/beautiful_prose",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "blader/humanizer",
+      "url": "https://github.com/blader/humanizer",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "MohamedAbdallah-14/unslop",
+      "url": "https://github.com/MohamedAbdallah-14/unslop",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Eronred/aso-skills",
+      "url": "https://github.com/Eronred/aso-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "degausai/wonda",
+      "url": "https://github.com/degausai/wonda",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "gitroomhq/postiz-agent",
+      "url": "https://github.com/gitroomhq/postiz-agent",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "taisly/agent",
+      "url": "https://github.com/taisly/agent",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "indranilbanerjee/digital-marketing-pro",
+      "url": "https://github.com/indranilbanerjee/digital-marketing-pro",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "infrasity-labs/dev-gtm-claude-skills",
+      "url": "https://github.com/infrasity-labs/dev-gtm-claude-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "nowork-studio/NotFair",
+      "url": "https://github.com/nowork-studio/NotFair",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "aaron-he-zhu/aaron-marketing-skills",
+      "url": "https://github.com/aaron-he-zhu/aaron-marketing-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "gooseworks-ai/goose-skills",
+      "url": "https://github.com/gooseworks-ai/goose-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "sergebulaev/linkedin-skills",
+      "url": "https://github.com/sergebulaev/linkedin-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Vladimir-Human/humanizer-ru",
+      "url": "https://github.com/Vladimir-Human/humanizer-ru",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Bomx/distribb-skill",
+      "url": "https://github.com/Bomx/distribb-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "citlyze/citlyze-skills",
+      "url": "https://github.com/citlyze/citlyze-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "AIDevGTM/gtm-cofounder",
+      "url": "https://github.com/AIDevGTM/gtm-cofounder",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "mailtrap/mailtrap-skills",
+      "url": "https://github.com/mailtrap/mailtrap-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "YannisKiefer/dark-psychology-skills",
+      "url": "https://github.com/YannisKiefer/dark-psychology-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "SupercmoHQ/superCMO-skills",
+      "url": "https://github.com/SupercmoHQ/superCMO-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "sandbaseai/sandbase-skills",
+      "url": "https://github.com/sandbaseai/sandbase-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "PSPDFKit-labs/nutrient-agent-skill",
+      "url": "https://github.com/PSPDFKit-labs/nutrient-agent-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "op7418/NanoBanana-PPT-Skills",
+      "url": "https://github.com/op7418/NanoBanana-PPT-Skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "zarazhangrui/frontend-slides",
+      "url": "https://github.com/zarazhangrui/frontend-slides",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "gokapso/agent-skills",
+      "url": "https://github.com/gokapso/agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "PleasePrompto/notebooklm-skill",
+      "url": "https://github.com/PleasePrompto/notebooklm-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "obra/superpowers-lab",
+      "url": "https://github.com/obra/superpowers-lab",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "op7418/Youtube-clipper-skill",
+      "url": "https://github.com/op7418/Youtube-clipper-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "ognjengt/founder-skills",
+      "url": "https://github.com/ognjengt/founder-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "EveryInc/charlie-cfo-skill",
+      "url": "https://github.com/EveryInc/charlie-cfo-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "openaccountants/openaccountants",
+      "url": "https://github.com/openaccountants/openaccountants",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "wrsmith108/linear-claude-skill",
+      "url": "https://github.com/wrsmith108/linear-claude-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "hanfang/claude-memory-skill",
+      "url": "https://github.com/hanfang/claude-memory-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "kreuzberg-dev/kreuzberg",
+      "url": "https://github.com/kreuzberg-dev/kreuzberg",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Paramchoudhary/ResumeSkills",
+      "url": "https://github.com/Paramchoudhary/ResumeSkills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "RoundTable02/tutor-skills",
+      "url": "https://github.com/RoundTable02/tutor-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "NeoLabHQ/context-engineering-kit",
+      "url": "https://github.com/NeoLabHQ/context-engineering-kit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "ReScienceLab/opc-skills",
+      "url": "https://github.com/ReScienceLab/opc-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "SeanZoR/claude-speed-reader",
+      "url": "https://github.com/SeanZoR/claude-speed-reader",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Charlie85270/Dorothy",
+      "url": "https://github.com/Charlie85270/Dorothy",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Digidai/product-manager-skills",
+      "url": "https://github.com/Digidai/product-manager-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "deusyu/translate-book",
+      "url": "https://github.com/deusyu/translate-book",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "mvanhorn/last30days-skill",
+      "url": "https://github.com/mvanhorn/last30days-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "santifer/career-ops",
+      "url": "https://github.com/santifer/career-ops",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Linked-API/linkedin-skills",
+      "url": "https://github.com/Linked-API/linkedin-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "pattern-ai-labs/agentcall",
+      "url": "https://github.com/pattern-ai-labs/agentcall",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Sendmux/skills",
+      "url": "https://github.com/Sendmux/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "tjboudreaux/cc-thinking-skills",
+      "url": "https://github.com/tjboudreaux/cc-thinking-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "JimmySadek/youtube-fetcher-to-markdown",
+      "url": "https://github.com/JimmySadek/youtube-fetcher-to-markdown",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "zapier/zapier-mcp",
+      "url": "https://github.com/zapier/zapier-mcp",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Neeeophytee/finding-unknowns-skills",
+      "url": "https://github.com/Neeeophytee/finding-unknowns-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "kgraph57/mckinsey-style-visualization-skill",
+      "url": "https://github.com/kgraph57/mckinsey-style-visualization-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "hedralab/eskill",
+      "url": "https://github.com/hedralab/eskill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "robzolkos/skill-rails-upgrade",
+      "url": "https://github.com/robzolkos/skill-rails-upgrade",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "antonbabenko/terraform-skill",
+      "url": "https://github.com/antonbabenko/terraform-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "zxkane/aws-skills",
+      "url": "https://github.com/zxkane/aws-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Rootly-AI-Labs/Rootly-MCP-server",
+      "url": "https://github.com/Rootly-AI-Labs/Rootly-MCP-server",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "conorluddy/ios-simulator-skill",
+      "url": "https://github.com/conorluddy/ios-simulator-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "ramzesenok/iOS-Accessibility-Audit-Skill",
+      "url": "https://github.com/ramzesenok/iOS-Accessibility-Audit-Skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "truongduy2611/app-store-preflight-skills",
+      "url": "https://github.com/truongduy2611/app-store-preflight-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "coderabbitai/skills",
+      "url": "https://github.com/coderabbitai/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "sanjay3290/ai-skills",
+      "url": "https://github.com/sanjay3290/ai-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "jthack/ffuf_claude_skill",
+      "url": "https://github.com/jthack/ffuf_claude_skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "lackeyjb/playwright-skill",
+      "url": "https://github.com/lackeyjb/playwright-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "woniu9524/open-web-bridge",
+      "url": "https://github.com/woniu9524/open-web-bridge",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "ibelick/ui-skills",
+      "url": "https://github.com/ibelick/ui-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "muthuishere/hand-drawn-diagrams",
+      "url": "https://github.com/muthuishere/hand-drawn-diagrams",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "ehmo/platform-design-skills",
+      "url": "https://github.com/ehmo/platform-design-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "scarletkc/vexor",
+      "url": "https://github.com/scarletkc/vexor",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "fvadicamo/dev-agent-skills",
+      "url": "https://github.com/fvadicamo/dev-agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "omkamal/pypict-claude-skill",
+      "url": "https://github.com/omkamal/pypict-claude-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "alinaqi/claude-bootstrap",
+      "url": "https://github.com/alinaqi/claude-bootstrap",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "ZhangHanDong/makepad-skills",
+      "url": "https://github.com/ZhangHanDong/makepad-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "massimodeluisa/recursive-decomposition-skill",
+      "url": "https://github.com/massimodeluisa/recursive-decomposition-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "AvdLee/SwiftUI-Agent-Skill",
+      "url": "https://github.com/AvdLee/SwiftUI-Agent-Skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "efremidze/swift-patterns-skill",
+      "url": "https://github.com/efremidze/swift-patterns-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Joannis/claude-skills",
+      "url": "https://github.com/Joannis/claude-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "rudrankriyam/app-store-connect-cli-skills",
+      "url": "https://github.com/rudrankriyam/app-store-connect-cli-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "rameerez/claude-code-startup-skills",
+      "url": "https://github.com/rameerez/claude-code-startup-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "zscole/model-hierarchy-skill",
+      "url": "https://github.com/zscole/model-hierarchy-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "CloudAI-X/threejs-skills",
+      "url": "https://github.com/CloudAI-X/threejs-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Leonxlnx/taste-skill",
+      "url": "https://github.com/Leonxlnx/taste-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "testdino-hq/playwright-skill",
+      "url": "https://github.com/testdino-hq/playwright-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "uucz/moyu",
+      "url": "https://github.com/uucz/moyu",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "mukul975/Anthropic-Cybersecurity-Skills",
+      "url": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "wrsmith108/varlock-claude-skill",
+      "url": "https://github.com/wrsmith108/varlock-claude-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "yusufkaraaslan/Skill_Seekers",
+      "url": "https://github.com/yusufkaraaslan/Skill_Seekers",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "NoizAI/skills",
+      "url": "https://github.com/NoizAI/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Kevin7Qi/codex-collab",
+      "url": "https://github.com/Kevin7Qi/codex-collab",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "ethos-link/rails-conventions",
+      "url": "https://github.com/ethos-link/rails-conventions",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "mcollina/skills",
+      "url": "https://github.com/mcollina/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Lum1104/Understand-Anything",
+      "url": "https://github.com/Lum1104/Understand-Anything",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "hqhq1025/skill-optimizer",
+      "url": "https://github.com/hqhq1025/skill-optimizer",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "foryourhealth111-pixel/Vibe-Skills",
+      "url": "https://github.com/foryourhealth111-pixel/Vibe-Skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "metalbear-co/skills",
+      "url": "https://github.com/metalbear-co/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "dembrandt/dembrandt-skills",
+      "url": "https://github.com/dembrandt/dembrandt-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "GanyuanRan/Aegis",
+      "url": "https://github.com/GanyuanRan/Aegis",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "baskduf/FableCodex",
+      "url": "https://github.com/baskduf/FableCodex",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "csthink/dashmotion",
+      "url": "https://github.com/csthink/dashmotion",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "plasma-ai/fractal",
+      "url": "https://github.com/plasma-ai/fractal",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "reliefeai/browser-relay",
+      "url": "https://github.com/reliefeai/browser-relay",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "squirrelscan/squirrelscan",
+      "url": "https://github.com/squirrelscan/squirrelscan",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Simon-He95/markstream-vue",
+      "url": "https://github.com/Simon-He95/markstream-vue",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "eduardo-sl/go-agent-skills",
+      "url": "https://github.com/eduardo-sl/go-agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "drogers0/gh-image",
+      "url": "https://github.com/drogers0/gh-image",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "browser-act/skills",
+      "url": "https://github.com/browser-act/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "agiwhitelist/auteur",
+      "url": "https://github.com/agiwhitelist/auteur",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "JasonColapietro/suede-creator-skills",
+      "url": "https://github.com/JasonColapietro/suede-creator-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "superdesigndev/superdesign-skill",
+      "url": "https://github.com/superdesigndev/superdesign-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Ryan-yang125/motion-lexicon",
+      "url": "https://github.com/Ryan-yang125/motion-lexicon",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Maksim-Burtsev/simple-man",
+      "url": "https://github.com/Maksim-Burtsev/simple-man",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "aeonfun/aeon",
+      "url": "https://github.com/aeonfun/aeon",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "KhazP/vibe-coding-prompt-template",
+      "url": "https://github.com/KhazP/vibe-coding-prompt-template",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "lindblomstefan/skills-library",
+      "url": "https://github.com/lindblomstefan/skills-library",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "scarletkc/agents",
+      "url": "https://github.com/scarletkc/agents",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "dannwaneri/spec-writer",
+      "url": "https://github.com/dannwaneri/spec-writer",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "k-kolomeitsev/data-structure-protocol",
+      "url": "https://github.com/k-kolomeitsev/data-structure-protocol",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "awrshift/claude-memory-kit",
+      "url": "https://github.com/awrshift/claude-memory-kit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "sametbrr/llm-wiki-manager",
+      "url": "https://github.com/sametbrr/llm-wiki-manager",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "dankofly/perfectify",
+      "url": "https://github.com/dankofly/perfectify",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Panniantong/Agent-Reach",
+      "url": "https://github.com/Panniantong/Agent-Reach",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "zilliztech/mfs",
+      "url": "https://github.com/zilliztech/mfs",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "ohad6k/emulo",
+      "url": "https://github.com/ohad6k/emulo",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Tubo2333/obsidian-knowledge-brain",
+      "url": "https://github.com/Tubo2333/obsidian-knowledge-brain",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "stjbrown/agent-knowledge",
+      "url": "https://github.com/stjbrown/agent-knowledge",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "khendzel/skills-janitor",
+      "url": "https://github.com/khendzel/skills-janitor",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "oliver-zehentleitner/keep-the-why",
+      "url": "https://github.com/oliver-zehentleitner/keep-the-why",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "chrono-meta/forge-harness",
+      "url": "https://github.com/chrono-meta/forge-harness",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "thousandflowers/skillreaper",
+      "url": "https://github.com/thousandflowers/skillreaper",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "orziz/odai",
+      "url": "https://github.com/orziz/odai",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "thedotmack/claude-mem",
+      "url": "https://github.com/thedotmack/claude-mem",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "vshulcz/deja-vu",
+      "url": "https://github.com/vshulcz/deja-vu",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "shouldnotappearcalm/a-share-skill",
+      "url": "https://github.com/shouldnotappearcalm/a-share-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "transloadit/skills",
+      "url": "https://github.com/transloadit/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "honeydew-ai/honeydew-ai-coding-agents-plugins",
+      "url": "https://github.com/honeydew-ai/honeydew-ai-coding-agents-plugins",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "raintree-technology/apple-hig-skills",
+      "url": "https://github.com/raintree-technology/apple-hig-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "K-Dense-AI/claude-scientific-skills",
+      "url": "https://github.com/K-Dense-AI/claude-scientific-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "NotMyself/claude-win11-speckit-update-skill",
+      "url": "https://github.com/NotMyself/claude-win11-speckit-update-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "SHADOWPR0/security-bluebook-builder",
+      "url": "https://github.com/SHADOWPR0/security-bluebook-builder",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "huifer/Claude-Ally-Health",
+      "url": "https://github.com/huifer/Claude-Ally-Health",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "frmoretto/clarity-gate",
+      "url": "https://github.com/frmoretto/clarity-gate",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "wanshuiyin/Auto-claude-code-research-in-sleep",
+      "url": "https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "zechenzhangAGI/AI-research-SKILLs",
+      "url": "https://github.com/zechenzhangAGI/AI-research-SKILLs",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Orchestra-Research/AI-research-SKILLs",
+      "url": "https://github.com/Orchestra-Research/AI-research-SKILLs",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "komal-SkyNET/claude-skill-homeassistant",
+      "url": "https://github.com/komal-SkyNET/claude-skill-homeassistant",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "more-io/claude-apple-bridges",
+      "url": "https://github.com/more-io/claude-apple-bridges",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "hanhuark/mechanical-engineering-research-skill",
+      "url": "https://github.com/hanhuark/mechanical-engineering-research-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "BehiSecc/VibeSec-Skill",
+      "url": "https://github.com/BehiSecc/VibeSec-Skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "lawvable/awesome-legal-skills",
+      "url": "https://github.com/lawvable/awesome-legal-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "zw008/VMware-AIops",
+      "url": "https://github.com/zw008/VMware-AIops",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "video-db/skills",
+      "url": "https://github.com/video-db/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "HeshamFS/materials-simulation-skills",
+      "url": "https://github.com/HeshamFS/materials-simulation-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Ericyoung-183/alpha-insights",
+      "url": "https://github.com/Ericyoung-183/alpha-insights",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "takechanman1228/claude-ecom",
+      "url": "https://github.com/takechanman1228/claude-ecom",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "talkstream/ru-text",
+      "url": "https://github.com/talkstream/ru-text",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "helius-labs/core-ai",
+      "url": "https://github.com/helius-labs/core-ai",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "meodai/skill.color-expert",
+      "url": "https://github.com/meodai/skill.color-expert",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "aklofas/kicad-happy",
+      "url": "https://github.com/aklofas/kicad-happy",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "bitwize-music-studio/claude-ai-music-skills",
+      "url": "https://github.com/bitwize-music-studio/claude-ai-music-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Alisa0808/vibe-creating-skill",
+      "url": "https://github.com/Alisa0808/vibe-creating-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "HUANGCHIHHUNGLeo/claude-real-video",
+      "url": "https://github.com/HUANGCHIHHUNGLeo/claude-real-video",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Optim-Agent/optim-agent",
+      "url": "https://github.com/Optim-Agent/optim-agent",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "Orkas-AI/Orkas-VideoStudio",
+      "url": "https://github.com/Orkas-AI/Orkas-VideoStudio",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "perso-ai/perso-dubbing-plugin",
+      "url": "https://github.com/perso-ai/perso-dubbing-plugin",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "GarethManning/education-agent-skills",
+      "url": "https://github.com/GarethManning/education-agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "ZeroPointRepo/youtube-skills",
+      "url": "https://github.com/ZeroPointRepo/youtube-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "morluto/rea",
+      "url": "https://github.com/morluto/rea",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "apitube/news-api-skills",
+      "url": "https://github.com/apitube/news-api-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "zincio/skills",
+      "url": "https://github.com/zincio/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "swaylq/humanize-chinese",
+      "url": "https://github.com/swaylq/humanize-chinese",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "czlonkowski/n8n-skills",
+      "url": "https://github.com/czlonkowski/n8n-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "snyk/agent-scan",
+      "url": "https://github.com/snyk/agent-scan",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "VoltAgent/awesome-codex-subagents",
+      "url": "https://github.com/VoltAgent/awesome-codex-subagents",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "vercel-labs/skills",
+      "url": "https://github.com/vercel-labs/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "sanity-io/agent-toolkit",
+      "url": "https://github.com/sanity-io/agent-toolkit",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "better-auth/skills",
+      "url": "https://github.com/better-auth/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "chadboyda/agent-gtm-skills",
+      "url": "https://github.com/chadboyda/agent-gtm-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "product-on-purpose/pm-skills",
+      "url": "https://github.com/product-on-purpose/pm-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "garrytan/gstack",
+      "url": "https://github.com/garrytan/gstack",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "grittygrease/safe-encryption-skill",
+      "url": "https://github.com/grittygrease/safe-encryption-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "jthack/threat-hunting-with-sigma-rules-skill",
+      "url": "https://github.com/jthack/threat-hunting-with-sigma-rules-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "getsentry/skills",
+      "url": "https://github.com/getsentry/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "firecrawl/cli",
+      "url": "https://github.com/firecrawl/cli",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "microsoft/agent-skills",
+      "url": "https://github.com/microsoft/agent-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "kybernetwork/kyberswap-skills",
+      "url": "https://github.com/kybernetwork/kyberswap-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "VoltAgent/awesome-design-md",
+      "url": "https://github.com/VoltAgent/awesome-design-md",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "VoltAgent/awesome-openclaw-skills",
+      "url": "https://github.com/VoltAgent/awesome-openclaw-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "dungnotnull/accessibility-wcag-audit-agent-skill",
+      "url": "https://github.com/dungnotnull/accessibility-wcag-audit-agent-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "dungnotnull/web-app-a11y-audit-agent-skill",
+      "url": "https://github.com/dungnotnull/web-app-a11y-audit-agent-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "Yurcek/wcag22-audit",
+      "url": "https://github.com/Yurcek/wcag22-audit",
+      "type": "github",
       "purpose": "skills",
       "enabled": true,
       "last_checked": null,

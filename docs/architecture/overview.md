@@ -46,7 +46,7 @@ flowchart TB
         S2["workflows.json"]
         S3["mcpservers.json"]
         S4["agents.json"]
-        S5["sources.json - 215 tracked, purpose-tagged"]
+        S5["sources.json - 540+ tracked, purpose-tagged"]
     end
 
     A1 -->|MCP stdio| MCP
