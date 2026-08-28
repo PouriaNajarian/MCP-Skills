@@ -12,8 +12,32 @@ repo/docs URLs, install commands).
 
 | Tool | Description |
 |---|---|
-| `get_task_advice(prompt, limit=3)` | **Use first for any new task.** DeepSeek parses the raw prompt (requirement, intent, constraints, focus), preprocesses intent + per-catalog search queries, runs **combined** ranking on all seven catalogs, then post-processes the hits into a plan: `summary`, `recommended {skills[], workflow, mcpserver, agent, docs[], tools[], features[]}`, phased `plan[]`, `steps[]`, `cautions[]`, per-category `references[]`, `how_to_read` (exact MCP calls to fetch details, e.g. `get_skill("...")`) and `combined_ranking` (the precise COMBINED function per catalog, e.g. `get_skills_combined(task)`). Returns the parsed prompt alongside everything else. |
+| `get_task_advice(prompt, limit=3)` | **Use first for any new task.** DeepSeek parses the raw prompt (requirement, intent, constraints, focus), preprocesses intent + per-catalog search queries, runs **combined** ranking on all seven catalogs, then post-processes the hits into a plan: `summary`, `recommended {skills[], workflow, mcpserver, agent, docs[], tools[], features[]}`, phased `plan[]`, `steps[]`, `cautions[]`, per-category `references[]`, `how_to_read` (exact MCP calls to fetch details, e.g. `get_skill("...")`), `combined_ranking` (the precise COMBINED function per catalog, e.g. `get_skills_combined(task)`) and **`report`** (a generalized methodology report - see below). Returns the parsed prompt alongside everything else. |
 | `discover_all(requirement, budget_s, max_new)` | Run the live research pipeline with category-aware GitHub/web queries to grow ALL catalogs at once: skills (written + indexed), MCP servers, AI agents, docs and tools (link-only). Returns a per-category summary. |
+
+### 1b. Generated plan report (`advice.report`)
+
+Every `get_task_advice` result carries `advice.report` - a generalized
+methodology report (professional project-plan style, 19 sections):
+Executive Summary, Goals & Success Criteria, Core Engineering Constraints,
+Target Architecture & Stack, Repository / Monorepo Strategy, Functional Domain
+Decomposition, Data Architecture & Schema, API Methodology, Frontend / UI
+Methodology, Agent-MCP Operating Model, Knowledge / Memory Model, Full
+Development Lifecycle, Testing Strategy, Deployment & Environments,
+Implementation Phases, Master Backlog / TODOs, Definition of Done, Risks &
+Mitigations, First Execution Checklist.
+
+Each section has:
+
+- `content` - task-specific, LLM-written (falls back to advice-derived text)
+- `functions` - the exact MCP calls for that section, computed in code:
+  `get_{catalog}_combined(task)` for the section's catalogs + the item readers
+  for its top hits (`get_skill("...")`, `get_workflow("...")`,
+  `get_mcp_server("...")`, `get_agent("...")`, ...)
+- `hits` - the actual combined-ranked results already run for this advice
+
+The agent can therefore execute the report section by section: read the
+content, then call the listed functions instead of re-ranking.
 
 ## 2. Catalog tool families (7 x 5 = 35 tools)
 

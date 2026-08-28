@@ -953,6 +953,7 @@ def _rank_kind_llm(
         '{"name": "...", "reason": "..."} - use EXACT names from the catalog. '
         "ONLY the JSON array, no markdown."
     )
+    content = ""
     try:
         data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=4000)
         content = data["choices"][0]["message"].get("content", "")
@@ -2537,6 +2538,149 @@ def get_related_docs(task: str, *, limit: int = 5) -> list[dict[str, Any]]:
     return _rank_kind_combined("docs", task, limit)
 
 
+# ---------------------------------------------------------------------------
+# Generalized plan report (attached to every get_task_advice result)
+# ---------------------------------------------------------------------------
+
+_SECTION_SPECS: list[tuple[str, str, list[str]]] = [
+    ("executive_summary", "Executive Summary", ["skills", "workflows"]),
+    ("goals", "Goals & Success Criteria", ["features", "workflows"]),
+    ("constraints", "Core Engineering Constraints", ["skills", "docs"]),
+    ("architecture", "Target Architecture & Stack", ["mcpservers", "agents", "skills"]),
+    ("repo", "Repository / Monorepo Strategy", ["workflows", "docs"]),
+    ("domains", "Functional Domain Decomposition", ["features", "skills"]),
+    ("data", "Data Architecture & Schema", ["skills", "docs"]),
+    ("api", "API Methodology", ["skills"]),
+    ("frontend", "Frontend / UI Methodology", ["skills"]),
+    ("agent_model", "Agent-MCP Operating Model", ["agents", "mcpservers"]),
+    ("knowledge", "Knowledge / Memory Model", ["tools", "skills"]),
+    ("lifecycle", "Full Development Lifecycle", ["workflows"]),
+    ("testing", "Testing Strategy", ["skills", "tools"]),
+    ("deployment", "Deployment & Environments", ["skills", "mcpservers"]),
+    ("phases", "Implementation Phases", ["workflows"]),
+    ("backlog", "Master Backlog / TODOs", ["workflows"]),
+    ("done", "Definition of Done", ["workflows", "skills"]),
+    ("risks", "Risks & Mitigations", ["skills"]),
+    ("checklist", "First Execution Checklist", ["workflows", "skills"]),
+]
+
+_ITEM_READERS = {
+    "skills": lambda name: f'get_skill("{name}")',
+    "workflows": lambda name: f'get_workflow("{name}")',
+    "mcpservers": lambda name: f'get_mcp_server("{name}")',
+    "agents": lambda name: f'get_agent("{name}")',
+    "docs": lambda name: f'get_related_docs("{name}")',
+    "tools": lambda name: f'get_tools_combined("{name}")',
+    "features": lambda name: f'get_features_combined("{name}")',
+}
+
+
+def _build_plan_report(
+    requirement: str, categories: dict[str, list[dict[str, Any]]], advice: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Generalized methodology report (professional project-plan style).
+
+    Every section carries:
+    - content: task-specific, LLM-written (falls back to advice-derived text)
+    - functions: the exact MCP calls the agent should make in that section,
+      computed in code (get_*_combined for the section's catalogs + the item
+      readers for its top hits)
+    - hits: the actual combined-ranking results already run for this advice
+    """
+    sections: dict[str, str] = {}
+    try:
+        compact = {k: [i["name"] for i in items[:3]] for k, items in categories.items()}
+        prompt = (
+            "You write a generalized engineering methodology report for an AI "
+            "coding agent, modeled after a professional project plan.\n"
+            "REQUIREMENT: " + requirement + "\n"
+            "TOP CATALOG HITS (already combined-ranked): "
+            + json.dumps(compact, ensure_ascii=False) + "\n"
+            "ADVICE SUMMARY: " + str(advice.get("summary") or "") + "\n"
+            "PLAN PHASES: " + json.dumps(advice.get("plan") or [], ensure_ascii=False) + "\n"
+            "STEPS: " + json.dumps(advice.get("steps") or [], ensure_ascii=False) + "\n"
+            "CAUTIONS: " + json.dumps(advice.get("cautions") or [], ensure_ascii=False) + "\n\n"
+            "For EACH section below write 1-4 concise, imperative sentences "
+            "specific to this task (name the concrete stack/services/domains "
+            "from the hits; no generic filler). "
+            'Return ONLY JSON: {"sections": [{"id": "<id>", "content": "<text>"}, ...]} '
+            "in the given order. IDs: "
+            + ", ".join(sid for sid, _, _ in _SECTION_SPECS) + "."
+        )
+        data = _chat_completions(
+            [{"role": "user", "content": prompt}], timeout=50, max_tokens=4000
+        )
+        obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
+        for sec in obj.get("sections") or []:
+            if isinstance(sec, dict) and sec.get("id") and sec.get("content"):
+                sections[str(sec["id"])] = str(sec["content"])[:900]
+    except Exception as exc:  # noqa: BLE001
+        print(f"plan report LLM failed ({exc}); using advice-derived content", file=sys.stderr)
+
+    def _fallback_content(kinds: list[str]) -> str:
+        parts = []
+        for k in kinds:
+            names = [i["name"] for i in (categories.get(k) or [])[:3]]
+            if names:
+                parts.append(f"Use the top-ranked {k}: {', '.join(names)}.")
+        if not parts:
+            parts.append("See the advice plan and steps for the concrete actions.")
+        return " ".join(parts)
+
+    plan_phases = " ".join(
+        f"{ph.get('phase') or ''}: {'; '.join(ph.get('actions') or [])}"
+        for ph in (advice.get("plan") or [])
+    )
+    step_text = " ".join(advice.get("steps") or [])
+    caution_text = " ".join(advice.get("cautions") or [])
+    defaults = {
+        "executive_summary": advice.get("summary") or requirement,
+        "goals": _fallback_content(["features", "workflows"]),
+        "constraints": caution_text or _fallback_content(["skills", "docs"]),
+        "architecture": _fallback_content(["mcpservers", "agents", "skills"]),
+        "repo": _fallback_content(["workflows", "docs"]),
+        "domains": _fallback_content(["features", "skills"]),
+        "data": _fallback_content(["skills", "docs"]),
+        "api": _fallback_content(["skills"]),
+        "frontend": _fallback_content(["skills"]),
+        "agent_model": _fallback_content(["agents", "mcpservers"]),
+        "knowledge": _fallback_content(["tools", "skills"]),
+        "lifecycle": step_text or _fallback_content(["workflows"]),
+        "testing": _fallback_content(["skills", "tools"]),
+        "deployment": _fallback_content(["skills", "mcpservers"]),
+        "phases": plan_phases or _fallback_content(["workflows"]),
+        "backlog": step_text or _fallback_content(["workflows"]),
+        "done": "Implement, verify locally (lint/typecheck/tests), deploy a preview, "
+        "smoke-test the deployed version, then record evidence before declaring done.",
+        "risks": caution_text or _fallback_content(["skills"]),
+        "checklist": step_text or _fallback_content(["workflows", "skills"]),
+    }
+
+    report: list[dict[str, Any]] = []
+    for sid, title, kinds in _SECTION_SPECS:
+        content = sections.get(sid) or defaults.get(sid) or _fallback_content(kinds)
+        fns: list[str] = []
+        hits: list[dict[str, str]] = []
+        for k in kinds:
+            fns.append(f"get_{k}_combined(task)")
+            for item in (categories.get(k) or [])[:2]:
+                name = item["name"]
+                hits.append({"catalog": k, "name": name})
+                fns.append(_ITEM_READERS[k](name))
+        if not fns:
+            fns.append("get_help('workflow')")
+        report.append(
+            {
+                "id": sid,
+                "title": title,
+                "content": content,
+                "functions": fns,
+                "hits": hits,
+            }
+        )
+    return report
+
+
 @mcp.tool()
 def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> dict[str, Any]:
     """Turn ANY user prompt into full-catalog advice (one-call advisor).
@@ -2554,6 +2698,12 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
     To refine ONE catalog after the advice, use its get_*_combined variant
     (e.g. get_skills_combined, get_workflows_combined) - the best default per
     catalog.
+
+    The reply also carries advice.report: a generalized methodology report
+    (~19 sections, professional project-plan style). Every section lists the
+    exact MCP functions to call (get_*_combined per catalog + item readers
+    for the top hits) and the actual combined-ranked hits for that section -
+    so the agent can act section by section without re-ranking.
     """
     prompt = (prompt or "").strip()
     if not prompt:
@@ -2674,9 +2824,11 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
         "tools": "get_tools_combined(task)",
         "features": "get_features_combined(task)",
     }
+    advice["report"] = _build_plan_report(requirement, categories, advice)
     emit_event(
         "task_advice", prompt=prompt[:80], requirement=requirement[:80],
         intent=intent_obj.get("intent", "")[:80],
+        report_sections=len(advice["report"]),
         **{f"{k}_hits": len(v) for k, v in categories.items()},
     )
     return {

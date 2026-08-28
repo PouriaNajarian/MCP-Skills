@@ -545,7 +545,7 @@ def mcp_info():
             "advice": {
                 "tool": "get_task_advice",
                 "tagline": "START HERE for every new task. ONE call turns any raw prompt into ranked recommendations from ALL 7 catalogs plus a ready-to-execute plan, with the exact follow-up calls to fetch full details.",
-                "returns": "parsed prompt (requirement, intent, constraints, focus) + categories (7 catalogs, combined-ranked) + advice {summary, recommended, plan phases, steps, cautions} + references (skill paths, docs/tool URLs, install commands) + how_to_read (exact MCP calls) + combined_ranking (the COMBINED function per catalog) + recommended_workflow (steps + md_path).",
+                "returns": "parsed prompt (requirement, intent, constraints, focus) + categories (7 catalogs, combined-ranked) + advice {summary, recommended, plan phases, steps, cautions} + references (skill paths, docs/tool URLs, install commands) + how_to_read (exact MCP calls) + combined_ranking (the COMBINED function per catalog) + report (generalized methodology report: ~19 sections, each with its MCP functions + actual catalog hits) + recommended_workflow (steps + md_path).",
                 "combined_functions": [
                     ("skills", "get_skills_combined(task)"),
                     ("workflows", "get_workflows_combined(task)"),
@@ -557,6 +557,7 @@ def mcp_info():
                 ],
                 "follow_up": [
                     'advice.combined_ranking -> the precise COMBINED function per catalog: get_skills_combined(task), get_workflows_combined(task), get_mcpservers_combined(task), get_agents_combined(task), get_docs_combined(task), get_tools_combined(task), get_features_combined(task)',
+                    'advice.report -> the generated plan: every section (Executive Summary, Architecture, Data, API, Frontend, Testing, Deployment, Phases, Backlog, ...) lists the exact MCP functions to call and the actual combined-ranked hits',
                     'advice.how_to_read -> get_skill("name") / get_workflow("name") / get_mcp_server("name") / get_agent("name") to read the FULL instructions of a chosen item',
                     'advice.references -> skill file paths, docs/tool URLs and install commands',
                     'advice.plan + steps + cautions -> implement phase by phase (Setup -> Implement -> Verify)',

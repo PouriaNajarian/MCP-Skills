@@ -229,3 +229,19 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   vector/batch/llm variants moved to a speed/scope step. Added a global
   Cache-Control: no-store after_request header so browsers never show stale
   MCP tab content.
+
+### Session 10 highlights
+- Generalized plan report in get_task_advice: advice.report now carries a
+  19-section methodology report (Executive Summary, Goals, Constraints,
+  Architecture, Repo, Domains, Data, API, Frontend, Agent-MCP model,
+  Knowledge, Lifecycle, Testing, Deployment, Phases, Backlog, DoD, Risks,
+  Checklist) modeled after a professional project plan. Section content is
+  LLM-written per task (fallback: advice-derived text); per-section functions
+  are computed in code (_SECTION_SPECS mapping -> get_*_combined(task) +
+  item readers like get_skill/get_workflow/get_mcp_server/get_agent for the
+  top hits) and hits embed the actual combined-ranked results already run.
+  Verified end-to-end (real advice call, 112s, 19/19 sections with content +
+  functions + hits). Dashboard advice results render the report as an
+  accordion (content + top hits + callable functions). Fixed pre-existing
+  _rank_kind_llm retry bug ('content' unbound when the first LLM call
+  raised -> docs ranking silently degraded to vector-only).

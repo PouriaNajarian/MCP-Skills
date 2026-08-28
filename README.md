@@ -46,8 +46,10 @@ flowchart LR
   post-processes into a concrete plan: summary, recommended items, phased
   **plan**, ordered steps, cautions, **references** (skill file paths, repo/
   docs URLs, install commands), **how_to_read** (exact MCP calls to fetch
-  full details) and **combined_ranking** (the precise COMBINED function per
-  catalog, e.g. `get_skills_combined(task)`).
+  full details), **combined_ranking** (the precise COMBINED function per
+  catalog, e.g. `get_skills_combined(task)`) and **report** (a generalized
+  19-section methodology report where every section lists the MCP functions
+  to call and the actual combined-ranked hits).
 - **Live research on every request**: DeepSeek enriches the task, searches
   GitHub + GitLab + DuckDuckGo, converts web pages into standard skills,
   auto-detects MCP servers & AI agents, dedupes, writes, syncs, indexes -

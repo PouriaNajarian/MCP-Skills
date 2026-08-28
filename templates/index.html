@@ -1307,6 +1307,19 @@ function renderAdvice(container, r) {
     const pairs = Object.entries(adv.combined_ranking).map(([, f]) => `<code>${esc(f)}</code>`).join(" · ");
     html += `<div style="margin-top:6px;padding:8px 10px;border:1px solid rgba(146,110,255,.4);border-radius:8px;background:rgba(146,110,255,.06);font-size:12px"><b style="color:var(--violet)">Re-rank any catalog (combined = best default):</b><br>${pairs}</div>`;
   }
+  if (adv.report && Array.isArray(adv.report) && adv.report.length) {
+    html += `<h3 style="margin:16px 0 6px;font-size:14px;color:var(--violet)">Generated plan report (${adv.report.length} sections)</h3>`;
+    for (const sec of adv.report) {
+      const hits = (sec.hits || []).map(h => `<span class="tag vector" style="background:rgba(146,110,255,.12);color:var(--violet)">${esc(h.name)}</span>`).join(" ");
+      const fns = (sec.functions || []).map(f => `<code style="font-size:10.5px">${esc(f)}</code>`).join(" · ");
+      html += `<details style="margin:4px 0;border:1px solid rgba(146,110,255,.35);border-radius:8px;padding:8px 10px;background:rgba(146,110,255,.05)">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--violet)">${esc(sec.title)}</summary>
+        <div style="font-size:12px;margin-top:6px;color:var(--muted);line-height:1.6">${esc(sec.content || "")}</div>
+        ${hits ? `<div style="margin-top:6px;font-size:11px;color:var(--muted)">top hits: ${hits}</div>` : ""}
+        ${fns ? `<div style="margin-top:4px;font-size:11px;color:var(--muted)">call: ${fns}</div>` : ""}
+      </details>`;
+    }
+  }
   const pickLine = [];
   if ((rec.skills || []).length) pickLine.push("skills: " + rec.skills.map(esc).join(", "));
   if (rec.workflow) pickLine.push("workflow: <b>" + esc(rec.workflow) + "</b>");

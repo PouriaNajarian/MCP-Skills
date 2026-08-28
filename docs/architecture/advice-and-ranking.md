@@ -105,6 +105,14 @@ Design notes:
   tools -> `get_tools_combined(task)`, features ->
   `get_features_combined(task)`) - the best default when the agent needs
   fresh candidates in a single catalog.
+- **report (generalized plan)**: `_build_plan_report` attaches a 19-section
+  methodology report (Executive Summary ... First Execution Checklist). Section
+  content is LLM-written per task (falls back to advice-derived text); the
+  `functions` per section are computed in CODE from a fixed section->catalog
+  mapping (`get_*_combined(task)` + item readers for the top hits), and `hits`
+  embeds the actual combined-ranked results already run for this advice. The
+  agent executes the report section by section by calling the listed
+  functions.
 - JSON parsing is fence- and trailing-comma tolerant (`_parse_json_object`).
 - `emit_event("task_advice", ...)` feeds the dashboard Live Log.
 
