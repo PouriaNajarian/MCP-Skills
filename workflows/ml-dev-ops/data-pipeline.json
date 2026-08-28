@@ -1,0 +1,19 @@
+{
+  "name": "data-pipeline",
+  "description": "Data pipeline development: ingestion, cleaning, feature engineering, validation, documentation",
+  "phases": {
+    "Lead": [
+      { "agent": "data-lead", "tier": "Senior", "file": ".devin/agents/senior/data-lead.md", "task": "Define the data pipeline architecture, quality standards, and implementation plan for {target}.", "output": "reports/data-pipeline/{date}_{target}_pipeline-architecture.md" }
+    ],
+    "Parallel": [
+      { "agent": "data-engineer", "tier": "Mid", "file": ".devin/agents/mid/data-engineer.md", "task": "Implement data ingestion, cleaning, and preprocessing pipeline with DVC for {target}.", "output": "reports/data-pipeline/{date}_{target}_pipeline-implementation.md" },
+      { "agent": "feature-engineer", "tier": "Mid", "file": ".devin/agents/mid/feature-engineer.md", "task": "Design and implement feature engineering and selection pipeline for {target}.", "output": "reports/data-pipeline/{date}_{target}_feature-engineering.md" }
+    ],
+    "Validate": [
+      { "agent": "code-reviewer", "tier": "Mid", "file": ".devin/agents/mid/code-reviewer.md", "task": "Review all pipeline implementations in reports/data-pipeline/{date}_{target}_*.md for correctness, reproducibility, and data leakage prevention.", "output": "reports/data-pipeline/{date}_{target}_code-review.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Compile the data pipeline outputs into final documentation including data dictionary, pipeline diagram, and quality report.", "output": "reports/data-pipeline/{date}_{target}_final-report.md" }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "bug-fix",
+  "description": "Root cause analysis and bug fix with verification",
+  "phases": {
+    "Lead": [
+      { "agent": "tech-lead", "tier": "Senior", "file": ".devin/agents/senior/tech-lead.md", "task": "Perform root cause analysis for the bug in {target} and define the fix plan.", "output": "reports/bug-fix/{date}_{target}_root-cause.md" }
+    ],
+    "Parallel": [
+      { "agent": "frontend-dev", "tier": "Mid", "file": ".devin/agents/mid/frontend-dev.md", "task": "Implement the frontend fix for the bug in {target}.", "output": "reports/bug-fix/{date}_{target}_frontend-fix.md" },
+      { "agent": "backend-dev", "tier": "Mid", "file": ".devin/agents/mid/backend-dev.md", "task": "Implement the backend fix for the bug in {target}.", "output": "reports/bug-fix/{date}_{target}_backend-fix.md" },
+      { "agent": "test-engineer", "tier": "Mid", "file": ".devin/agents/mid/test-engineer.md", "task": "Create regression tests for the bug in {target}.", "output": "reports/bug-fix/{date}_{target}_regression-tests.md" }
+    ],
+    "Validate": [
+      { "agent": "qa-lead", "tier": "Senior", "file": ".devin/agents/senior/qa-lead.md", "task": "Verify the bug fix in reports/bug-fix/{date}_{target}_*.md and confirm the bug is resolved.", "output": "reports/bug-fix/{date}_{target}_verification.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Compile bug fix report with root cause, fix description, and regression test summary for {target}.", "output": "reports/bug-fix/{date}_{target}_final-report.md" }
+    ]
+  }
+}

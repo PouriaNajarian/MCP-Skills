@@ -1,0 +1,22 @@
+{
+  "name": "reverse-engineering",
+  "description": "Authorized reverse engineering research",
+  "phases": {
+    "Lead": [
+      { "agent": "research-lead", "tier": "Senior", "file": ".devin/agents/senior/research-lead.md", "task": "Define the authorized research scope and plan.", "output": "reports/reverse-engineering/{date}_{target}_research-plan.md" }
+    ],
+    "Parallel": [
+      { "agent": "binary-analysis", "tier": "Mid", "file": ".devin/agents/mid/binary-analysis.md", "task": "Analyze the supplied authorized binary or firmware.", "output": "reports/reverse-engineering/{date}_{target}_binary-analysis.md" },
+      { "agent": "protocol-analysis", "tier": "Mid", "file": ".devin/agents/mid/protocol-analysis.md", "task": "Analyze authorized protocols and interfaces.", "output": "reports/reverse-engineering/{date}_{target}_protocol-analysis.md" },
+      { "agent": "application-analysis", "tier": "Mid", "file": ".devin/agents/mid/application-analysis.md", "task": "Analyze authorized application behavior.", "output": "reports/reverse-engineering/{date}_{target}_application-analysis.md" },
+      { "agent": "string-extractor", "tier": "Junior", "file": ".devin/agents/junior/string-extractor.md", "task": "Extract and categorize strings from supplied authorized artifacts.", "output": "reports/reverse-engineering/{date}_{target}_strings-raw.md" },
+      { "agent": "traffic-capturer", "tier": "Junior", "file": ".devin/agents/junior/traffic-capturer.md", "task": "Capture and summarize authorized traffic.", "output": "reports/reverse-engineering/{date}_{target}_traffic-raw.md" }
+    ],
+    "Validate": [
+      { "agent": "validation", "tier": "Mid", "file": ".devin/agents/mid/validation.md", "task": "Validate findings in reports/reverse-engineering/{date}_{target}_*.md.", "output": "reports/reverse-engineering/{date}_{target}_validated-findings.md" }
+    ],
+    "Report": [
+      { "agent": "reporting", "tier": "Mid", "file": ".devin/agents/mid/reporting.md", "task": "Compile the research outputs into a final report.", "output": "reports/reverse-engineering/{date}_{target}_final-report.md" }
+    ]
+  }
+}

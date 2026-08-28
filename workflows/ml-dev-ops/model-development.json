@@ -1,0 +1,21 @@
+{
+  "name": "model-development",
+  "description": "End-to-end model development: architecture, parallel development, evaluation, deployment, documentation",
+  "phases": {
+    "Lead": [
+      { "agent": "ml-lead", "tier": "Senior", "file": ".devin/agents/senior/ml-lead.md", "task": "Define the model architecture, training strategy, and implementation plan for {target}.", "output": "reports/model-development/{date}_{target}_architecture-plan.md" }
+    ],
+    "Parallel": [
+      { "agent": "ml-engineer", "tier": "Mid", "file": ".devin/agents/mid/ml-engineer.md", "task": "Implement the model architecture, training loop, and experiment tracking for {target}.", "output": "reports/model-development/{date}_{target}_model-implementation.md" },
+      { "agent": "data-engineer", "tier": "Mid", "file": ".devin/agents/mid/data-engineer.md", "task": "Implement data loading, preprocessing, and validation pipeline for {target}.", "output": "reports/model-development/{date}_{target}_data-pipeline.md" },
+      { "agent": "feature-engineer", "tier": "Mid", "file": ".devin/agents/mid/feature-engineer.md", "task": "Design and implement feature engineering pipeline for {target}.", "output": "reports/model-development/{date}_{target}_feature-engineering.md" },
+      { "agent": "model-evaluator", "tier": "Mid", "file": ".devin/agents/mid/model-evaluator.md", "task": "Design and implement evaluation protocol, metrics, and test harness for {target}.", "output": "reports/model-development/{date}_{target}_evaluation-protocol.md" }
+    ],
+    "Validate": [
+      { "agent": "code-reviewer", "tier": "Mid", "file": ".devin/agents/mid/code-reviewer.md", "task": "Review all implementations in reports/model-development/{date}_{target}_*.md for correctness, reproducibility, and quality.", "output": "reports/model-development/{date}_{target}_code-review.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Compile the model development outputs into final documentation including model card, training guide, and evaluation report.", "output": "reports/model-development/{date}_{target}_final-report.md" }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "mcp-skills": {
+      "command": "python",
+      "args": ["D:\\Projects\\MCP Skills\\mcp_skills_server.py"],
+      "env": {}
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest", "--browser", "chromium"],
+      "env": {}
+    },
+    "winremote": {
+      "command": "python",
+      "args": ["-m", "winremote_mcp"],
+      "env": {}
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "D:\\Projects", "D:\\Users"],
+      "env": {}
+    }
+  }
+}

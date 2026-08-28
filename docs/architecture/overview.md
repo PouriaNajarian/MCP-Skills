@@ -2,9 +2,10 @@
 
 The MCP Skills system is a **skill-discovery platform**: any AI agent (opencode,
 Claude Code, Cascade/Devin, Cursor, ...) asks it "what should I use for my
-task?" and receives ranked, justified answers across **six catalogs** (skills,
-workflows, MCP servers, agents, docs, tools) backed by a live research pipeline and a local
-vector index - or one `get_full_advice()` call for full-catalog guidance.
+task?" and receives ranked, justified answers across **seven catalogs** (skills,
+workflows, MCP servers, agents, docs, tools, features) backed by a live
+research pipeline and a local vector index - or one `get_task_advice()` call
+for full-catalog guidance.
 
 ```mermaid
 flowchart TB
@@ -15,8 +16,8 @@ flowchart TB
         A4["Cursor / Cline"]
     end
 
-    subgraph MCP["mcp-skills server (FastMCP, 62 tools)"]
-        T1["get_full_advice / get_task_advice / get_*_combined"]
+    subgraph MCP["mcp-skills server (FastMCP, 63 tools)"]
+        T1["get_task_advice / get_*_combined"]
         T2["get_{kind}_{vector,llm,combined,for_task,batch}"]
         T3["search_mcp_servers / search_agents / create_workflow"]
         T4["sync_* / add_* / get_help / status"]
@@ -27,6 +28,9 @@ flowchart TB
         C2[(workflows)]
         C3[(mcpservers)]
         C4[(agents)]
+        C5[(docs)]
+        C6[(tools)]
+        C7[(features)]
     end
 
     subgraph Research["Research pipeline (discover.py)"]
@@ -68,7 +72,7 @@ flowchart TB
 
 | Component | File(s) | Role |
 |---|---|---|
-| MCP server | `mcp_skills_server.py` | 62 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking, full-catalog advice |
+| MCP server | `mcp_skills_server.py` | 63 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking, full-catalog advice |
 | Research pipeline | `discover.py` | on-demand + daily discovery, multi-backend web search, purpose-aware source tracking |
 | Dashboard | `dashboard.py`, `templates/index.html` | web UI + REST API + SSE event stream |
 | Catalogs | `skills/`, `workflows.json`, `mcpservers.json`, `agents.json`, `docs.json`, `tools.json`, `features.json` | the seven indexed catalogs |
@@ -84,13 +88,13 @@ sequenceDiagram
     participant Vector as chroma + BM25
     participant LLM as DeepSeek API
 
-    Agent->>Server: get_*_combined(task) / get_full_advice(requirement)
+    Agent->>Server: get_*_combined(task) / get_task_advice(prompt)
     Server->>Research: research_task(task)  [on-demand, cooldown-gated]
     Research->>Research: search GitHub/GitLab/DDG, convert pages, auto-add MCP/agents
     Research->>Vector: write new skills + sync index
     Server->>Vector: vector candidates (top pool, with scores)
     Server->>LLM: inject candidates + catalog (corrective / advice prompts)
-    LLM-->>Server: validation + final picks + reasons / full advice plan
+    LLM-->>Server: validation + final picks + reasons / task advice plan
     Server-->>Agent: ranked items (engines, fallback, llm_reason) or advice
 ```
 
@@ -105,9 +109,11 @@ sequenceDiagram
 - **Corrective combined**: the LLM validates vector hits and adds its own
   catalog picks - vector is a *proposal*, the LLM is the *judge*. LLM paths
   fall back to vector results instead of returning empty.
-- **Full-catalog advice**: `get_full_advice` = LLM preprocess (intent + 4
-  search intents) -> combined ranking x4 -> LLM postprocess (summary,
-  recommended combo, steps, cautions).
+- **Full-catalog advice**: `get_task_advice` = LLM prompt parse -> LLM
+  preprocess (intent + 7 per-catalog search intents) -> combined ranking x7 ->
+  LLM postprocess (summary, recommended combo, steps, cautions) -> final
+  review pass, with per-category `references` and `how_to_read` (exact MCP
+  calls) attached to the result.
 - **Thread safety**: one shared chroma client, `_collection_lock` around sync
   and search, per-kind sync tools (`sync_workflows`, `sync_mcpservers`,
   `sync_agents`) mirroring `sync_skills`; the dashboard exposes

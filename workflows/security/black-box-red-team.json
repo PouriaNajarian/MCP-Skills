@@ -1,0 +1,22 @@
+{
+  "name": "black-box-red-team",
+  "description": "Authorized black-box red team engagement",
+  "phases": {
+    "Lead": [
+      { "agent": "red-team-lead", "tier": "Senior", "file": ".devin/agents/senior/red-team-lead.md", "task": "Define the authorized red-team engagement plan.", "output": "reports/black-box-red-team/{date}_{target}_engagement-plan.md" }
+    ],
+    "Parallel": [
+      { "agent": "osint", "tier": "Mid", "file": ".devin/agents/mid/osint.md", "task": "Gather authorized open-source intelligence.", "output": "reports/black-box-red-team/{date}_{target}_osint.md" },
+      { "agent": "infrastructure-recon", "tier": "Mid", "file": ".devin/agents/mid/infrastructure-recon.md", "task": "Perform authorized infrastructure reconnaissance.", "output": "reports/black-box-red-team/{date}_{target}_infrastructure-recon.md" },
+      { "agent": "web-surface", "tier": "Mid", "file": ".devin/agents/mid/web-surface.md", "task": "Map the authorized web attack surface.", "output": "reports/black-box-red-team/{date}_{target}_web-surface.md" },
+      { "agent": "subdomain-enumerator", "tier": "Junior", "file": ".devin/agents/junior/subdomain-enumerator.md", "task": "Enumerate authorized subdomains.", "output": "reports/black-box-red-team/{date}_{target}_subdomains-raw.md" },
+      { "agent": "service-scanner", "tier": "Junior", "file": ".devin/agents/junior/service-scanner.md", "task": "Perform authorized service enumeration.", "output": "reports/black-box-red-team/{date}_{target}_services-raw.md" }
+    ],
+    "Validate": [
+      { "agent": "attack-planning", "tier": "Mid", "file": ".devin/agents/mid/attack-planning.md", "task": "Correlate reconnaissance outputs into authorized attack hypotheses.", "output": "reports/black-box-red-team/{date}_{target}_attack-plan.md" }
+    ],
+    "Report": [
+      { "agent": "reporting", "tier": "Mid", "file": ".devin/agents/mid/reporting.md", "task": "Compile findings into the final red-team report.", "output": "reports/black-box-red-team/{date}_{target}_final-report.md" }
+    ]
+  }
+}

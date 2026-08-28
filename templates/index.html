@@ -171,7 +171,7 @@
             <option value="tools">Tools</option>
             <option value="features">Features</option>
             <option value="all">All catalogs</option>
-            <option value="advice">Full advice (all + guidance)</option>
+            <option value="advice">Task advice (prompt → full guidance)</option>
           </select>
         </div>
         <div style="flex:0 0 230px" id="ovModeBox"><label style="margin:0 0 4px">Ranking</label>
@@ -561,7 +561,7 @@
           <code>staking</code>; IT teams follow COBIT/ITIL practices like <code>incident-management</code> and
           <code>change-management</code>.<br>
           <b style="color:var(--text)">How agents use it:</b> every feature is ranked like any other catalog - MCP tools
-          <code>get_features_vector / _llm / _combined / _for_task / _batch</code>, and <code>get_full_advice</code> returns a
+          <code>get_features_vector / _llm / _combined / _for_task / _batch</code>, and <code>get_task_advice</code> returns a
           Features category with what to include in your build.<br>
           <b style="color:var(--text)">Curating:</b> add your own features with the panel below (name, category, description,
           optional source/docs URL, keywords). Missing an industry? Suggest entries via the add form - the dataset grows with
@@ -617,7 +617,7 @@
   <!-- QUERY -->
   <section class="tab" id="tab-query">
     <div class="panel">
-      <h2>Test Discovery & Search <span style="font-weight:400;font-size:12px;color:var(--muted)">- search any catalog with any ranker, or get Full advice (all catalogs + LLM guidance)</span></h2>
+      <h2>Test Discovery & Search <span style="font-weight:400;font-size:12px;color:var(--muted)">- search any catalog with any ranker, or get Task advice (all catalogs + LLM guidance)</span></h2>
       <label>Task description</label>
       <textarea id="qTask" rows="2" placeholder="e.g. implement a next.js checkout page with stripe payments"></textarea>
       <div class="row">
@@ -632,7 +632,7 @@
             <option value="tools">Tools</option>
             <option value="features">Features</option>
             <option value="all">All catalogs</option>
-            <option value="advice">Full advice (all + guidance)</option>
+            <option value="advice">Task advice (prompt → full guidance)</option>
           </select>
         </div>
         <div style="flex:0 0 230px" id="qModeBox"><label>Ranking</label>
@@ -658,7 +658,7 @@
             <select id="trGroup" onchange="renderTrList()" style="width:130px">
               <option value="">All groups</option>
               <option value="recent">★ Recently used</option>
-              <option value="advice">Full advice</option>
+              <option value="advice">Task advice</option>
               <option value="skills">Skills</option>
               <option value="workflows">Workflows</option>
               <option value="mcpservers">MCP Servers</option>
@@ -709,7 +709,9 @@
   <section class="tab" id="tab-mcp">
     <div class="grid2">
       <div class="panel">
-        <h2>How agents use this MCP</h2>
+        <h2>Task advice <span style="font-weight:400;font-size:12px;color:var(--muted)">- start here: one call -> full plan</span></h2>
+        <div id="mcpAdvice" style="display:flex; flex-direction:column; gap:8px; font-size:13px"></div>
+        <h2 style="margin-top:16px">How agents use this MCP</h2>
         <ol style="color:var(--muted); line-height:2; padding-left:18px; font-size:13px" id="mcpFlow"></ol>
         <h2 style="margin-top:16px">Ranking engines</h2>
         <div id="mcpEngines" style="display:flex; flex-direction:column; gap:8px; font-size:13px"></div>
@@ -734,7 +736,7 @@
           <input id="mcpToolSearch" placeholder="Search tools..." oninput="debouncedMcpTools()">
           <select id="mcpToolCat" onchange="renderMcpTools()">
             <option value="">All groups</option>
-            <option value="advice">Full advice</option>
+            <option value="advice">Task advice</option>
             <option value="skills">Skills</option>
             <option value="workflows">Workflows</option>
             <option value="mcpservers">MCP Servers</option>
@@ -889,6 +891,7 @@ function toast(msg, type) {
   clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4000);
 }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function mdCode(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
 
 async function api(url, opts) {
   const r = await fetch(url, opts);
@@ -1200,7 +1203,7 @@ function renderDiscoverResult(r) {
 /* ---------- overview test box ---------- */
 function ovCatalogChanged() {
   // all catalogs support vector / LLM / combined - keep the ranker visible;
-  // full advice is LLM-only by design
+  // task advice is LLM-only by design
   $("ovModeBox").style.display = $("ovCatalog").value === "advice" ? "none" : "";
 }
 $("ovTask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runOverviewQuery(); } });
@@ -1293,7 +1296,7 @@ function renderAdvice(container, r) {
       </div>
     </div>`;
   };
-  let html = `<div style="color:var(--muted)">full advice · ${Math.round((r.elapsed_ms || 0) / 1000)}s · intent: <b>${esc(a.intent || "")}</b></div>`;
+  let html = `<div style="color:var(--muted)">task advice · ${Math.round((r.elapsed_ms || 0) / 1000)}s · intent: <b>${esc(a.intent || "")}</b></div>`;
   if (adv.summary) html += `<div style="margin-top:8px;padding:10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06)"><b style="color:var(--accent2)">Advice:</b> ${esc(adv.summary)}</div>`;
   if (adv.how_to_read && Object.values(adv.how_to_read).some(v => v && v.length)) {
     const hints = Object.entries(adv.how_to_read).filter(([, v]) => v && v.length)
@@ -1330,7 +1333,7 @@ async function runAdvicePolling(container, task, limit) {
     st = await api("/api/query/advice/" + q.task_id).catch(() => null);
     if (!st) { $(container).innerHTML = '<div class="empty" style="color:var(--warn)">advice task lost (dashboard restarted?) - retry</div>'; return; }
     if (st.done) break;
-    $(container).innerHTML = `<div class="empty">Full advice running... <b>${Math.round((Date.now() - started) / 1000)}s</b> · ${esc(st.phase || "working")} (DeepSeek LLM steps take ~15-30s each)</div>`;
+    $(container).innerHTML = `<div class="empty">Task advice running... <b>${Math.round((Date.now() - started) / 1000)}s</b> · ${esc(st.phase || "working")} (DeepSeek LLM steps take ~15-30s each)</div>`;
   }
   if (st.error) { $(container).innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(st.error) + "</div>"; return; }
   renderAdvice(container, { results: st.result, elapsed_ms: st.elapsed_ms || 0 });
@@ -1483,7 +1486,7 @@ async function delFeature(name) {
 /* ---------- query ---------- */
 function qCatalogChanged() {
   // all catalogs support vector / LLM / combined now - keep the ranker visible;
-  // full advice is LLM-only by design
+  // task advice is LLM-only by design
   $("qModeBox").style.display = $("qCatalog").value === "advice" ? "none" : "";
 }
 const TOOL_EXAMPLES = {
@@ -1497,7 +1500,7 @@ const TOOL_EXAMPLES = {
   "get_agents_combined": '{"task": "video editing and color grading", "limit": 3}',
   "get_agents_batch": '{"tasks": ["video editing", "email automation"], "limit": 2}',
   "get_mcpservers_combined": '{"task": "web scraping", "limit": 3}',
-  "get_full_advice": '{"requirement": "build a stripe checkout page with analytics dashboard", "limit": 3}',
+  "get_task_advice": '{"prompt": "build a stripe checkout page with analytics dashboard", "limit": 3}',
   "get_related_docs": '{"task": "chromadb vector search", "limit": 3}',
   "get_docs_combined": '{"task": "mcp protocol specification", "limit": 3}',
   "sync_workflows": "{}",
@@ -1524,7 +1527,7 @@ const TOOL_EXAMPLES = {
 };
 let trTools = [], trSel = null;
 function trGroupOf(name) {
-  if (name === "get_full_advice") return "advice";
+  if (name === "get_task_advice") return "advice";
   if (name.startsWith("get_skills_")) return "skills";
   if (name.startsWith("get_workflows_")) return "workflows";
   if (name.startsWith("get_mcpservers_") || name === "search_mcp_servers") return "mcpservers";
@@ -1834,6 +1837,7 @@ const CATALOG_SPEC = {
     ],
     detail: "/api/workflows/",
     sortDefaults: { key: "name", dir: "asc" },
+    links: [["MD", s => s.md_path ? "/api/workflows/" + encodeURIComponent(s.name) + "/md" : ""]],
   },
   mcpservers: {
     api: "/api/mcpservers", countEl: "mcpCount", table: "mcpTable",
@@ -1980,6 +1984,9 @@ async function openCatalogDetail(kind, name) {
       body += `<h3 style="margin-top:14px">Steps (${item.steps.length})</h3><ol style="color:var(--muted);font-size:13px;line-height:1.9;padding-left:18px">` +
         item.steps.map(s => `<li>${s.skill ? `<b style="color:var(--accent)">${esc(s.skill)}</b>: ` : ""}${esc(s.instruction || "")}</li>`).join("") + "</ol>";
     }
+    if (item.md_path) {
+      body += `<div id="wfMdSection" style="margin-top:14px"><h3 style="cursor:pointer;color:var(--accent2)" onclick="(async()=>{const el=document.getElementById('wfMdContent');if(el.style.display==='block'){el.style.display='none';return;}el.style.display='block';el.innerHTML='Loading...';try{const r=await fetch('/api/workflows/${encodeURIComponent(item.name)}/md');const t=await r.text();el.innerHTML='<pre style=\\'background:#0a0d12;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;max-height:400px;overflow:auto;white-space:pre-wrap\\'>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>'}catch(e){el.innerHTML='<span style=\\'color:var(--danger)\\'>Failed to load</span>'}})()">📄 Workflow MD File (${esc(item.md_path)}) — click to expand</h3><div id="wfMdContent" style="display:none"></div></div>`;
+    }
     $("modalBody").innerHTML = body;
     $("modal").style.display = "block";
     $("modalBg").style.display = "block";
@@ -2094,7 +2101,7 @@ let mcpToolsData = [], mcpToolSort = { key: "name", dir: "asc" };
 let mcpToolTimer;
 function debouncedMcpTools() { clearTimeout(mcpToolTimer); mcpToolTimer = setTimeout(renderMcpTools, 250); }
 function toolGroup(name) {
-  if (name === "get_full_advice") return "advice";
+  if (name === "get_task_advice") return "advice";
   if (name.startsWith("get_skills_")) return "skills";
   if (name.includes("workflow")) return "workflows";
   if (name.includes("mcp_server") || name.includes("mcpservers")) return "mcpservers";
@@ -2167,7 +2174,24 @@ function showToolHelp(name) {
 async function loadMcpInfo() {
   try {
     const info = await api("/api/mcp/info");
-    $("mcpFlow").innerHTML = info.agent_flow.map(s => `<li>${esc(s)}</li>`).join("");
+    const adv = info.advice || {};
+    if (adv.tagline) {
+      $("mcpAdvice").innerHTML = `
+        <div class="result" style="border-color:rgba(146,110,255,.5); background:rgba(146,110,255,.07)">
+          <div style="flex:1">
+            <span class="rname" style="color:var(--violet)">${esc(adv.tool)}</span>
+            <span class="rrel">one-call advisor · use this first</span>
+            <div class="rdesc" style="color:var(--text)">${esc(adv.tagline)}</div>
+            <div style="color:var(--muted); margin-top:4px">${esc(adv.returns)}</div>
+            <div style="margin-top:8px; font-weight:600; color:var(--text)">Follow-up calls (from how_to_read)</div>
+            <ul style="margin:4px 0 0 18px; padding:0; color:var(--muted); line-height:1.8">${(adv.follow_up || []).map(s => `<li>${mdCode(s)}</li>`).join("")}</ul>
+            <div style="margin-top:8px; color:var(--muted); font-size:12px">${esc(adv.single_catalog || "")}</div>
+          </div>
+        </div>`;
+    } else {
+      $("mcpAdvice").innerHTML = '<div class="empty">loading advice info...</div>';
+    }
+    $("mcpFlow").innerHTML = info.agent_flow.map(s => `<li>${mdCode(s)}</li>`).join("");
     const engineColors = { vector: "var(--accent)", llm: "var(--accent2)", combined: "var(--violet)" };
     $("mcpEngines").innerHTML = info.engines.map(e => `
       <div class="result">
@@ -2192,6 +2216,7 @@ async function loadMcpInfo() {
     $("mcpDiscovery").innerHTML =
       `<div>${esc(disc.how || "")}</div>` +
       `<div style="margin-top:6px">help tool: <code>${esc(disc.help_tool || "get_help")}</code>` +
+      ` · topics: ${(disc.help_topics || []).map(t => `<code>${esc(t)}</code>`).join(", ")}` +
       ` · prompts: ${(disc.prompts || []).map(p => `<code>${esc(p)}</code>`).join(", ")}` +
       ` · resources: ${(disc.resources || []).map(r => `<code>${esc(r)}</code>`).join(", ")}</div>`;
     const res = info.resources || {};

@@ -13,7 +13,7 @@
   },
   "agent": {
     "devin-reviewer": {
-      "description": "Final reviewer for the mcp-skills get_full_advice report: polishes and optimizes the advice (summary, recommended items, plan, steps, cautions) before it reaches the user agent. Keeps the exact schema and catalog names.",
+      "description": "Final reviewer for the mcp-skills get_task_advice report: polishes and optimizes the advice (summary, recommended items, plan, steps, cautions) before it reaches the user agent. Keeps the exact schema and catalog names.",
       "mode": "subagent",
       "model": "anthropic/claude-opus-5",
       "permission": {

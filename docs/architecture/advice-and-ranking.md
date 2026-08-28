@@ -1,11 +1,11 @@
-# Ranking Engines & get_full_advice
+# Ranking Engines & get_task_advice
 
 ## The three ranking engines
 
-Every catalog (skills, workflows, mcpservers, agents) can be ranked three ways.
-All paths share the same index pipeline: content-hash sync into chroma
-(cosine), per-kind IDF files + BM25 indexes, and a hashing embedder (offline,
-deterministic) - no external embedding model required.
+Every catalog (skills, workflows, mcpservers, agents, docs, tools, features)
+can be ranked three ways. All paths share the same index pipeline: content-hash
+sync into chroma (cosine), per-kind IDF files + BM25 indexes, and a hashing
+embedder (offline, deterministic) - no external embedding model required.
 
 ### 1. Vector (`get_*_vector`) - ~10ms
 1. Query expansion: brand/abbreviation/phrase synonyms (`_QUERY_SYNONYMS`,
@@ -45,24 +45,35 @@ hashing embedder and BM25 can match: technical abbreviations (`k8s`, `e2e`,
 Expansion is applied inside `_search_kind_once` so **every** catalog and every
 rank path benefits.
 
-## get_full_advice(requirement) - full-catalog advisor
+## get_task_advice(prompt) - full-catalog advisor
 
 ```
-requirement
+prompt
+   |
+   v
+[0] LLM PROMPT PARSE  -> {requirement, intent, constraints, focus}
+   (DeepSeek)
    |
    v
 [1] LLM PREPROCESS  -> {intent, queries: {skills:[...], workflows:[...],
-   (DeepSeek)           mcpservers:[...], agents:[...]}}
+   (DeepSeek)           mcpservers:[...], agents:[...], docs:[...],
+                        tools:[...], features:[...]}}
    |
    v
-[2] COMBINED RANK x4 catalogs (2 queries each, deduped by name, top `limit`)
+[2] COMBINED RANK x7 catalogs (2 queries each, deduped by name, top `limit`)
    |
    v
 [3] LLM POSTPROCESS -> {summary, recommended{skills[], workflow, mcpserver,
-   (DeepSeek)           agent}, steps[3-6], cautions[0-3]}
+   (DeepSeek)           agent, docs[], tools[], features[]}, plan[2-4 phases],
+                        steps[3-6], cautions[0-3]}
    |
    v
-{requirement, intent, categories, advice, elapsed_s}
+[4] FINAL REVIEW     -> polished report (REVIEWER_MODEL; optional)
+   |
+   v
+{original_prompt, parsed, requirement, intent, categories, advice
+ (summary/recommended/plan/steps/cautions), references, how_to_read,
+ recommended_workflow, elapsed_s}
 ```
 
 Design notes:
@@ -73,22 +84,28 @@ Design notes:
   `REVIEWER_BASE_URL` / `REVIEWER_API_KEY` / `REVIEWER_MODEL` (defaults to
   DeepSeek; point at Claude Opus 5 etc. for the best polish). On reviewer
   failure the original report is returned unchanged.
-- **Preprocess** decomposes one requirement into six search intents
+- **Preprocess** decomposes one requirement into seven search intents
   (how-to knowledge vs reusable plans vs tools-to-connect vs agents-to-run vs
-  docs vs tools) - a single keyword query cannot span all six catalog languages.
+  docs vs free tools vs product features) - a single keyword query cannot span
+  all seven catalog languages.
 - **Combined per catalog** guarantees both vector recall and LLM semantic
   judgment for every category.
 - **Postprocess** turns raw hits into an actionable plan; its fallback (when
   the LLM answer is malformed) is built directly from the catalog hits, so
   the tool still returns guidance.
+- **references + how_to_read**: the result carries `references` (skill file
+  paths, docs/tool URLs, install commands) and `how_to_read` (the exact MCP
+  calls to fetch full details - `get_skill("...")`, `get_workflow("...")`,
+  `get_mcp_server("...")`, `get_agent("...")`) so the agent goes from plan to
+  full instructions without re-ranking.
 - JSON parsing is fence- and trailing-comma tolerant (`_parse_json_object`).
-- `emit_event("full_advice", ...)` feeds the dashboard Live Log.
+- `emit_event("task_advice", ...)` feeds the dashboard Live Log.
 
 ## When to use which
 
 | Situation | Tool |
 |---|---|
-| New task, want the full picture | `get_full_advice` |
+| New task, want the full picture | `get_task_advice` |
 | One catalog, best quality | `get_{catalog}_combined` |
 | Many tasks at once | `get_{catalog}_batch` |
 | Latency-critical / offline | `get_{catalog}_vector` |

@@ -2,7 +2,7 @@
 
 Pass A - 50 tasks x 6 catalogs vector coverage (fast)
 Pass B - 10 tasks: LLM-judged best-of-3 relevance (skills)
-Pass C - 3 tasks: get_full_advice end-to-end (structure + references)
+Pass C - 3 tasks: get_task_advice end-to-end (structure + references)
 """
 import json
 import os
@@ -118,11 +118,11 @@ def main():
         print(f"  {sc:.2f} | {task[:45]} | {[i['name'] for i in items][:2]}", flush=True)
     print(f"  avg: {sum(scores)/len(scores):.2f}", flush=True)
 
-    print("Pass C: get_full_advice x3 (real)...", flush=True)
+    print("Pass C: get_task_advice x3 (real)...", flush=True)
     for task in TASKS[7::17][:3]:
         t1 = time.time()
         try:
-            r = srv.get_full_advice(task, limit=2)
+            r = srv.get_task_advice(task, limit=2)
             adv = r.get("advice", {})
             print(f"  [{time.time()-t1:.0f}s] {task[:40]} | cats={ {k: len(v) for k, v in r.get('categories', {}).items()} } "
                   f"| plan={[p.get('phase') for p in (adv.get('plan') or [])]} "

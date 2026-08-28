@@ -1,0 +1,21 @@
+{
+  "name": "feature-delivery",
+  "description": "End-to-end feature delivery: architecture, parallel development, testing, deployment, documentation",
+  "phases": {
+    "Lead": [
+      { "agent": "tech-lead", "tier": "Senior", "file": ".devin/agents/senior/tech-lead.md", "task": "Define the technical architecture and implementation plan for the feature in {target}.", "output": "reports/feature-delivery/{date}_{target}_architecture-plan.md" }
+    ],
+    "Parallel": [
+      { "agent": "frontend-dev", "tier": "Mid", "file": ".devin/agents/mid/frontend-dev.md", "task": "Implement the Next.js frontend components and pages for the feature in {target}.", "output": "reports/feature-delivery/{date}_{target}_frontend-implementation.md" },
+      { "agent": "backend-dev", "tier": "Mid", "file": ".devin/agents/mid/backend-dev.md", "task": "Implement the Hono backend handlers and Cloudflare Workers logic for the feature in {target}.", "output": "reports/feature-delivery/{date}_{target}_backend-implementation.md" },
+      { "agent": "test-engineer", "tier": "Mid", "file": ".devin/agents/mid/test-engineer.md", "task": "Design and implement tests (unit, integration, E2E) for the feature in {target}.", "output": "reports/feature-delivery/{date}_{target}_test-suite.md" },
+      { "agent": "cloud-engineer", "tier": "Mid", "file": ".devin/agents/mid/cloud-engineer.md", "task": "Configure Cloudflare bindings and deployment configuration for {target}.", "output": "reports/feature-delivery/{date}_{target}_cloud-config.md" }
+    ],
+    "Validate": [
+      { "agent": "code-reviewer", "tier": "Mid", "file": ".devin/agents/mid/code-reviewer.md", "task": "Review all implementations in reports/feature-delivery/{date}_{target}_*.md for correctness, security, and quality.", "output": "reports/feature-delivery/{date}_{target}_code-review.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Compile the feature delivery outputs into final documentation including README updates and deployment guide.", "output": "reports/feature-delivery/{date}_{target}_final-report.md" }
+    ]
+  }
+}

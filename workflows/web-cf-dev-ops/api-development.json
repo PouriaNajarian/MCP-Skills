@@ -1,0 +1,20 @@
+{
+  "name": "api-development",
+  "description": "API design and implementation with Hono on Cloudflare Workers",
+  "phases": {
+    "Lead": [
+      { "agent": "tech-lead", "tier": "Senior", "file": ".devin/agents/senior/tech-lead.md", "task": "Define the API architecture, contracts, and data models for {target}.", "output": "reports/api-development/{date}_{target}_api-design.md" }
+    ],
+    "Parallel": [
+      { "agent": "api-dev", "tier": "Mid", "file": ".devin/agents/mid/api-dev.md", "task": "Implement Hono routes, Zod schemas, and OpenAPI spec for {target}.", "output": "reports/api-development/{date}_{target}_api-implementation.md" },
+      { "agent": "backend-dev", "tier": "Mid", "file": ".devin/agents/mid/backend-dev.md", "task": "Implement Cloudflare Workers handlers and bindings integration for {target}.", "output": "reports/api-development/{date}_{target}_backend-implementation.md" },
+      { "agent": "test-engineer", "tier": "Mid", "file": ".devin/agents/mid/test-engineer.md", "task": "Design and implement API tests (unit, integration) for {target}.", "output": "reports/api-development/{date}_{target}_test-suite.md" }
+    ],
+    "Validate": [
+      { "agent": "code-reviewer", "tier": "Mid", "file": ".devin/agents/mid/code-reviewer.md", "task": "Review API implementation in reports/api-development/{date}_{target}_*.md for correctness, security, and OpenAPI compliance.", "output": "reports/api-development/{date}_{target}_code-review.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Generate API documentation from OpenAPI spec and compile final report for {target}.", "output": "reports/api-development/{date}_{target}_final-report.md" }
+    ]
+  }
+}

@@ -31,7 +31,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Run the full test suite and manual checks before declaring done."
     }
-   ]
+   ],
+   "md_path": "workflows/development/build-ai-feature.md"
   },
   {
    "name": "debug-production-issue",
@@ -65,7 +66,8 @@
      "skill": "web-error-monitoring",
      "instruction": "Check the error tracker for similar past issues and frequency."
     }
-   ]
+   ],
+   "md_path": "workflows/operations/debug-production-issue.md"
   },
   {
    "name": "tdd-feature-delivery",
@@ -98,7 +100,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Run coverage report and full suite; fix regressions."
     }
-   ]
+   ],
+   "md_path": "workflows/testing/tdd-feature-delivery.md"
   },
   {
    "name": "design-to-code",
@@ -137,7 +140,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Compare rendered output to the design (parity check)."
     }
-   ]
+   ],
+   "md_path": "workflows/design/design-to-code.md"
   },
   {
    "name": "data-pipeline-build",
@@ -171,7 +175,8 @@
      "skill": "cron-scheduler",
      "instruction": "Schedule the pipeline with idempotent runs and failure alerts."
     }
-   ]
+   ],
+   "md_path": "workflows/data/data-pipeline-build.md"
   },
   {
    "name": "security-audit",
@@ -204,7 +209,8 @@
      "skill": "sec-report-writing",
      "instruction": "Write findings with severity and remediation steps."
     }
-   ]
+   ],
+   "md_path": "workflows/security/security-audit.md"
   },
   {
    "name": "performance-optimization",
@@ -242,7 +248,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Re-measure and confirm improvement with before/after numbers."
     }
-   ]
+   ],
+   "md_path": "workflows/performance/performance-optimization.md"
   },
   {
    "name": "cloud-deployment",
@@ -276,7 +283,8 @@
      "skill": "eng-observability-and-instrumentation",
      "instruction": "Add logging, metrics, and health checks."
     }
-   ]
+   ],
+   "md_path": "workflows/devops/cloud-deployment.md"
   },
   {
    "name": "code-review-pass",
@@ -309,7 +317,8 @@
      "skill": "dev-requesting-code-review",
      "instruction": "Summarize findings for the author with priorities."
     }
-   ]
+   ],
+   "md_path": "workflows/quality/code-review-pass.md"
   },
   {
    "name": "documentation-generation",
@@ -342,7 +351,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Verify commands in docs actually run."
     }
-   ]
+   ],
+   "md_path": "workflows/docs/documentation-generation.md"
   },
   {
    "name": "legacy-migration",
@@ -375,7 +385,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Verify parity between old and new implementations."
     }
-   ]
+   ],
+   "md_path": "workflows/engineering/legacy-migration.md"
   },
   {
    "name": "ui-implementation",
@@ -408,7 +419,8 @@
      "skill": "web-performance-optimization",
      "instruction": "Keep the page fast (lazy load, no layout shift)."
     }
-   ]
+   ],
+   "md_path": "workflows/frontend/ui-implementation.md"
   },
   {
    "name": "llm-app-integration",
@@ -442,7 +454,8 @@
      "skill": "ms-azure-ai",
      "instruction": "Consider managed AI services for scale."
     }
-   ]
+   ],
+   "md_path": "workflows/ai/llm-app-integration.md"
   },
   {
    "name": "ml-model-lifecycle",
@@ -476,7 +489,8 @@
      "skill": "ml-mlops-deployment",
      "instruction": "Package and serve, then monitor for drift."
     }
-   ]
+   ],
+   "md_path": "workflows/ml/ml-model-lifecycle.md"
   },
   {
    "name": "game-development",
@@ -510,7 +524,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Run the packaged binary and verify it works."
     }
-   ]
+   ],
+   "md_path": "workflows/games/game-development.md"
   },
   {
    "name": "learning-new-stack",
@@ -543,7 +558,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Validate with a small working example."
     }
-   ]
+   ],
+   "md_path": "workflows/learning/learning-new-stack.md"
   },
   {
    "name": "release-shipping",
@@ -577,7 +593,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Verify the published artifact installs cleanly."
     }
-   ]
+   ],
+   "md_path": "workflows/workflow/release-shipping.md"
   },
   {
    "name": "prompt-engineering-workflow",
@@ -610,7 +627,8 @@
      "skill": "dev-verification-before-completion",
      "instruction": "Test edge cases: injection, off-topic, refusal paths."
     }
-   ]
+   ],
+   "md_path": "workflows/ai/prompt-engineering-workflow.md"
   },
   {
    "name": "fix-slow-checkout-page",
@@ -654,7 +672,8 @@
      "skill": "cf-web-perf",
      "instruction": "Re-run cf-web-perf and Lighthouse on the optimized checkout page. Have the LLM compare before/after metrics, verify that Core Web Vitals pass, check for regressions, and document any remaining performance risks with next-step recommendations."
     }
-   ]
+   ],
+   "md_path": "workflows/general/fix-slow-checkout-page.md"
   },
   {
    "name": "api-security-review",
@@ -686,7 +705,8 @@
     "security",
     "api",
     "review"
-   ]
+   ],
+   "md_path": "workflows/security/api-security-review.md"
   },
   {
    "name": "database-migration",
@@ -713,7 +733,8 @@
     "migration",
     "database",
     "schema"
-   ]
+   ],
+   "md_path": "workflows/data/database-migration.md"
   },
   {
    "name": "ml-finetune-loop",
@@ -740,7 +761,8 @@
     "ml",
     "fine-tune",
     "evaluation"
-   ]
+   ],
+   "md_path": "workflows/ai/ml-finetune-loop.md"
   },
   {
    "name": "incident-response",
@@ -767,7 +789,8 @@
     "incident",
     "production",
     "oncall"
-   ]
+   ],
+   "md_path": "workflows/operations/incident-response.md"
   },
   {
    "name": "dependency-upgrade",
@@ -794,7 +817,8 @@
     "dependencies",
     "upgrade",
     "changelog"
-   ]
+   ],
+   "md_path": "workflows/maintenance/dependency-upgrade.md"
   },
   {
    "name": "api-integration",
@@ -821,7 +845,8 @@
     "api",
     "integration",
     "client"
-   ]
+   ],
+   "md_path": "workflows/integration/api-integration.md"
   },
   {
    "name": "frontend-build-release",
@@ -853,7 +878,8 @@
     "frontend",
     "release",
     "design"
-   ]
+   ],
+   "md_path": "workflows/frontend/frontend-build-release.md"
   },
   {
    "name": "data-pipeline",
@@ -880,7 +906,8 @@
     "etl",
     "pipeline",
     "data"
-   ]
+   ],
+   "md_path": "workflows/data/data-pipeline.md"
   },
   {
    "name": "ecommerce-build",
@@ -924,7 +951,8 @@
     "checkout",
     "catalog",
     "orders"
-   ]
+   ],
+   "md_path": "workflows/ecommerce/ecommerce-build.md"
   },
   {
    "name": "marketplace-build",
@@ -962,7 +990,8 @@
     "sellers",
     "commissions",
     "payouts"
-   ]
+   ],
+   "md_path": "workflows/ecommerce/marketplace-build.md"
   },
   {
    "name": "subscription-saas-build",
@@ -1005,7 +1034,8 @@
     "subscriptions",
     "billing",
     "metering"
-   ]
+   ],
+   "md_path": "workflows/saas/subscription-saas-build.md"
   },
   {
    "name": "crypto-exchange-build",
@@ -1049,7 +1079,8 @@
     "order book",
     "wallets",
     "kyc"
-   ]
+   ],
+   "md_path": "workflows/crypto/crypto-exchange-build.md"
   },
   {
    "name": "defi-integration-build",
@@ -1087,7 +1118,8 @@
     "swaps",
     "liquidity",
     "smart contracts"
-   ]
+   ],
+   "md_path": "workflows/crypto/defi-integration-build.md"
   },
   {
    "name": "banking-app-build",
@@ -1132,7 +1164,8 @@
     "transfers",
     "kyc",
     "fraud"
-   ]
+   ],
+   "md_path": "workflows/banking/banking-app-build.md"
   },
   {
    "name": "fintech-payments-build",
@@ -1170,7 +1203,8 @@
     "payments",
     "payouts",
     "merchants"
-   ]
+   ],
+   "md_path": "workflows/finance/fintech-payments-build.md"
   },
   {
    "name": "itsm-platform-build",
@@ -1209,7 +1243,8 @@
     "incidents",
     "service desk",
     "sla"
-   ]
+   ],
+   "md_path": "workflows/it-service-management/itsm-platform-build.md"
   },
   {
    "name": "it-governance-program",
@@ -1248,7 +1283,8 @@
     "governance",
     "compliance",
     "risk"
-   ]
+   ],
+   "md_path": "workflows/it-governance/it-governance-program.md"
   },
   {
    "name": "crm-platform-build",
@@ -1286,7 +1322,8 @@
     "leads",
     "pipeline",
     "campaigns"
-   ]
+   ],
+   "md_path": "workflows/crm/crm-platform-build.md"
   },
   {
    "name": "erp-implementation",
@@ -1324,7 +1361,8 @@
     "inventory",
     "procurement",
     "manufacturing"
-   ]
+   ],
+   "md_path": "workflows/erp/erp-implementation.md"
   },
   {
    "name": "api-gateway-build",
@@ -1362,7 +1400,8 @@
     "rate limiting",
     "auth",
     "routing"
-   ]
+   ],
+   "md_path": "workflows/backend/api-gateway-build.md"
   },
   {
    "name": "webhook-infrastructure",
@@ -1400,7 +1439,8 @@
     "retries",
     "signatures",
     "outbox"
-   ]
+   ],
+   "md_path": "workflows/backend/webhook-infrastructure.md"
   },
   {
    "name": "frontend-design-system",
@@ -1438,7 +1478,8 @@
     "tokens",
     "components",
     "a11y"
-   ]
+   ],
+   "md_path": "workflows/frontend/frontend-design-system.md"
   },
   {
    "name": "nextjs-app-build",
@@ -1476,7 +1517,8 @@
     "react",
     "ssr",
     "frontend"
-   ]
+   ],
+   "md_path": "workflows/frontend/nextjs-app-build.md"
   },
   {
    "name": "rag-pipeline-build",
@@ -1514,7 +1556,8 @@
     "embeddings",
     "retrieval",
     "evaluation"
-   ]
+   ],
+   "md_path": "workflows/ai/rag-pipeline-build.md"
   },
   {
    "name": "ml-finetune-deploy",
@@ -1553,7 +1596,8 @@
     "lora",
     "deploy",
     "eval"
-   ]
+   ],
+   "md_path": "workflows/ai/ml-finetune-deploy.md"
   },
   {
    "name": "data-warehouse-build",
@@ -1591,7 +1635,8 @@
     "elt",
     "modeling",
     "reporting"
-   ]
+   ],
+   "md_path": "workflows/data/data-warehouse-build.md"
   },
   {
    "name": "k8s-deploy-pipeline",
@@ -1629,7 +1674,8 @@
     "docker",
     "gitops",
     "ci/cd"
-   ]
+   ],
+   "md_path": "workflows/devops/k8s-deploy-pipeline.md"
   },
   {
    "name": "terraform-cloud-setup",
@@ -1667,7 +1713,8 @@
     "iac",
     "state",
     "modules"
-   ]
+   ],
+   "md_path": "workflows/devops/terraform-cloud-setup.md"
   },
   {
    "name": "api-security-hardening",
@@ -1705,7 +1752,8 @@
     "api",
     "hardening",
     "owasp"
-   ]
+   ],
+   "md_path": "workflows/security/api-security-hardening.md"
   },
   {
    "name": "pentest-engagement",
@@ -1743,7 +1791,8 @@
     "security",
     "owasp",
     "reporting"
-   ]
+   ],
+   "md_path": "workflows/security/pentest-engagement.md"
   },
   {
    "name": "test-strategy-rollout",
@@ -1781,7 +1830,8 @@
     "strategy",
     "coverage",
     "e2e"
-   ]
+   ],
+   "md_path": "workflows/testing/test-strategy-rollout.md"
   },
   {
    "name": "production-incident-response",
@@ -1819,7 +1869,8 @@
     "rca",
     "postmortem",
     "production"
-   ]
+   ],
+   "md_path": "workflows/operations/production-incident-response.md"
   },
   {
    "name": "performance-tuning",
@@ -1857,7 +1908,8 @@
     "caching",
     "optimization",
     "profiling"
-   ]
+   ],
+   "md_path": "workflows/performance/performance-tuning.md"
   },
   {
    "name": "browser-automation-suite",
@@ -1895,7 +1947,1266 @@
     "scraping",
     "playwright",
     "scheduler"
-   ]
+   ],
+   "md_path": "workflows/automation/browser-automation-suite.md"
+  },
+  {
+   "name": "fw-feature-delivery",
+   "category": "framework",
+   "description": "Framework-style end-to-end feature delivery: architecture, parallel development, testing, deployment, documentation.",
+   "keywords": [
+    "feature",
+    "delivery",
+    "framework",
+    "parallel",
+    "architecture",
+    "deploy"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest skills, tools, and techniques before starting."
+    },
+    {
+     "step": "2",
+     "skill": "eng-writing-plans",
+     "instruction": "Define technical architecture, API contracts, data models, and implementation plan."
+    },
+    {
+     "step": "3",
+     "skill": "web-nextjs-development",
+     "instruction": "Implement Next.js frontend components, pages, and Server Actions in parallel."
+    },
+    {
+     "step": "4",
+     "skill": "web-hono-api-development",
+     "instruction": "Implement Hono backend handlers and Cloudflare Workers logic in parallel."
+    },
+    {
+     "step": "5",
+     "skill": "web-testing-strategy",
+     "instruction": "Design and implement unit, integration, and E2E tests in parallel."
+    },
+    {
+     "step": "6",
+     "skill": "web-cloudflare-deployment",
+     "instruction": "Configure Cloudflare bindings and deployment configuration in parallel."
+    },
+    {
+     "step": "7",
+     "skill": "web-code-review",
+     "instruction": "Review all implementations for correctness, security, and quality."
+    },
+    {
+     "step": "8",
+     "skill": "web-documentation",
+     "instruction": "Compile feature documentation, update README, create deployment guide."
+    }
+   ],
+   "md_path": "workflows/framework/fw-feature-delivery.md"
+  },
+  {
+   "name": "fw-api-development",
+   "category": "framework",
+   "description": "Framework-style API design and implementation with Hono on Cloudflare Workers.",
+   "keywords": [
+    "api",
+    "hono",
+    "cloudflare",
+    "framework",
+    "openapi",
+    "zod"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest Hono, Zod, and OpenAPI best practices."
+    },
+    {
+     "step": "2",
+     "skill": "eng-api-and-interface-design",
+     "instruction": "Define API contracts, endpoints, data models, auth, and error standards."
+    },
+    {
+     "step": "3",
+     "skill": "web-hono-api-development",
+     "instruction": "Implement Hono routes, Zod schemas, and OpenAPI spec."
+    },
+    {
+     "step": "4",
+     "skill": "web-testing-strategy",
+     "instruction": "Design and implement API unit and integration tests."
+    },
+    {
+     "step": "5",
+     "skill": "web-code-review",
+     "instruction": "Review API for correctness, security, and OpenAPI compliance."
+    },
+    {
+     "step": "6",
+     "skill": "web-documentation",
+     "instruction": "Generate API documentation from OpenAPI spec and compile final report."
+    }
+   ],
+   "md_path": "workflows/framework/fw-api-development.md"
+  },
+  {
+   "name": "fw-bug-fix",
+   "category": "framework",
+   "description": "Framework-style root cause analysis and bug fix with regression testing and verification.",
+   "keywords": [
+    "bug",
+    "fix",
+    "root-cause",
+    "regression",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Search for known issues, CVEs, and fixes related to the bug."
+    },
+    {
+     "step": "2",
+     "skill": "dev-systematic-debugging",
+     "instruction": "Identify root cause (not symptom), trace the real flow, define fix plan."
+    },
+    {
+     "step": "3",
+     "skill": "eng-frontend-ui-engineering",
+     "instruction": "Implement the frontend fix if needed."
+    },
+    {
+     "step": "4",
+     "skill": "backend-patterns",
+     "instruction": "Implement the backend fix if needed."
+    },
+    {
+     "step": "5",
+     "skill": "eng-test-driven-development",
+     "instruction": "Create regression tests for the bug."
+    },
+    {
+     "step": "6",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Verify bug is resolved, run regression tests, check for side effects."
+    },
+    {
+     "step": "7",
+     "skill": "web-documentation",
+     "instruction": "Compile bug fix report with root cause, fix, and regression tests."
+    }
+   ],
+   "md_path": "workflows/framework/fw-bug-fix.md"
+  },
+  {
+   "name": "fw-code-review",
+   "category": "framework",
+   "description": "Framework-style systematic code review for quality, security, and best practices.",
+   "keywords": [
+    "code-review",
+    "quality",
+    "security",
+    "lint",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Search for latest code review best practices and linting rules."
+    },
+    {
+     "step": "2",
+     "skill": "eng-code-review-and-quality",
+     "instruction": "Define review scope, quality criteria, and severity levels."
+    },
+    {
+     "step": "3",
+     "skill": "web-code-review",
+     "instruction": "Review code for correctness, security, performance, and maintainability."
+    },
+    {
+     "step": "4",
+     "skill": "eng-test-driven-development",
+     "instruction": "Assess test coverage and quality."
+    },
+    {
+     "step": "5",
+     "skill": "dev-requesting-code-review",
+     "instruction": "Final review and approval decision."
+    },
+    {
+     "step": "6",
+     "skill": "web-documentation",
+     "instruction": "Compile review report with findings, severity, and recommendations."
+    }
+   ],
+   "md_path": "workflows/framework/fw-code-review.md"
+  },
+  {
+   "name": "fw-deployment",
+   "category": "framework",
+   "description": "Framework-style Cloudflare Pages and Workers deployment with CI/CD and rollback.",
+   "keywords": [
+    "deployment",
+    "cloudflare",
+    "wrangler",
+    "ci-cd",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Search for latest Wrangler and Cloudflare deployment best practices."
+    },
+    {
+     "step": "2",
+     "skill": "eng-shipping-and-launch",
+     "instruction": "Define deployment strategy, environment configs, rollback procedure, and health checks."
+    },
+    {
+     "step": "3",
+     "skill": "web-cloudflare-deployment",
+     "instruction": "Configure Wrangler, Cloudflare bindings, and environment settings."
+    },
+    {
+     "step": "4",
+     "skill": "web-code-review",
+     "instruction": "Review deployment config for correctness and security."
+    },
+    {
+     "step": "5",
+     "skill": "web-documentation",
+     "instruction": "Compile deployment guide and runbook with rollback procedure."
+    }
+   ],
+   "md_path": "workflows/framework/fw-deployment.md"
+  },
+  {
+   "name": "fw-penetration-test",
+   "category": "framework",
+   "description": "Framework-style authorized penetration testing: scope, parallel assessment, validation, reporting.",
+   "keywords": [
+    "pentest",
+    "penetration",
+    "security",
+    "authorized",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest penetration testing techniques and tools."
+    },
+    {
+     "step": "2",
+     "skill": "sec-threat-modeling",
+     "instruction": "Define engagement scope, identify targets, confirm authorization, define testing rules."
+    },
+    {
+     "step": "3",
+     "skill": "sec-web-assessment",
+     "instruction": "Assess web application surface: auth, sessions, input validation, business logic."
+    },
+    {
+     "step": "4",
+     "skill": "sec-api-security",
+     "instruction": "Assess API surface: REST/GraphQL, JWT, rate limiting, object authz."
+    },
+    {
+     "step": "5",
+     "skill": "sec-infrastructure-review",
+     "instruction": "Assess infrastructure: exposed services, config, container security, TLS."
+    },
+    {
+     "step": "6",
+     "skill": "sec-cloud-security",
+     "instruction": "Assess cloud: IAM, secrets, storage config, network policy."
+    },
+    {
+     "step": "7",
+     "skill": "sec-dependency-analysis",
+     "instruction": "Assess dependencies: third-party libraries, known vulnerabilities, license compliance."
+    },
+    {
+     "step": "8",
+     "skill": "sec-vulnerability-validation",
+     "instruction": "Validate findings, assess impact, eliminate false positives, document evidence."
+    },
+    {
+     "step": "9",
+     "skill": "sec-report-writing",
+     "instruction": "Create executive summary, document findings, recommend mitigations, assign severity."
+    }
+   ],
+   "md_path": "workflows/framework/fw-penetration-test.md"
+  },
+  {
+   "name": "fw-black-box-red-team",
+   "category": "framework",
+   "description": "Framework-style authorized black-box red team engagement with parallel reconnaissance.",
+   "keywords": [
+    "red-team",
+    "black-box",
+    "reconnaissance",
+    "osint",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest red team techniques and tools."
+    },
+    {
+     "step": "2",
+     "skill": "sec-threat-modeling",
+     "instruction": "Define engagement plan, confirm authorization, define objectives and success criteria."
+    },
+    {
+     "step": "3",
+     "skill": "sec-osint-intelligence",
+     "instruction": "Gather OSINT: public assets, org metadata, exposed technologies."
+    },
+    {
+     "step": "4",
+     "skill": "sec-network-scanning",
+     "instruction": "Infrastructure reconnaissance: enumerate services, identify entry points, map network."
+    },
+    {
+     "step": "5",
+     "skill": "sec-web-assessment",
+     "instruction": "Map web attack surface: public apps, exposed APIs, external auth flows."
+    },
+    {
+     "step": "6",
+     "skill": "sec-cloud-security",
+     "instruction": "Review cloud exposure: public resources, exposed storage, config weaknesses."
+    },
+    {
+     "step": "7",
+     "skill": "sec-attack-path-analysis",
+     "instruction": "Correlate findings, build attack hypotheses, prioritize attack paths."
+    },
+    {
+     "step": "8",
+     "skill": "sec-vulnerability-validation",
+     "instruction": "Validate attack paths within engagement scope."
+    },
+    {
+     "step": "9",
+     "skill": "sec-report-writing",
+     "instruction": "Document attack chain, business impact, risk ratings, and mitigations."
+    }
+   ],
+   "md_path": "workflows/framework/fw-black-box-red-team.md"
+  },
+  {
+   "name": "fw-reverse-engineering",
+   "category": "framework",
+   "description": "Framework-style authorized reverse engineering and bug bounty research.",
+   "keywords": [
+    "reverse-engineering",
+    "binary",
+    "protocol",
+    "bug-bounty",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest reverse engineering techniques and tools."
+    },
+    {
+     "step": "2",
+     "skill": "sec-threat-modeling",
+     "instruction": "Confirm authorization, review program rules, define objectives."
+    },
+    {
+     "step": "3",
+     "skill": "sec-binary-analysis",
+     "instruction": "Analyze binaries, identify libraries, map executable structure."
+    },
+    {
+     "step": "4",
+     "skill": "sec-protocol-analysis",
+     "instruction": "Analyze communication protocols, document formats, identify trust boundaries."
+    },
+    {
+     "step": "5",
+     "skill": "sec-application-analysis",
+     "instruction": "Review application behavior, identify sensitive data flows, analyze local storage."
+    },
+    {
+     "step": "6",
+     "skill": "sec-vulnerability-validation",
+     "instruction": "Confirm reproducibility, assess impact, eliminate false positives, assign severity."
+    },
+    {
+     "step": "7",
+     "skill": "sec-report-writing",
+     "instruction": "Prepare responsible disclosure report with reproduction steps and mitigations."
+    }
+   ],
+   "md_path": "workflows/framework/fw-reverse-engineering.md"
+  },
+  {
+   "name": "fw-bug-bounty",
+   "category": "framework",
+   "description": "Framework-style authorized bug bounty research and responsible disclosure.",
+   "keywords": [
+    "bug-bounty",
+    "disclosure",
+    "vulnerability",
+    "framework",
+    "authorized"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest bug bounty techniques and tools."
+    },
+    {
+     "step": "2",
+     "skill": "sec-threat-modeling",
+     "instruction": "Review program scope and rules, identify in-scope targets, define success criteria."
+    },
+    {
+     "step": "3",
+     "skill": "sec-web-assessment",
+     "instruction": "Assess web and API surface within scope."
+    },
+    {
+     "step": "4",
+     "skill": "sec-binary-analysis",
+     "instruction": "Analyze supplied in-scope binaries."
+    },
+    {
+     "step": "5",
+     "skill": "sec-protocol-analysis",
+     "instruction": "Analyze in-scope protocols and APIs."
+    },
+    {
+     "step": "6",
+     "skill": "sec-vulnerability-validation",
+     "instruction": "Validate candidates against program rules, confirm reproducibility, assign CVSS."
+    },
+    {
+     "step": "7",
+     "skill": "sec-report-writing",
+     "instruction": "Write reproducible report, submit through official channel."
+    }
+   ],
+   "md_path": "workflows/framework/fw-bug-bounty.md"
+  },
+  {
+   "name": "fw-research-optimize-execute",
+   "category": "framework",
+   "description": "Framework-style mandatory pre-task research: web research, compare, optimize, then execute.",
+   "keywords": [
+    "research",
+    "optimize",
+    "execute",
+    "pre-task",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Search web for latest suitable skills, tools, and techniques for the task."
+    },
+    {
+     "step": "2",
+     "skill": "eng-source-driven-development",
+     "instruction": "Compare findings against existing skills and MCP definitions."
+    },
+    {
+     "step": "3",
+     "skill": "eng-documentation-and-adrs",
+     "instruction": "Apply smallest viable framework update if a better approach is found."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Execute the original task using optimized plan, cite web sources in report."
+    }
+   ],
+   "md_path": "workflows/framework/fw-research-optimize-execute.md"
+  },
+  {
+   "name": "fw-model-development",
+   "category": "framework",
+   "description": "Framework-style end-to-end ML model development: architecture, parallel implementation, evaluation, documentation.",
+   "keywords": [
+    "ml",
+    "model",
+    "development",
+    "training",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "ml-web-research",
+     "instruction": "Research latest ML techniques, tools, and frameworks."
+    },
+    {
+     "step": "2",
+     "skill": "eng-writing-plans",
+     "instruction": "Define model architecture, training strategy, loss function, evaluation metrics, and implementation plan."
+    },
+    {
+     "step": "3",
+     "skill": "ml-model-development",
+     "instruction": "Implement model architecture, training loop, and experiment tracking."
+    },
+    {
+     "step": "4",
+     "skill": "ml-data-pipeline",
+     "instruction": "Implement data loading, preprocessing, and validation pipeline."
+    },
+    {
+     "step": "5",
+     "skill": "ml-feature-engineering",
+     "instruction": "Design and implement feature engineering pipeline."
+    },
+    {
+     "step": "6",
+     "skill": "ml-model-evaluation",
+     "instruction": "Design evaluation protocol, metrics, and test harness."
+    },
+    {
+     "step": "7",
+     "skill": "eng-code-review-and-quality",
+     "instruction": "Review for correctness, reproducibility, data leakage, and model reproducibility."
+    },
+    {
+     "step": "8",
+     "skill": "web-documentation",
+     "instruction": "Compile model card, training guide, architecture doc, and evaluation results."
+    }
+   ],
+   "md_path": "workflows/framework/fw-model-development.md"
+  },
+  {
+   "name": "fw-fine-tuning",
+   "category": "framework",
+   "description": "Framework-style fine-tuning: base model selection, PEFT/LoRA, data prep, evaluation, documentation.",
+   "keywords": [
+    "fine-tuning",
+    "peft",
+    "lora",
+    "qlora",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "ml-web-research",
+     "instruction": "Research latest fine-tuning techniques (PEFT, LoRA variants, RLHF)."
+    },
+    {
+     "step": "2",
+     "skill": "ml-fine-tuning",
+     "instruction": "Select base model, choose strategy (full vs PEFT), define hyperparameters and evaluation protocol."
+    },
+    {
+     "step": "3",
+     "skill": "ml-fine-tuning",
+     "instruction": "Implement fine-tuning script with PEFT/LoRA/QLoRA and experiment tracking."
+    },
+    {
+     "step": "4",
+     "skill": "ml-data-pipeline",
+     "instruction": "Prepare dataset: tokenization, splitting, formatting, augmentation."
+    },
+    {
+     "step": "5",
+     "skill": "ml-model-evaluation",
+     "instruction": "Design evaluation comparing fine-tuned vs base model."
+    },
+    {
+     "step": "6",
+     "skill": "eng-code-review-and-quality",
+     "instruction": "Review for correctness, reproducibility, catastrophic forgetting mitigation."
+    },
+    {
+     "step": "7",
+     "skill": "web-documentation",
+     "instruction": "Compile model card, fine-tuning guide, and evaluation report."
+    }
+   ],
+   "md_path": "workflows/framework/fw-fine-tuning.md"
+  },
+  {
+   "name": "fw-ml-data-pipeline",
+   "category": "framework",
+   "description": "Framework-style ML data pipeline: ingestion, cleaning, feature engineering, DVC versioning, validation.",
+   "keywords": [
+    "data-pipeline",
+    "etl",
+    "dvc",
+    "feature-engineering",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "ml-web-research",
+     "instruction": "Research latest data engineering tools and techniques."
+    },
+    {
+     "step": "2",
+     "skill": "eng-writing-plans",
+     "instruction": "Define data architecture, quality standards, DVC stages, splitting strategy."
+    },
+    {
+     "step": "3",
+     "skill": "ml-data-pipeline",
+     "instruction": "Implement data ingestion, cleaning, preprocessing, and DVC pipeline."
+    },
+    {
+     "step": "4",
+     "skill": "ml-feature-engineering",
+     "instruction": "Implement feature engineering, selection, and transformation pipeline."
+    },
+    {
+     "step": "5",
+     "skill": "eng-code-review-and-quality",
+     "instruction": "Review for correctness, reproducibility, and data leakage prevention."
+    },
+    {
+     "step": "6",
+     "skill": "web-documentation",
+     "instruction": "Compile data dictionary, pipeline diagram, and quality report."
+    }
+   ],
+   "md_path": "workflows/framework/fw-ml-data-pipeline.md"
+  },
+  {
+   "name": "fw-model-deployment",
+   "category": "framework",
+   "description": "Framework-style model deployment: packaging, serving, Docker, Kubernetes, CI/CD, monitoring.",
+   "keywords": [
+    "model-deployment",
+    "mlops",
+    "serving",
+    "docker",
+    "kubernetes",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "ml-web-research",
+     "instruction": "Research latest MLOps tools and deployment patterns."
+    },
+    {
+     "step": "2",
+     "skill": "eng-writing-plans",
+     "instruction": "Define deployment architecture, serving framework, packaging format, CI/CD, monitoring."
+    },
+    {
+     "step": "3",
+     "skill": "ml-mlops-deployment",
+     "instruction": "Implement model packaging, serving API, Docker, Kubernetes deployment."
+    },
+    {
+     "step": "4",
+     "skill": "ml-model-evaluation",
+     "instruction": "Design deployment validation tests, smoke tests, and performance benchmarks."
+    },
+    {
+     "step": "5",
+     "skill": "eng-code-review-and-quality",
+     "instruction": "Review for security, scalability, and correctness."
+    },
+    {
+     "step": "6",
+     "skill": "web-documentation",
+     "instruction": "Compile deployment guide, API docs, and operational runbook."
+    }
+   ],
+   "md_path": "workflows/framework/fw-model-deployment.md"
+  },
+  {
+   "name": "fw-model-evaluation",
+   "category": "framework",
+   "description": "Framework-style model evaluation: metrics, benchmarks, cross-validation, ablation, statistical tests, bias.",
+   "keywords": [
+    "model-evaluation",
+    "metrics",
+    "ablation",
+    "cross-validation",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "ml-web-research",
+     "instruction": "Research latest evaluation metrics and benchmarks."
+    },
+    {
+     "step": "2",
+     "skill": "eng-writing-plans",
+     "instruction": "Define evaluation protocol, metrics, datasets, cross-validation, ablation, statistical tests, bias criteria."
+    },
+    {
+     "step": "3",
+     "skill": "ml-model-evaluation",
+     "instruction": "Implement and run full evaluation suite: metrics, cross-validation, ablation, statistical tests."
+    },
+    {
+     "step": "4",
+     "skill": "ml-data-pipeline",
+     "instruction": "Prepare evaluation datasets: held-out, OOD, adversarial samples."
+    },
+    {
+     "step": "5",
+     "skill": "ml-model-development",
+     "instruction": "Implement inference scripts and batch evaluation runner."
+    },
+    {
+     "step": "6",
+     "skill": "eng-code-review-and-quality",
+     "instruction": "Review for correctness, statistical validity, and reproducibility."
+    },
+    {
+     "step": "7",
+     "skill": "web-documentation",
+     "instruction": "Compile evaluation report with metrics, ablation results, bias analysis, and recommendations."
+    }
+   ],
+   "md_path": "workflows/framework/fw-model-evaluation.md"
+  },
+  {
+   "name": "fw-orchestrate-agents",
+   "category": "framework",
+   "description": "Framework-style parallel agent orchestration via Devin/OpenCode/9Router CLI with LLM tiering.",
+   "keywords": [
+    "orchestrate",
+    "agents",
+    "parallel",
+    "devin",
+    "opencode",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest agent orchestration patterns and CLI tools."
+    },
+    {
+     "step": "2",
+     "skill": "eng-planning-and-task-breakdown",
+     "instruction": "Break work into independent tasks suitable for parallel agent execution."
+    },
+    {
+     "step": "3",
+     "skill": "dev-dispatching-parallel-agents",
+     "instruction": "Dispatch tasks to parallel agents with appropriate model tiering (senior/mid/junior)."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Collect and verify all agent outputs, resolve conflicts."
+    }
+   ],
+   "md_path": "workflows/framework/fw-orchestrate-agents.md"
+  },
+  {
+   "name": "fw-read-knowledge-graph",
+   "category": "framework",
+   "description": "Framework-style knowledge graph reading before starting any task.",
+   "keywords": [
+    "knowledge-graph",
+    "skills",
+    "discovery",
+    "framework",
+    "graph"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest knowledge graph techniques for agent context."
+    },
+    {
+     "step": "2",
+     "skill": "eng-context-engineering",
+     "instruction": "Read the knowledge graph JSON and query Graphify for all skills, workflows, and relationships."
+    },
+    {
+     "step": "3",
+     "skill": "eng-using-agent-skills",
+     "instruction": "Select the most specific skill and workflow for the task based on graph data."
+    }
+   ],
+   "md_path": "workflows/framework/fw-read-knowledge-graph.md"
+  },
+  {
+   "name": "fw-update-knowledge-graph",
+   "category": "framework",
+   "description": "Framework-style knowledge graph update after any project change.",
+   "keywords": [
+    "knowledge-graph",
+    "update",
+    "graphify",
+    "obsidian",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest knowledge graph update patterns."
+    },
+    {
+     "step": "2",
+     "skill": "eng-documentation-and-adrs",
+     "instruction": "Update the Obsidian knowledge graph JSON with new skills, workflows, files, and relationships."
+    },
+    {
+     "step": "3",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Refresh Graphify index and verify the graph is consistent."
+    }
+   ],
+   "md_path": "workflows/framework/fw-update-knowledge-graph.md"
+  },
+  {
+   "name": "fw-start-headroom-proxy",
+   "category": "framework",
+   "description": "Framework-style headroom proxy startup for input token reduction.",
+   "keywords": [
+    "headroom",
+    "proxy",
+    "token-reduction",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest token reduction techniques and proxy patterns."
+    },
+    {
+     "step": "2",
+     "skill": "eng-context-engineering",
+     "instruction": "Start the headroom proxy and verify it is reducing input tokens before LLM calls."
+    }
+   ],
+   "md_path": "workflows/framework/fw-start-headroom-proxy.md"
+  },
+  {
+   "name": "fw-verify-ponytail",
+   "category": "framework",
+   "description": "Framework-style ponytail output token reduction verification.",
+   "keywords": [
+    "ponytail",
+    "token-reduction",
+    "verify",
+    "agents-md",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest output token reduction patterns."
+    },
+    {
+     "step": "2",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Verify ponytail output token reduction is active via AGENTS.md rules."
+    }
+   ],
+   "md_path": "workflows/framework/fw-verify-ponytail.md"
+  },
+  {
+   "name": "fw-ecommerce-setup",
+   "category": "framework",
+   "description": "Framework-style ecommerce setup: product catalog, cart, checkout, orders, shadcn/ui storefront.",
+   "keywords": [
+    "ecommerce",
+    "catalog",
+    "cart",
+    "checkout",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest ecommerce patterns and tools."
+    },
+    {
+     "step": "2",
+     "skill": "eng-spec-driven-development",
+     "instruction": "Spec the MVP: catalog, cart, checkout, orders."
+    },
+    {
+     "step": "3",
+     "skill": "ecom-ecommerce-setup",
+     "instruction": "Set up ecommerce features on Cloudflare Workers + Next.js + D1."
+    },
+    {
+     "step": "4",
+     "skill": "ecom-logto-authentication",
+     "instruction": "Integrate Logto OIDC/OAuth2 authentication."
+    },
+    {
+     "step": "5",
+     "skill": "stripe-stripe-best-practices",
+     "instruction": "Integrate Stripe Checkout + webhooks."
+    },
+    {
+     "step": "6",
+     "skill": "eng-test-driven-development",
+     "instruction": "TDD the cart and checkout logic."
+    },
+    {
+     "step": "7",
+     "skill": "e2e-testing",
+     "instruction": "E2E the purchase flow with test cards."
+    }
+   ],
+   "md_path": "workflows/framework/fw-ecommerce-setup.md"
+  },
+  {
+   "name": "fw-ai-agent-setup",
+   "category": "framework",
+   "description": "Framework-style AI agent setup: recommendations, chatbot, smart search, inventory forecasting.",
+   "keywords": [
+    "ai-agent",
+    "chatbot",
+    "recommendations",
+    "forecasting",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest AI agent patterns and tools."
+    },
+    {
+     "step": "2",
+     "skill": "eng-spec-driven-development",
+     "instruction": "Spec the AI agent: recommendations, chatbot, search, forecasting."
+    },
+    {
+     "step": "3",
+     "skill": "ecom-ai-agent-integration",
+     "instruction": "Integrate AI agents using Cloudflare Workers AI."
+    },
+    {
+     "step": "4",
+     "skill": "llm-app-integration",
+     "instruction": "Wire the LLM integration with error handling."
+    },
+    {
+     "step": "5",
+     "skill": "eng-test-driven-development",
+     "instruction": "TDD the agent logic and response handling."
+    },
+    {
+     "step": "6",
+     "skill": "eng-observability-and-instrumentation",
+     "instruction": "Monitor agent quality and latency."
+    }
+   ],
+   "md_path": "workflows/framework/fw-ai-agent-setup.md"
+  },
+  {
+   "name": "fw-seo-optimization",
+   "category": "framework",
+   "description": "Framework-style SEO optimization: Schema.org, sitemap, robots.txt, Open Graph, Core Web Vitals.",
+   "keywords": [
+    "seo",
+    "schema",
+    "sitemap",
+    "open-graph",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest SEO best practices and techniques."
+    },
+    {
+     "step": "2",
+     "skill": "web-frontend-seo",
+     "instruction": "Implement Schema.org structured data, sitemaps, robots.txt, Open Graph, Core Web Vitals."
+    },
+    {
+     "step": "3",
+     "skill": "web-performance-optimization",
+     "instruction": "Optimize Core Web Vitals as ranking signals."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Verify SEO with Lighthouse and search console."
+    }
+   ],
+   "md_path": "workflows/framework/fw-seo-optimization.md"
+  },
+  {
+   "name": "fw-compliance-audit",
+   "category": "framework",
+   "description": "Framework-style compliance audit: GDPR, CCPA, Google Merchant Center, Facebook/Meta.",
+   "keywords": [
+    "compliance",
+    "gdpr",
+    "ccpa",
+    "audit",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest compliance regulations and requirements."
+    },
+    {
+     "step": "2",
+     "skill": "ecom-compliance-audit",
+     "instruction": "Audit for GDPR, CCPA, Google Merchant Center, Facebook/Meta compliance."
+    },
+    {
+     "step": "3",
+     "skill": "web-frontend-regulations",
+     "instruction": "Check frontend compliance: WCAG, EAA, ADA, GDPR cookie consent."
+    },
+    {
+     "step": "4",
+     "skill": "web-backend-regulations",
+     "instruction": "Check backend compliance: GDPR data processing, SOC 2, HIPAA, audit logging."
+    },
+    {
+     "step": "5",
+     "skill": "sec-report-writing",
+     "instruction": "Write compliance audit report with findings and remediation steps."
+    }
+   ],
+   "md_path": "workflows/framework/fw-compliance-audit.md"
+  },
+  {
+   "name": "fw-token-reduction-setup",
+   "category": "framework",
+   "description": "Framework-style full token reduction setup: headroom proxy + ponytail + graphify + obsidian.",
+   "keywords": [
+    "token-reduction",
+    "headroom",
+    "ponytail",
+    "graphify",
+    "obsidian",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest token reduction techniques and tools."
+    },
+    {
+     "step": "2",
+     "skill": "eng-context-engineering",
+     "instruction": "Start the headroom proxy for input token reduction."
+    },
+    {
+     "step": "3",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Verify ponytail output token reduction is active via AGENTS.md."
+    },
+    {
+     "step": "4",
+     "skill": "eng-documentation-and-adrs",
+     "instruction": "Set up Graphify codebase knowledge graph and Obsidian knowledge graph."
+    }
+   ],
+   "md_path": "workflows/framework/fw-token-reduction-setup.md"
+  },
+  {
+   "name": "fw-spec-driven-development",
+   "category": "framework",
+   "description": "Framework-style spec-driven development: write structured spec before code, then implement with TDD.",
+   "keywords": [
+    "spec",
+    "tdd",
+    "spec-driven",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest spec-driven development patterns."
+    },
+    {
+     "step": "2",
+     "skill": "eng-spec-driven-development",
+     "instruction": "Write a structured spec with requirements, acceptance criteria, and constraints."
+    },
+    {
+     "step": "3",
+     "skill": "eng-test-driven-development",
+     "instruction": "Implement against the spec with TDD verification."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Verify all spec acceptance criteria are met."
+    }
+   ],
+   "md_path": "workflows/framework/fw-spec-driven-development.md"
+  },
+  {
+   "name": "fw-agentic-coding-loop",
+   "category": "framework",
+   "description": "Framework-style agentic coding loop: explore, plan, implement, commit with human approval gates.",
+   "keywords": [
+    "agentic",
+    "coding-loop",
+    "explore",
+    "plan",
+    "implement",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest agentic coding patterns."
+    },
+    {
+     "step": "2",
+     "skill": "eng-planning-and-task-breakdown",
+     "instruction": "Explore the codebase and plan the implementation."
+    },
+    {
+     "step": "3",
+     "skill": "eng-incremental-implementation",
+     "instruction": "Implement the plan incrementally with human approval at each phase."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Verify all changes pass tests before committing."
+    }
+   ],
+   "md_path": "workflows/framework/fw-agentic-coding-loop.md"
+  },
+  {
+   "name": "fw-parallel-agent-execution",
+   "category": "framework",
+   "description": "Framework-style parallel agent execution with worktree isolation for simultaneous independent tasks.",
+   "keywords": [
+    "parallel",
+    "agents",
+    "worktree",
+    "isolation",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest parallel agent execution patterns."
+    },
+    {
+     "step": "2",
+     "skill": "dev-using-git-worktrees",
+     "instruction": "Set up git worktrees for each parallel agent."
+    },
+    {
+     "step": "3",
+     "skill": "dev-dispatching-parallel-agents",
+     "instruction": "Dispatch tasks to parallel agents in isolated worktrees."
+    },
+    {
+     "step": "4",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Collect and merge all agent outputs."
+    }
+   ],
+   "md_path": "workflows/framework/fw-parallel-agent-execution.md"
+  },
+  {
+   "name": "fw-role-separated-agents",
+   "category": "framework",
+   "description": "Framework-style role-separated agent workflow: Planner decomposes, Executor implements, Reviewer verifies.",
+   "keywords": [
+    "role-separated",
+    "planner",
+    "executor",
+    "reviewer",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest role-separated agent patterns."
+    },
+    {
+     "step": "2",
+     "skill": "eng-planning-and-task-breakdown",
+     "instruction": "Planner decomposes the task into ordered implementation steps."
+    },
+    {
+     "step": "3",
+     "skill": "eng-incremental-implementation",
+     "instruction": "Executor implements each step with fresh context."
+    },
+    {
+     "step": "4",
+     "skill": "eng-code-review-and-quality",
+     "instruction": "Reviewer verifies each implementation with fresh context."
+    }
+   ],
+   "md_path": "workflows/framework/fw-role-separated-agents.md"
+  },
+  {
+   "name": "fw-verification-loop",
+   "category": "framework",
+   "description": "Framework-style verification loop: treat tests as the executable definition of done.",
+   "keywords": [
+    "verification",
+    "tests",
+    "done",
+    "framework"
+   ],
+   "steps": [
+    {
+     "step": "1",
+     "skill": "web-web-research",
+     "instruction": "Research latest verification loop patterns."
+    },
+    {
+     "step": "2",
+     "skill": "dev-verification-before-completion",
+     "instruction": "Run verification commands and confirm output before declaring success."
+    },
+    {
+     "step": "3",
+     "skill": "eng-test-driven-development",
+     "instruction": "Ensure tests are the executable definition of done, not an afterthought."
+    }
+   ],
+   "md_path": "workflows/framework/fw-verification-loop.md"
   }
  ]
 }

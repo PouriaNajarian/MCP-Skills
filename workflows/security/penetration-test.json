@@ -1,0 +1,22 @@
+{
+  "name": "penetration-test",
+  "description": "Authorized penetration testing engagement",
+  "phases": {
+    "Lead": [
+      { "agent": "pentest-lead", "tier": "Senior", "file": ".devin/agents/senior/pentest-lead.md", "task": "Define the authorized engagement scope and testing plan.", "output": "reports/penetration-test/{date}_{target}_scope-plan.md" }
+    ],
+    "Parallel": [
+      { "agent": "web-security", "tier": "Mid", "file": ".devin/agents/mid/web-security.md", "task": "Assess the authorized web application surface.", "output": "reports/penetration-test/{date}_{target}_web-security.md" },
+      { "agent": "api-security", "tier": "Mid", "file": ".devin/agents/mid/api-security.md", "task": "Assess the authorized API surface.", "output": "reports/penetration-test/{date}_{target}_api-security.md" },
+      { "agent": "infrastructure-security", "tier": "Mid", "file": ".devin/agents/mid/infrastructure-security.md", "task": "Assess authorized infrastructure exposure.", "output": "reports/penetration-test/{date}_{target}_infrastructure-security.md" },
+      { "agent": "web-scanner", "tier": "Junior", "file": ".devin/agents/junior/web-scanner.md", "task": "Perform authorized automated web reconnaissance and scanning.", "output": "reports/penetration-test/{date}_{target}_web-scan-raw.md" },
+      { "agent": "port-scanner", "tier": "Junior", "file": ".devin/agents/junior/port-scanner.md", "task": "Perform authorized port and service scanning.", "output": "reports/penetration-test/{date}_{target}_port-scan-raw.md" }
+    ],
+    "Validate": [
+      { "agent": "exploitation", "tier": "Mid", "file": ".devin/agents/mid/exploitation.md", "task": "Validate candidate findings in reports/penetration-test/{date}_{target}_*.md without exceeding authorization.", "output": "reports/penetration-test/{date}_{target}_validated-findings.md" }
+    ],
+    "Report": [
+      { "agent": "security-documentation", "tier": "Mid", "file": ".devin/agents/mid/security-documentation.md", "task": "Compile the engagement outputs into a final security report.", "output": "reports/penetration-test/{date}_{target}_final-report.md" }
+    ]
+  }
+}

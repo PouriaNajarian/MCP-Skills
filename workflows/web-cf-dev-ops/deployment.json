@@ -1,0 +1,19 @@
+{
+  "name": "deployment",
+  "description": "Cloudflare Pages and Workers deployment with CI/CD",
+  "phases": {
+    "Lead": [
+      { "agent": "devops-lead", "tier": "Senior", "file": ".devin/agents/senior/devops-lead.md", "task": "Define the deployment strategy and environment configuration for {target}.", "output": "reports/deployment/{date}_{target}_deployment-plan.md" }
+    ],
+    "Parallel": [
+      { "agent": "cloud-engineer", "tier": "Mid", "file": ".devin/agents/mid/cloud-engineer.md", "task": "Configure Wrangler, Cloudflare bindings, and environment settings for {target}.", "output": "reports/deployment/{date}_{target}_cloud-config.md" },
+      { "agent": "dependency-checker", "tier": "Junior", "file": ".devin/agents/junior/dependency-checker.md", "task": "Audit dependencies for Cloudflare Workers compatibility and security for {target}.", "output": "reports/deployment/{date}_{target}_dependency-audit.md" }
+    ],
+    "Validate": [
+      { "agent": "code-reviewer", "tier": "Mid", "file": ".devin/agents/mid/code-reviewer.md", "task": "Review deployment configuration in reports/deployment/{date}_{target}_*.md for correctness and security.", "output": "reports/deployment/{date}_{target}_config-review.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Compile deployment guide and runbook for {target}.", "output": "reports/deployment/{date}_{target}_deployment-guide.md" }
+    ]
+  }
+}

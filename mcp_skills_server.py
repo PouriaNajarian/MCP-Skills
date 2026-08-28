@@ -804,6 +804,15 @@ def _references_for(kind: str, item: dict[str, Any]) -> list[dict[str, Any]]:
             "hint": "Read this SKILL.md for the full instructions",
         })
     elif kind == "workflows":
+        md_path = item.get("md_path") or ""
+        if md_path:
+            md_full = BASE_DIR / md_path
+            refs.append({
+                "type": "workflow_md", "name": name,
+                "path": str(md_full) if md_full.exists() else None,
+                "relative_path": md_path,
+                "hint": "Read the full workflow MD file with steps, quality gates and agent usage",
+            })
         refs.append({"type": "catalog_file", "name": name, "path": str(CATALOG_FILES["workflows"])})
         for st in (item.get("steps") or [])[:10]:
             sname = st.get("skill") if isinstance(st, dict) else None
@@ -2318,7 +2327,7 @@ def add_skill(
 
 _ADVICE_DEADLINE_S = 140  # hard cap: degrade remaining categories to vector after this
 
-# Final reviewer step for full advice (polish/optimize the report before it
+# Final reviewer step for task advice (polish/optimize the report before it
 # reaches the user agent). Point REVIEWER_BASE_URL/API_KEY/MODEL at any
 # OpenAI-compatible API (e.g. Claude Opus 5) - defaults to DeepSeek.
 REVIEWER_ENABLED = os.environ.get("REVIEWER_ENABLED", "1").lower() not in ("0", "false", "no")
@@ -2461,7 +2470,7 @@ def _advice_postprocess(
 
 @mcp.tool()
 def _advice_review(requirement: str, advice: dict[str, Any]) -> dict[str, Any]:
-    """Final reviewer: polish + optimize the full-advice report with the
+    """Final reviewer: polish + optimize the task-advice report with the
     configured reviewer model (REVIEWER_MODEL, default DeepSeek; point it at
     Claude Opus 5 etc. via REVIEWER_BASE_URL/API_KEY/MODEL). The schema is
     preserved; on any failure the original report is returned unchanged."""
@@ -2496,19 +2505,81 @@ def _advice_review(requirement: str, advice: dict[str, Any]) -> dict[str, Any]:
     return advice
 
 
-def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None) -> dict[str, Any]:
-    """FULL-CATALOG advisor for any requirement (skills + workflows + MCP servers + agents).
+@mcp.tool()
+def sync_skills() -> dict[str, Any]:
+    """Re-index everything: skills + workflows + MCP servers + agents.
 
-    USE THIS FIRST for any new task. Preprocesses the requirement with DeepSeek
-    (intent + per-catalog search queries), runs COMBINED ranking (vector + LLM)
-    across every catalog, then post-processes the hits into concrete advice:
-    which skills to load, which workflow to follow, which MCP server/agent to
-    use, in what order, and what to watch out for. One call = full guidance.
+    New items are embedded+added, changed items re-embedded, removed items
+    deleted (content-hash detection), for every catalog kind.
     """
-    requirement = (requirement or "").strip()
-    if not requirement:
-        return {"error": "requirement is required"}
+    stats = _sync_db()
+    for kind_result in _sync_all_kinds().values():
+        stats[f"{kind_result['kind']}:added"] = kind_result["added"]
+        stats[f"{kind_result['kind']}:updated"] = kind_result["updated"]
+        stats[f"{kind_result['kind']}:removed"] = kind_result["removed"]
+    emit_event("sync_all", **{k: v for k, v in stats.items() if isinstance(v, (int, float, str))})
+    return stats
+
+
+@mcp.tool()
+def get_related_docs(task: str, *, limit: int = 5) -> list[dict[str, Any]]:
+    """Find documentation / reference pages relevant to a task.
+
+    Combined ranking over the docs catalog (vector + DeepSeek fused). Each hit
+    has name, description, category, keywords and the docs url - use the url
+    when you need the actual documentation page.
+    """
+    return _rank_kind_combined("docs", task, limit)
+
+
+@mcp.tool()
+def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> dict[str, Any]:
+    """Turn ANY user prompt into full-catalog advice (one-call advisor).
+
+    USE THIS FIRST for any new task. DeepSeek preprocesses the raw prompt into
+    a clean requirement (intent, constraints, focus areas), then runs COMBINED
+    ranking (vector + LLM) across ALL catalogs (skills, workflows, MCP servers,
+    agents, docs, tools, features) and post-processes the hits into concrete
+    advice: which skills to load, which workflow to follow, which MCP
+    server/agent to use, in what order, and what to watch out for. The reply
+    includes the parsed prompt, per-catalog hits, a plan (summary, recommended
+    items, ordered steps, cautions) and - for every recommendation -
+    references/links the agent can read for details.
+    """
+    prompt = (prompt or "").strip()
+    if not prompt:
+        return {"error": "prompt is required"}
     t0 = time.time()
+
+    # 1. Parse the raw prompt into a clean requirement.
+    parsed = {"requirement": prompt, "intent": "", "constraints": [], "focus": []}
+    try:
+        data = _chat_completions(
+            [{
+                "role": "user",
+                "content": (
+                    "You extract an actionable requirement from a raw user prompt.\n"
+                    "USER PROMPT: " + prompt + "\n\n"
+                    'Return ONLY JSON: {"requirement": "<clean 1-2 sentence task>", '
+                    '"intent": "<one line goal>", "constraints": ["<tech/context limits>"], '
+                    '"focus": ["<key areas: e.g. backend, security, performance>"]}'
+                ),
+            }],
+            timeout=25, max_tokens=700,
+        )
+        obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
+        parsed = {
+            "requirement": str(obj.get("requirement") or prompt)[:400],
+            "intent": str(obj.get("intent") or ""),
+            "constraints": [str(c) for c in (obj.get("constraints") or []) if str(c).strip()][:5],
+            "focus": [str(f) for f in (obj.get("focus") or []) if str(f).strip()][:5],
+        }
+    except Exception as exc:  # noqa: BLE001
+        print(f"task_advice preprocess failed ({exc}); using raw prompt", file=sys.stderr)
+    requirement = parsed["requirement"]
+
+    # 2. Full-catalog pipeline: preprocess intent -> combined ranking per
+    #    catalog -> postprocess into a plan -> final review.
     if progress_cb:
         progress_cb("preprocessing requirement (DeepSeek)")
     intent_obj = _advice_preprocess(requirement)
@@ -2565,102 +2636,38 @@ def get_full_advice(requirement: str, *, limit: int = 3, progress_cb: Any = None
             advice["recommended_workflow"] = {
                 "name": wf.get("name"), "category": wf.get("category"),
                 "steps": wf.get("steps", []),
+                "md_path": wf.get("md_path", ""),
             }
             break
+    advice["workflow_md_paths"] = {
+        wf["name"]: wf.get("md_path", "")
+        for wf in categories.get("workflows", [])
+        if wf.get("md_path")
+    }
     advice["how_to_read"] = {
         "skills": [f'get_skill("{i["name"]}")' for i in categories["skills"][:5]],
-        "workflows": [f'get_workflow("{i["name"]}")' for i in categories["workflows"][:3]],
+        "workflows": [
+            {"tool": f'get_workflow("{i["name"]}")', "md_path": i.get("md_path", "")}
+            for i in categories["workflows"][:3]
+        ],
         "mcpservers": [f'get_mcp_server("{i["name"]}")' for i in categories["mcpservers"][:3]],
         "agents": [f'get_agent("{i["name"]}")' for i in categories["agents"][:3]],
         "docs": [i.get("url", f'get_related_docs("{i["name"]}")') for i in categories["docs"][:3]],
-        "tools": [i.get("url", f'search_tools("{i["name"]}")') for i in categories["tools"][:3]],
+        "tools": [i.get("url", f'get_tools_combined("{i["name"]}")') for i in categories["tools"][:3]],
         "features": [i.get("url", f'get_features_combined("{i["name"]}")') for i in categories["features"][:3]],
     }
     emit_event(
-        "full_advice", requirement=requirement[:80], intent=intent_obj.get("intent", "")[:80],
+        "task_advice", prompt=prompt[:80], requirement=requirement[:80],
+        intent=intent_obj.get("intent", "")[:80],
         **{f"{k}_hits": len(v) for k, v in categories.items()},
     )
     return {
+        "original_prompt": prompt,
+        "parsed": parsed,
         "requirement": requirement,
         "intent": intent_obj.get("intent", ""),
         "categories": categories,
         "advice": advice,
-        "elapsed_s": round(time.time() - t0, 1),
-    }
-
-
-@mcp.tool()
-def sync_skills() -> dict[str, Any]:
-    """Re-index everything: skills + workflows + MCP servers + agents.
-
-    New items are embedded+added, changed items re-embedded, removed items
-    deleted (content-hash detection), for every catalog kind.
-    """
-    stats = _sync_db()
-    for kind_result in _sync_all_kinds().values():
-        stats[f"{kind_result['kind']}:added"] = kind_result["added"]
-        stats[f"{kind_result['kind']}:updated"] = kind_result["updated"]
-        stats[f"{kind_result['kind']}:removed"] = kind_result["removed"]
-    emit_event("sync_all", **{k: v for k, v in stats.items() if isinstance(v, (int, float, str))})
-    return stats
-
-
-@mcp.tool()
-def get_related_docs(task: str, *, limit: int = 5) -> list[dict[str, Any]]:
-    """Find documentation / reference pages relevant to a task.
-
-    Combined ranking over the docs catalog (vector + DeepSeek fused). Each hit
-    has name, description, category, keywords and the docs url - use the url
-    when you need the actual documentation page.
-    """
-    return _rank_kind_combined("docs", task, limit)
-
-
-@mcp.tool()
-def get_task_advice(prompt: str, *, limit: int = 3) -> dict[str, Any]:
-    """Turn ANY user prompt into full-catalog advice.
-
-    USE THIS when the user gives you a raw, unstructured prompt. DeepSeek
-    preprocesses it into a clean requirement (intent, constraints, focus
-    areas), then get_full_advice runs combined ranking across ALL catalogs
-    (skills, workflows, MCP servers, agents, docs, tools) and returns a plan:
-    summary, recommended items, ordered phases/steps, cautions, and - for
-    every recommendation - references/links the agent can read for details
-    (skill files, repos, docs URLs, install commands).
-    """
-    prompt = (prompt or "").strip()
-    if not prompt:
-        return {"error": "prompt is required"}
-    t0 = time.time()
-    parsed = {"requirement": prompt, "intent": "", "constraints": [], "focus": []}
-    try:
-        data = _chat_completions(
-            [{
-                "role": "user",
-                "content": (
-                    "You extract an actionable requirement from a raw user prompt.\n"
-                    "USER PROMPT: " + prompt + "\n\n"
-                    'Return ONLY JSON: {"requirement": "<clean 1-2 sentence task>", '
-                    '"intent": "<one line goal>", "constraints": ["<tech/context limits>"], '
-                    '"focus": ["<key areas: e.g. backend, security, performance>"]}'
-                ),
-            }],
-            timeout=25, max_tokens=700,
-        )
-        obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
-        parsed = {
-            "requirement": str(obj.get("requirement") or prompt)[:400],
-            "intent": str(obj.get("intent") or ""),
-            "constraints": [str(c) for c in (obj.get("constraints") or []) if str(c).strip()][:5],
-            "focus": [str(f) for f in (obj.get("focus") or []) if str(f).strip()][:5],
-        }
-    except Exception as exc:  # noqa: BLE001
-        print(f"task_advice preprocess failed ({exc}); using raw prompt", file=sys.stderr)
-    advice = get_full_advice(parsed["requirement"], limit=limit)
-    return {
-        "original_prompt": prompt,
-        "parsed": parsed,
-        **advice,
         "elapsed_s": round(time.time() - t0, 1),
     }
 
@@ -2786,14 +2793,37 @@ _USAGE_GUIDE = """# MCP Skills Server - Usage Guide
 
 ## What it does
 Before an agent starts any task, it asks this server which skills, workflows,
-MCP servers or AI agents apply. The server ranks four catalogs (635+ skills,
-19 workflows, 33 MCP servers, 33 agents) and returns the best matches with
-descriptions, engines used, and (for LLM) reasons.
+MCP servers, AI agents, docs, tools or product features apply. Seven catalogs
+(680+ skills, 50+ workflows, 60 MCP servers, 45+ agents, 55+ docs, 60+ tools,
+110+ features) are vector-indexed; every catalog is ranked by three engines
+(vector, LLM, combined) and get_task_advice turns a raw prompt into a
+complete, ready-to-execute plan.
 
-## Best entry point
-get_full_advice(requirement) - ONE call returns intent + combined-ranked hits
-from ALL catalogs + an LLM-written plan: recommended skills/workflow/MCP
-server/agent, ordered steps and cautions.
+## Task advice - START HERE (one-call workflow)
+get_task_advice(prompt, limit=3) - ONE call for any new task:
+1. DeepSeek parses the raw prompt into a clean requirement (intent,
+   constraints, focus areas).
+2. Combined ranking (vector + LLM) runs on ALL seven catalogs.
+3. DeepSeek post-processes the hits into a plan: summary, recommended
+   {skills, workflow, mcpserver, agent, docs, tools, features}, phased plan
+   (Setup -> Implement -> Verify), ordered steps, cautions, references
+   (skill file paths, docs/tool URLs, install commands) and how_to_read
+   (the exact MCP calls to fetch full details).
+4. Follow how_to_read: get_skill(name) -> full SKILL.md, get_workflow(name)
+   -> ordered steps, get_mcp_server(name)/get_agent(name) -> install +
+   usage guides; open the docs/tool URLs in references.
+5. Apply the plan phase by phase, heed the cautions, then verify before
+   completion.
+
+## Recommended agent workflow
+1. Receive a task from the user.
+2. Call get_task_advice(task) - full-catalog guidance in one call.
+3. Read advice.how_to_read and follow the exact calls (get_skill /
+   get_workflow / get_mcp_server / get_agent).
+4. Apply the recommended workflow + skills + MCP server/agent, implement
+   per the plan phases, then verify before completion.
+5. Make it reusable: create_workflow(task) saves the plan; reuse it later
+   with get_workflows_for_task(task).
 
 ## Live research
 Every skills request (get_skills_vector / get_skills_llm / get_skills_combined)
@@ -2808,35 +2838,36 @@ FIRST runs a live research pass (unless disabled or within the cooldown):
 Settings: RESEARCH_ENABLED, RESEARCH_COOLDOWN (s, default 300),
 RESEARCH_BUDGET (s, default 25), RESEARCH_MAX_NEW (default 4).
 
-## Core tools (43)
-- get_full_advice(requirement, limit=3) - FULL-CATALOG advisor (best first call)
+## Core tools (63)
+- get_task_advice(prompt, limit=3) - FULL-CATALOG advisor (use this first):
+  parses the raw prompt, then runs combined ranking on every catalog and
+  returns a plan with steps, cautions, references and how_to_read.
 - get_skills_combined(task, limit=5)  - BEST DEFAULT for one catalog: vector
   index AND DeepSeek fused (reciprocal-rank fusion). ~10-30s.
 - get_skills_vector(task, limit=5)    - fast local ranking (chroma + BM25), ~10ms.
 - get_skills_llm(task, limit=5)       - DeepSeek semantic ranking with reasons.
 - get_skills_batch(tasks, limit=2)    - one call ranks up to 15 tasks.
-- get_workflows_* / get_mcpservers_* / get_agents_* - same five variations
-  (vector/llm/combined/for_task/batch) for the other catalogs.
+- get_workflows_* / get_mcpservers_* / get_agents_* / get_docs_* / get_tools_*
+  / get_features_* - same five variations (vector/llm/combined/for_task/batch)
+  for the other six catalogs.
 - get_skill(name) / get_workflow(name) / get_mcp_server(name) / get_agent(name)
+  - full instructions + references for one item.
+- get_related_docs(task, limit) - combined ranking over the docs catalog.
 - search_mcp_servers(...), search_agents(...) - filterable catalog search.
-- list_all_skills(category), list_workflows(), list_categories(),
-  similar_skills(name), skill_health(name).
+- list_all_skills(category), list_categories(), list_workflows(),
+  list_workflow_categories(), similar_skills(name), skill_health(name).
 - add_skill(...), create_workflow(task, ...), add_mcp_server(...),
   add_agent(...) - grow the catalogs (auto-indexed).
 - sync_skills() (all) / sync_workflows() / sync_mcpservers() / sync_agents()
-  (one catalog) - re-index the vector DBs.
+  / sync_docs() / sync_tools() (one catalog) - re-index the vector DBs.
+- discover_all(requirement, budget_s, max_new) - live web research grows
+  ALL catalogs at once.
 - status() - index health, embedder info, per-catalog counts.
-- get_help(topic) - this guide (topics: overview, workflow, rankers).
-
-## Recommended agent workflow
-1. Receive a task from the user.
-2. Call get_full_advice(task) - full-catalog guidance in one call.
-3. Read the recommended skills/workflow/MCP server/agent + steps.
-4. For each chosen skill call get_skill(name) to read its full instructions.
-5. Apply the guidance to the task, then verify before completion.
+- get_help(topic) - this guide (topics: overview, advice, workflow, rankers,
+  tools, or a tool name).
 
 ## When to use which ranker
-- New task / full picture: get_full_advice
+- New task / full picture: get_task_advice
 - Default / best quality per catalog: get_*_combined
 - Speed-critical or many queries: get_*_vector / get_*_batch
 - Ambiguous / semantic tasks (e.g. brand names, vague wording): get_*_llm
@@ -2852,18 +2883,21 @@ def get_help(topic: str = "overview") -> str:
     engine.
 
     Args:
-        topic: 'overview' (default), 'workflow', 'rankers', or a tool name
-            like 'get_skills_combined'.
+        topic: 'overview' (default), 'advice' (the get_task_advice one-call
+            workflow), 'workflow', 'rankers', 'tools', or a tool name like
+            'get_skills_combined'.
     """
     topic = (topic or "overview").strip().lower()
     if topic in ("overview", "help", "usage"):
         return _USAGE_GUIDE
+    if topic in ("advice", "advisor", "task advice", "task_advice"):
+        return _USAGE_GUIDE.split("## Task advice - START HERE (one-call workflow)")[1].split("## Recommended agent workflow")[0]
     if topic in ("workflow", "flow", "agent"):
-        return _USAGE_GUIDE.split("## Recommended agent workflow")[1]
+        return _USAGE_GUIDE.split("## Recommended agent workflow")[1].split("## Live research")[0]
     if topic in ("rankers", "ranking", "engines"):
         return _USAGE_GUIDE.split("## When to use which ranker")[1]
     if topic in ("tools", "functions"):
-        return _USAGE_GUIDE.split("## Core tools")[1].split("## Recommended")[0]
+        return _USAGE_GUIDE.split("## Core tools (63)")[1].split("## When to use")[0]
     # topic is a tool name: explain that tool
     guide = _USAGE_GUIDE
     for tool_name in (
@@ -2895,11 +2929,17 @@ def skill_discovery_prompt() -> str:
     """Guide an agent through discovering skills for its current task."""
     return (
         "You have access to the mcp-skills server. Before starting the user's "
-        "task, discover which skills apply:\n"
-        "1. Call get_skills_combined with the task description.\n"
-        "2. Read the top results and call get_skill(name) for each chosen skill.\n"
-        "3. Apply the skills' instructions to the task.\n"
-        "If unsure how to use the server, call get_help()."
+        "task, discover which skills, workflows, MCP servers and agents apply:\n"
+        "1. Call get_task_advice(prompt) with the raw task - ONE call returns "
+        "combined-ranked hits from ALL catalogs plus an ordered plan, steps, "
+        "cautions, references and how_to_read (the exact follow-up calls).\n"
+        "2. Follow how_to_read: call get_skill(name) for full instructions, "
+        "get_workflow(name) for the workflow steps, and get_mcp_server(name) / "
+        "get_agent(name) for install guides.\n"
+        "3. Apply the instructions to the task, then verify before completion.\n"
+        "Single catalog only? Use get_skills_combined(task) (or "
+        "get_workflows_combined / get_mcpservers_combined / get_agents_combined). "
+        "Unsure how to use the server? Call get_help()."
     )
 
 

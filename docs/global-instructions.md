@@ -6,10 +6,11 @@ This machine runs the **mcp-skills** MCP server (registered as `mcp-skills`).
 Before starting ANY development task - planning, coding, fixing, refactoring,
 or packaging - you MUST:
 
-1. Call `get_full_advice(requirement)` with the task description. It returns
-   one complete plan: recommended **skills**, **workflow**, **MCP server** and
-   **agent** per catalog (combined ranking = local vector index fused with
-   DeepSeek), plus ordered steps and cautions.
+1. Call `get_task_advice(prompt)` with the raw task description. It parses the
+   prompt into a clean requirement and returns one complete plan: recommended
+   **skills**, **workflow**, **MCP server** and **agent** per catalog (combined
+   ranking = local vector index fused with DeepSeek), plus ordered steps and
+   cautions.
    - If you only need one catalog, use `get_skills_combined` (or
      `get_workflows_combined`, `get_mcpservers_combined`, `get_agents_combined`).
    - If the task is urgent, `get_skills_vector` (~10ms) is the fast path.
@@ -23,7 +24,7 @@ or packaging - you MUST:
 
 If unsure how to use the server, call `get_help()` first.
 
-Full tool list (62): `get_full_advice`, `get_task_advice`, the seven
+Full tool list (63): `get_task_advice`, the seven
 `get_{skills,workflows,mcpservers,agents,docs,tools,features}_{vector,llm,
 combined,for_task,batch}` families, `get_skill/get_workflow/get_mcp_server/get_agent`,
 `get_related_docs`, `search_mcp_servers`, `search_agents`, `similar_skills`,

@@ -5,6 +5,21 @@
       "type": "local",
       "command": ["python", "D:\\Projects\\MCP Skills\\mcp_skills_server.py"],
       "enabled": true
+    },
+    "playwright": {
+      "type": "local",
+      "command": ["npx", "-y", "@playwright/mcp@latest", "--browser", "chromium"],
+      "enabled": true
+    },
+    "winremote": {
+      "type": "local",
+      "command": ["python", "-m", "winremote_mcp"],
+      "enabled": true
+    },
+    "filesystem": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "D:\\Projects", "D:\\Users"],
+      "enabled": true
     }
   },
   "agent": {

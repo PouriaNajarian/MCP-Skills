@@ -38,7 +38,7 @@ flowchart TD
 (FIFO worker, poll `/api/discover/status`; `purpose` biases the search queries).
 The result reports `added` (skills) plus `mcp_found`, `agent_found`,
 `docs_found` and `tools_found` (auto-discovery, links only), so one prompt can
-grow all six catalogs. The home page Discover box carries a **purpose
+grow all seven catalogs. The home page Discover box carries a **purpose
 selector** (All / Skills / MCP Servers / Agents / Docs / Tools).
 
 ## Daily scheduled pipeline

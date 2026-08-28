@@ -1,0 +1,20 @@
+{
+  "name": "fine-tuning",
+  "description": "Fine-tune a pre-trained model: data prep, fine-tune, evaluate, deploy, document",
+  "phases": {
+    "Lead": [
+      { "agent": "ml-lead", "tier": "Senior", "file": ".devin/agents/senior/ml-lead.md", "task": "Define the fine-tuning strategy, base model selection, and configuration for {target}.", "output": "reports/fine-tuning/{date}_{target}_fine-tuning-plan.md" }
+    ],
+    "Parallel": [
+      { "agent": "ml-engineer", "tier": "Mid", "file": ".devin/agents/mid/ml-engineer.md", "task": "Implement the fine-tuning script with PEFT/LoRA/QLoRA configuration for {target}.", "output": "reports/fine-tuning/{date}_{target}_fine-tuning-implementation.md" },
+      { "agent": "data-engineer", "tier": "Mid", "file": ".devin/agents/mid/data-engineer.md", "task": "Prepare and format the fine-tuning dataset (tokenization, splitting, augmentation) for {target}.", "output": "reports/fine-tuning/{date}_{target}_data-preparation.md" },
+      { "agent": "model-evaluator", "tier": "Mid", "file": ".devin/agents/mid/model-evaluator.md", "task": "Design evaluation protocol comparing fine-tuned model vs base model for {target}.", "output": "reports/fine-tuning/{date}_{target}_evaluation-design.md" }
+    ],
+    "Validate": [
+      { "agent": "code-reviewer", "tier": "Mid", "file": ".devin/agents/mid/code-reviewer.md", "task": "Review all fine-tuning implementations in reports/fine-tuning/{date}_{target}_*.md for correctness, reproducibility, and quality.", "output": "reports/fine-tuning/{date}_{target}_code-review.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Compile the fine-tuning outputs into final documentation including model card, fine-tuning guide, and evaluation report.", "output": "reports/fine-tuning/{date}_{target}_final-report.md" }
+    ]
+  }
+}

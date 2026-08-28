@@ -169,3 +169,27 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   during heavy syncs — prefer the dashboard for writes.
 - The 1000-task suite (evals1000.py) hasn't been re-run since the tools/docs
   catalogs were added.
+
+### Session 6 highlights
+- MCP tab overhaul (advice-first showcase): dashboard /api/mcp/info now leads
+  with a highlighted "Task advice (start here)" panel - get_task_advice one-call
+  workflow (parsed prompt, 7 catalogs, plan/steps/cautions, references,
+  how_to_read) with the exact follow-up calls (get_skill / get_workflow /
+  get_mcp_server / get_agent) and the single-catalog fallback (get_*_combined).
+  agent_flow rewritten to 7 advice-first steps (advice -> how_to_read -> apply
+  -> single-catalog rankers -> search_mcp_servers/search_agents/discover_all/
+  create_workflow -> verify); example_calls now lead with get_task_advice +
+  how_to_read follow-ups; discovery panel shows get_help topics.
+- Frontend: new advice panel markup + mdCode() helper (backticked tool names
+  render as code) in templates/index.html.
+- Server: _USAGE_GUIDE rewritten (Task advice - START HERE section, 63-tool
+  listing, exact follow-up calls); get_help topics now: overview / advice /
+  workflow / rankers / tools / <tool name>; skill-discovery prompt leads with
+  get_task_advice + how_to_read; fixed how_to_read tools fallback
+  search_tools -> get_tools_combined (nonexistent tool).
+- Docs pass: README (63 tools ref, task advice), tools.md (63 tools, help
+  topics, 63 in Tool Runner), overview.md (7 catalogs, 63 tools, advice
+  pipeline incl. review + how_to_read), advice-and-ranking.md (7-catalog
+  preprocess diagram, references/how_to_read design note), global-instructions
+  (63 tools), user-guide-frontend (advice panel + 63 tools), development.md
+  (63 tools). Both services restarted to pick up changes.

@@ -1,4 +1,4 @@
-# MCP Tools Reference (62 tools)
+# MCP Tools Reference (63 tools)
 
 All tools are registered via FastMCP (stdio transport; optional `--http` mode
 on `127.0.0.1:8788/mcp`). Every `get_*` tool takes `task`/`requirement` and an
@@ -12,8 +12,7 @@ repo/docs URLs, install commands).
 
 | Tool | Description |
 |---|---|
-| `get_full_advice(requirement, limit=3)` | **Use first for any new task.** DeepSeek preprocesses the requirement (intent + per-catalog search queries), runs **combined** ranking on all six catalogs, then post-processes the hits into a plan: `summary`, `recommended {skills[], workflow, mcpserver, agent, docs[], tools[]}`, phased `plan[]`, `steps[]`, `cautions[]`, per-category `references[]` and `how_to_read` (exact MCP calls to fetch details, e.g. `get_skill("...")`). |
-| `get_task_advice(prompt, limit=3)` | Raw user prompt → DeepSeek parses it (requirement, intent, constraints, focus) → delegates to `get_full_advice` → returns everything including the parsed prompt. |
+| `get_task_advice(prompt, limit=3)` | **Use first for any new task.** DeepSeek parses the raw prompt (requirement, intent, constraints, focus), preprocesses intent + per-catalog search queries, runs **combined** ranking on all seven catalogs, then post-processes the hits into a plan: `summary`, `recommended {skills[], workflow, mcpserver, agent, docs[], tools[]}`, phased `plan[]`, `steps[]`, `cautions[]`, per-category `references[]` and `how_to_read` (exact MCP calls to fetch details, e.g. `get_skill("...")`). Returns the parsed prompt alongside everything else. |
 | `discover_all(requirement, budget_s, max_new)` | Run the live research pipeline with category-aware GitHub/web queries to grow ALL catalogs at once: skills (written + indexed), MCP servers, AI agents, docs and tools (link-only). Returns a per-category summary. |
 
 ## 2. Catalog tool families (7 x 5 = 35 tools)
@@ -60,7 +59,7 @@ fall back to vector results tagged `"fallback": "llm unavailable: ..."`.
 
 | Tool | Description |
 |---|---|
-| `get_help(topic)` | usage guide (topics: overview, workflow, rankers) |
+| `get_help(topic)` | usage guide (topics: `overview`, `advice`, `workflow`, `rankers`, `tools`, or a tool name) |
 | `get_task_advice` | see section 1 |
 
 ## Example agent flow
@@ -68,8 +67,8 @@ fall back to vector results tagged `"fallback": "llm unavailable: ..."`.
 ```
 user: "implement a stripe checkout page with a sales analytics dashboard"
 
-1. get_task_advice(prompt)  (or get_full_advice(requirement))
-   -> intent, categories (6), advice{summary, recommended, plan, steps,
+1. get_task_advice(prompt)
+   -> parsed, intent, categories (7), advice{summary, recommended, plan, steps,
       cautions}, references, how_to_read
 2. follow how_to_read: get_skill("stripe-stripe-best-practices") -> file_content
    get_workflow("ui-implementation") -> steps
@@ -82,6 +81,6 @@ user: "implement a stripe checkout page with a sales analytics dashboard"
 
 The Query tab (and home Overview box) call the same engine through
 `POST /api/query` (`catalog`, `mode` = vector|llm|combined; `catalog=advice`
-starts an async full-advice task - poll `GET /api/query/advice/<task_id>` for
-status/phase). The MCP Tool Runner tab can call any of the 57 tools directly
+starts an async task-advice job - poll `GET /api/query/advice/<task_id>` for
+status/phase). The MCP Tool Runner tab can call any of the 63 tools directly
 via `POST /api/mcp/call`.

@@ -322,7 +322,7 @@ def run_query():
                     with _advice_lock:
                         _advice_tasks[tid]["phase"] = phase
 
-                res = srv.get_full_advice(task, limit=limit, progress_cb=cb)
+                res = srv.get_task_advice(task, limit=limit, progress_cb=cb)
                 with _advice_lock:
                     st = _advice_tasks[tid]
                     _advice_tasks[tid] = {
@@ -408,7 +408,7 @@ _advice_lock = threading.Lock()
 
 @app.get("/api/query/advice/<task_id>")
 def advice_status(task_id: str):
-    """Poll status of a background full-advice task."""
+    """Poll status of a background task-advice job."""
     with _advice_lock:
         t = _advice_tasks.get(task_id)
     if not t:
@@ -524,13 +524,26 @@ def mcp_info():
                 "events_file": str(srv.EVENTS_FILE),
             },
             "agent_flow": [
-                "1. Agent receives a task from the user.",
-                "2. Call get_skills_combined(task) - live research runs first (DeepSeek plans the search, GitHub/GitLab/web finds candidates, new skills are written+indexed), then vector candidates are injected into DeepSeek for corrective validation (related vs noise) plus its own picks - all with reasons.",
-                "3. For a reusable plan, call create_workflow(task): the LLM composes an ordered skill+instruction workflow, saved + vector-indexed. Or get_workflows_for_task(task) to reuse an existing one.",
-                "4. To extend the toolchain, search_mcp_servers(query, platform, ide) returns installable MCP servers with install commands; search_agents(query, usage_area) returns AI agents/IDEs with install + tutorial links.",
-                "5. For every chosen skill/workflow call get_skill(name) / get_workflow(name) to read the full instructions, then apply them.",
-                "6. Verify before completion (skills include verification workflows for this).",
+                "1. Agent receives a task (or raw user prompt) from the user.",
+                "2. CALL get_task_advice(prompt) FIRST - the one-call advisor. DeepSeek parses the prompt into a clean requirement (intent, constraints, focus), runs combined ranking (vector + LLM) across ALL 7 catalogs (skills, workflows, MCP servers, agents, docs, tools, features), and returns a ready-to-execute plan: summary, recommended items, phased plan (Setup -> Implement -> Verify), ordered steps, cautions, references (skill paths, docs/tool URLs, install commands) and how_to_read (the exact MCP calls to fetch full details).",
+                "3. Read advice.how_to_read and follow the exact calls it gives you: get_skill(name) -> full SKILL.md, get_workflow(name) -> ordered steps, get_mcp_server(name) / get_agent(name) -> install + usage guides; open the docs/tool URLs in advice.references.",
+                "4. Apply the plan: load every recommended skill with get_skill(name), follow the recommended workflow's steps, install/connect the recommended MCP server/agent if needed, then implement phase by phase and heed the cautions.",
+                "5. Only when you need ONE catalog: get_skills_combined(task) - vector + DeepSeek fused (~10-30s). Urgent or many queries: get_skills_vector (~10ms) or get_skills_batch (up to 15 tasks, one call). Ambiguous semantic tasks: get_skills_llm. The same 5 variations exist for workflows, mcpservers, agents, docs, tools and features.",
+                "6. Extend the toolchain: search_mcp_servers(query, platform, ide) -> installable MCP servers with install commands; search_agents(query, usage_area) -> AI agents/IDEs with install + tutorial links; discover_all(requirement) -> grows every catalog from live web research. Save a reusable plan: create_workflow(task) -> LLM-composed ordered steps, saved + vector-indexed; reuse with get_workflows_for_task(task).",
+                "7. Verify before completion (skills include verification workflows for this).",
             ],
+            "advice": {
+                "tool": "get_task_advice",
+                "tagline": "START HERE for every new task. ONE call turns any raw prompt into ranked recommendations from ALL 7 catalogs plus a ready-to-execute plan, with the exact follow-up calls to fetch full details.",
+                "returns": "parsed prompt (requirement, intent, constraints, focus) + categories (7 catalogs, combined-ranked) + advice {summary, recommended, plan phases, steps, cautions} + references (skill paths, docs/tool URLs, install commands) + how_to_read (exact MCP calls) + recommended_workflow (steps + md_path).",
+                "follow_up": [
+                    'advice.how_to_read -> get_skill("name") / get_workflow("name") / get_mcp_server("name") / get_agent("name")',
+                    'advice.references -> skill file paths, docs/tool URLs and install commands',
+                    'advice.plan + steps + cautions -> implement phase by phase (Setup -> Implement -> Verify)',
+                    'verify before completion (the plan includes a Verify phase)',
+                ],
+                "single_catalog": "One catalog only? get_skills_combined(task) is the default. Fast: get_skills_vector (~10ms). Many tasks: get_skills_batch (15 tasks, one call). Semantic/ambiguous: get_skills_llm. Same family for workflows / mcpservers / agents / docs / tools / features.",
+            },
             "engines": [
                 {
                     "name": "vector",
@@ -552,28 +565,41 @@ def mcp_info():
                 },
             ],
             "discovery": {
-                "how": "MCP clients call tools/list at connect time - tool names + descriptions are injected into the agent's context, so the agent 'sees' the callable functions. Prompts and resources are additional discoverable surfaces.",
+                "how": "At connect time MCP clients call tools/list - every tool name + description is injected into the agent's context, so the agent 'sees' get_task_advice (described as 'USE THIS FIRST'), the seven get_*_* ranking families, get_skill/get_workflow/get_mcp_server/get_agent and get_help. The skill-discovery prompt walks an agent through the advice-first flow; the mcp-skills://help resource carries the full usage guide.",
                 "prompts": ["skill-discovery"],
                 "resources": ["mcp-skills://help"],
                 "help_tool": "get_help",
+                "help_topics": ["overview", "advice", "workflow", "rankers", "tools"],
                 "tool_descriptions_count": 11,
             },
             "example_calls": [
                 {
-                    "label": "Fast local ranking",
+                    "label": "ONE-CALL ADVISOR - use this first for every new task",
+                    "code": 'get_task_advice({"prompt": "implement a stripe checkout page with a sales analytics dashboard"})',
+                },
+                {
+                    "label": "Then follow how_to_read - full skill instructions",
+                    "code": 'get_skill({"name": "stripe-stripe-best-practices"})',
+                },
+                {
+                    "label": "Read the recommended workflow steps",
+                    "code": 'get_workflow({"name": "ui-implementation"})',
+                },
+                {
+                    "label": "Single-catalog ranking (combined - best quality)",
+                    "code": 'get_skills_combined({"task": "deploy a fastapi app to azure", "limit": 5})',
+                },
+                {
+                    "label": "Fast local ranking (~10ms)",
                     "code": 'get_skills_vector({"task": "deploy a fastapi app to azure", "limit": 5})',
                 },
                 {
-                    "label": "Semantic ranking (DeepSeek)",
+                    "label": "Semantic ranking (DeepSeek, ambiguous tasks)",
                     "code": 'get_skills_llm({"task": "make a powerpoint presentation about sales", "limit": 5})',
                 },
                 {
-                    "label": "Integrated / combined ranking",
-                    "code": 'get_skills_combined({"task": "compare competitors for my saas product", "limit": 5})',
-                },
-                {
-                    "label": "Full skill instructions",
-                    "code": 'get_skill({"name": "banner-design"})',
+                    "label": "Save a reusable plan for later",
+                    "code": 'create_workflow({"task": "compare competitors for my saas product"})',
                 },
             ],
         }
@@ -1013,6 +1039,21 @@ def workflow_detail(name: str):
     if wf is None:
         return jsonify({"error": "workflow not found"}), 404
     return jsonify(wf)
+
+
+@app.route("/api/workflow-md/<name>", methods=["GET"])
+@app.route("/api/workflows/<name>/md", methods=["GET"])
+def workflow_md(name: str):
+    """Return the MD file content for a workflow."""
+    for item in srv._load_kind("workflows"):
+        if item.get("name", "").lower() == name.lower():
+            md_path = item.get("md_path", "")
+            if md_path:
+                full = BASE_DIR / md_path
+                if full.is_file():
+                    return Response(full.read_text(encoding="utf-8"), mimetype="text/plain")
+            return jsonify({"error": "no MD file for this workflow"}), 404
+    return jsonify({"error": "workflow not found"}), 404
 
 
 @app.post("/api/workflows")

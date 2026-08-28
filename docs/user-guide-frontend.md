@@ -14,7 +14,7 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
     with a ranker: **Vector** (~10ms, local index), **DeepSeek LLM** (~10-30s,
     semantic with reasons), **Combined** (both, best default);
   - **All catalogs** — runs the chosen ranker over every catalog, grouped;
-  - **Full advice (all + guidance)** — the full pipeline: intent → combined
+  - **Task advice (prompt → full guidance)** — the full pipeline: intent → combined
     ranking on all 6 catalogs → plan with phases, steps, cautions, **Read full
     details** hints (`get_skill("...")` etc.) and reference links. Runs
     asynchronously with live phase progress (~2-5 min).
@@ -50,8 +50,8 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
 ## Query
 
 - **Test Discovery & Search** — same engine as the home box: any catalog, any
-  ranker, or Full advice (async with progress).
-- **Tool Runner** — call any of the 57 MCP tools directly:
+  ranker, or Task advice (async with progress).
+- **Tool Runner** — call any of the 63 MCP tools directly:
   - picker: search by name/description, group filter (incl. ★ Recently used),
     click to select; the panel shows the param schema (required/default hints)
     and pre-fills example args or a schema skeleton;
@@ -66,9 +66,14 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
 
 ## MCP
 
-- "How agents use this MCP", ranking engines, example calls, discovery flow,
-  resources, HTTP transport, live research, catalog health, stats.
-- **MCP Tools** table: search + group filter (Full advice / Skills / Workflows /
+- **Task advice** panel first: the `get_task_advice` one-call advisor - what it
+  returns (parsed prompt, 7 catalogs, plan/steps/cautions, references,
+  how_to_read) and the follow-up calls an agent should make.
+- "How agents use this MCP" - the advice-first agent flow (get_task_advice ->
+  how_to_read -> get_skill / get_workflow / get_mcp_server / get_agent ->
+  apply -> verify), ranking engines, example calls, discovery flow, resources,
+  HTTP transport, live research, catalog health, stats.
+- **MCP Tools** table: search + group filter (Task advice / Skills / Workflows /
   MCP Servers / Agents / Docs / Tools / Admin / Help), sortable, **Test**
   button jumps to the Tool Runner pre-loaded.
 - **Configs**: copy `opencode.json` / `.cascade/mcp.json` to register the MCP

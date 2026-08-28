@@ -1,0 +1,20 @@
+{
+  "name": "model-evaluation",
+  "description": "Model evaluation: metrics, benchmarks, ablation, statistical tests, report",
+  "phases": {
+    "Lead": [
+      { "agent": "ml-lead", "tier": "Senior", "file": ".devin/agents/senior/ml-lead.md", "task": "Define the evaluation protocol, metrics, benchmarks, and acceptance criteria for {target}.", "output": "reports/model-evaluation/{date}_{target}_evaluation-protocol.md" }
+    ],
+    "Parallel": [
+      { "agent": "model-evaluator", "tier": "Mid", "file": ".devin/agents/mid/model-evaluator.md", "task": "Implement and run the full evaluation suite including metrics, cross-validation, and ablation studies for {target}.", "output": "reports/model-evaluation/{date}_{target}_evaluation-results.md" },
+      { "agent": "data-engineer", "tier": "Mid", "file": ".devin/agents/mid/data-engineer.md", "task": "Prepare evaluation datasets including held-out test, OOD, and adversarial samples for {target}.", "output": "reports/model-evaluation/{date}_{target}_eval-data-prep.md" },
+      { "agent": "ml-engineer", "tier": "Mid", "file": ".devin/agents/mid/ml-engineer.md", "task": "Implement inference scripts and batch evaluation runner for {target}.", "output": "reports/model-evaluation/{date}_{target}_inference-implementation.md" }
+    ],
+    "Validate": [
+      { "agent": "code-reviewer", "tier": "Mid", "file": ".devin/agents/mid/code-reviewer.md", "task": "Review all evaluation implementations in reports/model-evaluation/{date}_{target}_*.md for correctness, statistical validity, and reproducibility.", "output": "reports/model-evaluation/{date}_{target}_code-review.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Compile the evaluation outputs into final report including metrics summary, ablation results, bias analysis, and recommendations.", "output": "reports/model-evaluation/{date}_{target}_final-report.md" }
+    ]
+  }
+}

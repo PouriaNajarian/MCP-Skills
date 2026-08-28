@@ -1,0 +1,19 @@
+{
+  "name": "model-deployment",
+  "description": "Model deployment: packaging, serving, monitoring, documentation",
+  "phases": {
+    "Lead": [
+      { "agent": "mlops-lead", "tier": "Senior", "file": ".devin/agents/senior/mlops-lead.md", "task": "Define the deployment architecture, serving strategy, and monitoring plan for {target}.", "output": "reports/model-deployment/{date}_{target}_deployment-architecture.md" }
+    ],
+    "Parallel": [
+      { "agent": "deployment-engineer", "tier": "Mid", "file": ".devin/agents/mid/deployment-engineer.md", "task": "Implement model packaging, serving API, Docker containerization, and Kubernetes deployment for {target}.", "output": "reports/model-deployment/{date}_{target}_deployment-implementation.md" },
+      { "agent": "model-evaluator", "tier": "Mid", "file": ".devin/agents/mid/model-evaluator.md", "task": "Design deployment validation tests, smoke tests, and performance benchmarks for {target}.", "output": "reports/model-deployment/{date}_{target}_validation-tests.md" }
+    ],
+    "Validate": [
+      { "agent": "code-reviewer", "tier": "Mid", "file": ".devin/agents/mid/code-reviewer.md", "task": "Review all deployment implementations in reports/model-deployment/{date}_{target}_*.md for security, scalability, and correctness.", "output": "reports/model-deployment/{date}_{target}_code-review.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Compile the deployment outputs into final documentation including deployment guide, API docs, and operational runbook.", "output": "reports/model-deployment/{date}_{target}_final-report.md" }
+    ]
+  }
+}

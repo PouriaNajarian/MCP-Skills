@@ -1,0 +1,20 @@
+{
+  "name": "code-review",
+  "description": "Systematic code review for quality, security, and best practices",
+  "phases": {
+    "Lead": [
+      { "agent": "qa-lead", "tier": "Senior", "file": ".devin/agents/senior/qa-lead.md", "task": "Define review scope and quality criteria for {target}.", "output": "reports/code-review/{date}_{target}_review-scope.md" }
+    ],
+    "Parallel": [
+      { "agent": "code-reviewer", "tier": "Mid", "file": ".devin/agents/mid/code-reviewer.md", "task": "Review code in {target} for correctness, security, performance, and maintainability.", "output": "reports/code-review/{date}_{target}_review-findings.md" },
+      { "agent": "linter", "tier": "Junior", "file": ".devin/agents/junior/linter.md", "task": "Run ESLint, Prettier, and TypeScript checks on {target}.", "output": "reports/code-review/{date}_{target}_lint-results.md" },
+      { "agent": "test-engineer", "tier": "Mid", "file": ".devin/agents/mid/test-engineer.md", "task": "Assess test coverage and quality for {target}.", "output": "reports/code-review/{date}_{target}_test-assessment.md" }
+    ],
+    "Validate": [
+      { "agent": "tech-lead", "tier": "Senior", "file": ".devin/agents/senior/tech-lead.md", "task": "Final review and approval decision based on reports/code-review/{date}_{target}_*.md.", "output": "reports/code-review/{date}_{target}_final-decision.md" }
+    ],
+    "Report": [
+      { "agent": "tech-writer", "tier": "Mid", "file": ".devin/agents/mid/tech-writer.md", "task": "Compile code review report with findings, severity, and recommendations for {target}.", "output": "reports/code-review/{date}_{target}_final-report.md" }
+    ]
+  }
+}

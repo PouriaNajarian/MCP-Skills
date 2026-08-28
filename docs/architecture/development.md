@@ -30,10 +30,10 @@ instructions to force skill discovery before every task.
 ## Evaluation loops (reinforcement-style)
 
 ```bash
-python evals50.py                # 50 wide-domain tasks x 6 catalogs + judge + full advice
+python evals50.py                # 50 wide-domain tasks x 6 catalogs + judge + task advice
 python evals_all.py --fast      # 100 wide-domain tasks x 4 catalogs, vector coverage (~15s)
 python evals_all.py --pass-b    # LLM-judged relevance sample (~25 min)
-python evals_all.py --pass-c    # get_full_advice end-to-end (~25 min)
+python evals_all.py --pass-c    # get_task_advice end-to-end (~25 min)
 python benchmark.py --server --n 1000   # skills recall@1/@3/@5 through the MCP
 python evals.py                         # 50 wide-domain tasks (combined + judge)
 python evals1000.py                     # 1000-task sweep via get_skills_batch
@@ -49,7 +49,7 @@ Reported results (see README + [evals.md](evals.md)): combined ranker
 
 ```text
 MCP Skills/
-├── mcp_skills_server.py      # MCP server: 62 tools, chroma, BM25, corrective combined, full advice
+├── mcp_skills_server.py      # MCP server: 63 tools, chroma, BM25, corrective combined, task advice
 ├── discover.py               # research pipeline + daily discovery + purpose-aware source tracking
 ├── dashboard.py              # Flask web UI backend + REST API + SSE
 ├── templates/index.html      # single-page dashboard (11 tabs, home = full-catalog recommendation)

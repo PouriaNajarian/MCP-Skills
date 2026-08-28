@@ -2,7 +2,7 @@
 
 Pass A - 100 wide-domain tasks x 4 catalogs (vector): coverage + empty-rate
 Pass B - 25-task sample: LLM judge scores relevance of top-3 per catalog
-Pass C - 10-task sample: get_full_advice end-to-end (structure + judge)
+Pass C - 10-task sample: get_task_advice end-to-end (structure + judge)
 
 Usage: python evals_all.py [--fast] [--resume]
 Results: eval_all_results.json + printed report (compare across runs).
@@ -227,12 +227,12 @@ def pass_b(sample: list[str]) -> dict:
 
 
 def pass_c(sample: list[str]) -> dict:
-    """10 tasks: get_full_advice end-to-end quality."""
+    """10 tasks: get_task_advice end-to-end quality."""
     rows = []
     for task in sample:
         t0 = time.time()
         try:
-            advice = srv.get_full_advice(task, limit=3)
+            advice = srv.get_task_advice(task, limit=3)
             a = advice.get("advice", {})
             cats = advice.get("categories", {})
             row = {
@@ -279,7 +279,7 @@ def main() -> None:
             print(f"  B avg relevance: {b['avg']}", flush=True)
             results["B"] = b
         if not fast and not only_b:
-            print(f"Pass C: get_full_advice on {len(sample_c)} tasks (~1-2min each)...", flush=True)
+            print(f"Pass C: get_task_advice on {len(sample_c)} tasks (~1-2min each)...", flush=True)
             c = pass_c(sample_c)
             print(f"  C ok={c['ok_count']}/{c['sample_size']} avg_steps={c['avg_steps']} empty_cats={c['empty_cats']} avg_elapsed={c['avg_elapsed_s']}s", flush=True)
             results["C"] = c

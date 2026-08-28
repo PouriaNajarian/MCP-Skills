@@ -1,0 +1,22 @@
+{
+  "name": "bug-bounty",
+  "description": "Authorized bug bounty research and disclosure",
+  "phases": {
+    "Lead": [
+      { "agent": "research-lead", "tier": "Senior", "file": ".devin/agents/senior/research-lead.md", "task": "Review program authorization, rules, and scope before planning work.", "output": "reports/bug-bounty/{date}_{target}_program-intake.md" }
+    ],
+    "Parallel": [
+      { "agent": "web-security", "tier": "Mid", "file": ".devin/agents/mid/web-security.md", "task": "Assess the in-scope web and API surface.", "output": "reports/bug-bounty/{date}_{target}_web-security.md" },
+      { "agent": "binary-analysis", "tier": "Mid", "file": ".devin/agents/mid/binary-analysis.md", "task": "Analyze supplied in-scope binaries.", "output": "reports/bug-bounty/{date}_{target}_binary-analysis.md" },
+      { "agent": "protocol-analysis", "tier": "Mid", "file": ".devin/agents/mid/protocol-analysis.md", "task": "Analyze in-scope protocols and APIs.", "output": "reports/bug-bounty/{date}_{target}_protocol-analysis.md" },
+      { "agent": "api-discoverer", "tier": "Junior", "file": ".devin/agents/junior/api-discoverer.md", "task": "Discover authorized API endpoints.", "output": "reports/bug-bounty/{date}_{target}_api-discovery-raw.md" },
+      { "agent": "storage-analyzer", "tier": "Junior", "file": ".devin/agents/junior/storage-analyzer.md", "task": "Analyze authorized storage exposure.", "output": "reports/bug-bounty/{date}_{target}_storage-raw.md" }
+    ],
+    "Validate": [
+      { "agent": "validation", "tier": "Mid", "file": ".devin/agents/mid/validation.md", "task": "Validate candidates against the program rules using reports/bug-bounty/{date}_{target}_*.md.", "output": "reports/bug-bounty/{date}_{target}_validated-findings.md" }
+    ],
+    "Report": [
+      { "agent": "reporting", "tier": "Mid", "file": ".devin/agents/mid/reporting.md", "task": "Compile a responsible disclosure report from validated findings.", "output": "reports/bug-bounty/{date}_{target}_final-report.md" }
+    ]
+  }
+}

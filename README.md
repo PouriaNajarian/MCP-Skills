@@ -9,11 +9,11 @@
 > agent asks this server **which skills, workflows, MCP servers or AI agents
 > apply** - and gets ranked, LLM-validated answers backed by a **live research
 > pipeline** that finds, converts and indexes new knowledge from the web.
-> `get_full_advice()` gives one-call, full-catalog guidance for any requirement.
+> `get_task_advice()` gives one-call, full-catalog guidance for any requirement.
 
 ```mermaid
 flowchart LR
-    A[Agent] -->|"get_full_advice / get_*_combined(task)"| M[MCP Server]
+    A[Agent] -->|"get_task_advice / get_*_combined(task)"| M[MCP Server]
     M -->|research + discover| W[GitHub / GitLab / Web]
     M --> V[(chroma vector DB: skills, workflows, mcpservers, agents)]
     M -->|preprocess / rank / advice| L[DeepSeek]
@@ -25,9 +25,9 @@ flowchart LR
 
 - **63 MCP tools** across 7 catalog families, each with the full ranker set:
   `get_{skills,workflows,mcpservers,agents,docs,tools,features}_{vector,llm,combined,for_task,batch}`
-  plus `get_full_advice` (LLM preprocess -> combined search on ALL catalogs ->
-  LLM post-processed guidance with **plan, references and how_to_read**),
-  `get_task_advice` (raw prompt -> DeepSeek parse -> full advice), per-kind
+  plus `get_task_advice` (raw prompt -> DeepSeek parse -> combined search on
+  ALL catalogs -> LLM post-processed guidance with **plan, references and
+  how_to_read**), per-kind
   `sync_*`, catalog admin (`add_skill`, `create_workflow`, `add_mcp_server`,
   `add_agent`, deletes), browsing (`list_*`, `get_*`, `similar_skills`,
   `skill_health`) and `get_help` / `status`.
@@ -40,12 +40,13 @@ flowchart LR
   ~10ms), **LLM** (DeepSeek semantic with reasons, ~10-30s), **combined**
   (vector candidates fused with LLM picks via reciprocal-rank fusion - the
   default). LLM calls never return empty: automatic vector-only fallback.
-- **`get_full_advice(requirement)`**: preprocesses intent + per-catalog search
-  queries with DeepSeek, runs combined ranking on every catalog, then
+- **`get_task_advice(prompt)`**: the one-call advisor. DeepSeek parses the raw
+  prompt into a clean requirement (intent, constraints, focus), preprocesses
+  per-catalog search queries, runs combined ranking on every catalog, then
   post-processes into a concrete plan: summary, recommended items, phased
   **plan**, ordered steps, cautions, **references** (skill file paths, repo/
   docs URLs, install commands) and **how_to_read** (exact MCP calls to fetch
-  full details). `get_task_advice(prompt)` does the same from a raw prompt.
+  full details).
 - **Live research on every request**: DeepSeek enriches the task, searches
   GitHub + GitLab + DuckDuckGo, converts web pages into standard skills,
   auto-detects MCP servers & AI agents, dedupes, writes, syncs, indexes -
@@ -54,7 +55,7 @@ flowchart LR
   with purpose filters (skills / mcp / agents); manual "Add Source" from the
   dashboard for future discovery runs.
 - **Web dashboard** (:8787): Overview with all-catalog recommendation box
-  (vector / LLM / combined / **Full advice** with live phase progress),
+  (vector / LLM / combined / **Task advice** with live phase progress),
   "Discover Anything" with purpose selector, per-category sync buttons,
   catalog CRUD tabs, Sources (purpose-tagged), **Tools tab**, Query test-bench
   + searchable MCP Tool Runner, Stats, MCP info, Health (loading spinners),
@@ -83,10 +84,13 @@ Cascade/Devin (`.cascade/mcp.json`), Cursor, etc. All config is env-driven
 
 ```text
 1. Agent receives a task.
-2. Call get_full_advice(task) once -> skills + workflow + MCP server + agent
-   recommendations, steps and cautions.
-3. Read the top items (engines: ["vector","llm"], llm_reason fields).
-4. Call get_skill(name) for full instructions; apply them.
+2. Call get_task_advice(task) once -> parsed requirement + ranked hits from
+   all 7 catalogs + a plan (summary, recommended items, phases, steps,
+   cautions) + references + how_to_read (the exact follow-up calls).
+3. Follow how_to_read: get_skill(name) for full instructions,
+   get_workflow(name) for the workflow steps, get_mcp_server(name) /
+   get_agent(name) for install guides; open the docs/tool URLs in references.
+4. Apply the plan phase by phase, then verify before completion.
 5. Optionally create_workflow(task) to save a reusable plan for later.
 ```
 
@@ -105,15 +109,15 @@ semantic tasks.
 | `evals_all.py --fast` (100 tasks) | vector coverage x 4 catalogs | **100% non-empty** on all catalogs |
 | `evals50.py` (50 tasks) | vector coverage x 6 catalogs | **100% non-empty** on all 6 catalogs; judged skills avg 0.60 |
 | `evals_all.py` (25 judged) | LLM-judged best-of-3 relevance | skills 0.58 / workflows 0.22 / mcp 0.32 / agents 0.38 (vector-only; combined/advice higher) |
-| `evals_all.py` (10 advice) | `get_full_advice` end-to-end | **10/10 OK**, 0 empty catalogs, avg 5.8 steps |
+| `evals_all.py` (10 advice) | `get_task_advice` end-to-end | **10/10 OK**, 0 empty catalogs, avg 5.8 steps |
 
 ## Documentation
 
 - [Architecture](docs/architecture/overview.md) (mermaid diagrams)
 - [Dashboard user guide (frontend)](docs/user-guide-frontend.md)
 - [Session log](CHATLOG.md)
-- [MCP tools reference (all 43)](docs/architecture/tools.md)
-- [Ranking engines & get_full_advice](docs/architecture/advice-and-ranking.md)
+- [MCP tools reference (all 63)](docs/architecture/tools.md)
+- [Ranking engines & get_task_advice](docs/architecture/advice-and-ranking.md)
 - [Research & discovery pipeline](docs/architecture/research-pipeline.md)
 - [Evaluation loop & results](docs/architecture/evals.md)
 - [Security & configuration](docs/architecture/security.md)
@@ -129,7 +133,7 @@ other backend is optional and falls back gracefully when unset.
 
 | Variable | What it powers | Free tier | How to get it |
 |---|---|---|---|
-| `DEEPSEEK_API_KEY` | LLM ranking, corrective/combined ranking, `get_full_advice` / `get_task_advice`, research planning, workflow composition, incident analysis | No free tier - small one-time trial credit on signup, then pay-as-you-go (very cheap) | 1. Create an account at [platform.deepseek.com](https://platform.deepseek.com) · 2. Open **API Keys** → **Create new API key** · 3. Copy it into `.env` |
+| `DEEPSEEK_API_KEY` | LLM ranking, corrective/combined ranking, `get_task_advice`, research planning, workflow composition, incident analysis | No free tier - small one-time trial credit on signup, then pay-as-you-go (very cheap) | 1. Create an account at [platform.deepseek.com](https://platform.deepseek.com) · 2. Open **API Keys** → **Create new API key** · 3. Copy it into `.env` |
 
 ### Embeddings (optional - falls back to the built-in hashing embedder)
 
