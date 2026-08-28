@@ -32,6 +32,15 @@ import mcp_skills_server as srv  # noqa: E402
 
 app = Flask(__name__)
 
+
+@app.after_request
+def _no_cache(resp):
+    # Dashboard data changes constantly (MCP tab, catalogs, advice); prevent
+    # browsers from serving stale cached HTML/JSON.
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    return resp
+
+
 _sync_thread_started = False
 _sync_lock = threading.Lock()
 
@@ -525,12 +534,13 @@ def mcp_info():
             },
             "agent_flow": [
                 "1. Agent receives a task (or raw user prompt) from the user.",
-                "2. CALL get_task_advice(prompt) FIRST - the one-call advisor. DeepSeek parses the prompt into a clean requirement (intent, constraints, focus), runs combined ranking (vector + LLM) across ALL 7 catalogs (skills, workflows, MCP servers, agents, docs, tools, features), and returns a ready-to-execute plan: summary, recommended items, phased plan (Setup -> Implement -> Verify), ordered steps, cautions, references (skill paths, docs/tool URLs, install commands) and how_to_read (the exact MCP calls to fetch full details).",
-                "3. Read advice.how_to_read to fetch the FULL instructions of the recommended items: get_skill(name) -> full SKILL.md, get_workflow(name) -> ordered steps, get_mcp_server(name) / get_agent(name) -> install + usage guides; open the docs/tool URLs in advice.references. Need fresh candidates in one catalog? Use its precise COMBINED function from advice.combined_ranking: get_skills_combined(task), get_workflows_combined(task), get_mcpservers_combined(task), get_agents_combined(task), get_docs_combined(task), get_tools_combined(task), get_features_combined(task).",
-                "4. Apply the plan: load every recommended skill with get_skill(name), follow the recommended workflow's steps, install/connect the recommended MCP server/agent if needed, then implement phase by phase and heed the cautions.",
-                "5. Only when you need ONE catalog, use its COMBINED variant - the best default per catalog: get_skills_combined(task), get_workflows_combined(task), get_mcpservers_combined(task), get_agents_combined(task) (plus get_docs_combined / get_tools_combined / get_features_combined) - vector + DeepSeek fused (~10-30s). Urgent or many queries: get_*_vector (~10ms) or get_*_batch (up to 15 tasks, one call). Ambiguous semantic tasks: get_*_llm.",
-                "6. Extend the toolchain: search_mcp_servers(query, platform, ide) -> installable MCP servers with install commands; search_agents(query, usage_area) -> AI agents/IDEs with install + tutorial links; discover_all(requirement) -> grows every catalog from live web research. Save a reusable plan: create_workflow(task) -> LLM-composed ordered steps, saved + vector-indexed; reuse with get_workflows_for_task(task).",
-                "7. Verify before completion (skills include verification workflows for this).",
+                "2. CALL get_task_advice(prompt) FIRST - the one-call advisor. DeepSeek parses the prompt into a clean requirement (intent, constraints, focus), runs combined ranking (vector + LLM) across ALL 7 catalogs (skills, workflows, MCP servers, agents, docs, tools, features), and returns a ready-to-execute plan: summary, recommended items, phased plan (Setup -> Implement -> Verify), ordered steps, cautions, references (skill paths, docs/tool URLs, install commands), how_to_read (the exact MCP calls to fetch full details) and combined_ranking (the precise COMBINED function per catalog).",
+                "3. For every catalog you work in, use its precise COMBINED function (from advice.combined_ranking) - the best default per catalog: skills -> get_skills_combined(task), workflows -> get_workflows_combined(task), mcpservers -> get_mcpservers_combined(task), agents -> get_agents_combined(task), docs -> get_docs_combined(task), tools -> get_tools_combined(task), features -> get_features_combined(task). Each returns the best-ranked candidates for that catalog.",
+                "4. After choosing items, fetch their FULL instructions via advice.how_to_read: get_skill(name) -> full SKILL.md, get_workflow(name) -> ordered steps, get_mcp_server(name) / get_agent(name) -> install + usage guides; open the docs/tool URLs in advice.references.",
+                "5. Apply the plan: follow the recommended workflow's steps, install/connect the recommended MCP server/agent if needed, then implement phase by phase and heed the cautions.",
+                "6. Speed/scope variations: urgent or many queries -> get_*_vector (~10ms) or get_*_batch (up to 15 tasks, one call); ambiguous semantic tasks -> get_*_llm.",
+                "7. Extend the toolchain: search_mcp_servers(query, platform, ide) -> installable MCP servers with install commands; search_agents(query, usage_area) -> AI agents/IDEs with install + tutorial links; discover_all(requirement) -> grows every catalog from live web research. Save a reusable plan: create_workflow(task) -> LLM-composed ordered steps, saved + vector-indexed; reuse with get_workflows_for_task(task).",
+                "8. Verify before completion (skills include verification workflows for this).",
             ],
             "advice": {
                 "tool": "get_task_advice",

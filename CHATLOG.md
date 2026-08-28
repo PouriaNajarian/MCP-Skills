@@ -220,3 +220,12 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   'Combined variants per catalog' mapping block. Advice query results in the
   dashboard render a 'Re-rank any catalog (combined)' line. Docs synced
   (README, tools.md, advice-and-ranking, user-guide-frontend).
+
+### Session 9 highlights
+- Agent flow reworded so COMBINED functions lead EVERY step: agent_flow now has
+  a dedicated step 3 listing the precise combined function per catalog
+  (from advice.combined_ranking), with get_skill/get_workflow/get_mcp_server/
+  get_agent demoted to step 4 ('fetch FULL instructions of chosen items');
+  vector/batch/llm variants moved to a speed/scope step. Added a global
+  Cache-Control: no-store after_request header so browsers never show stale
+  MCP tab content.
