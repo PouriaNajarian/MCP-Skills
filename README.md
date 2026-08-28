@@ -94,9 +94,12 @@ Cascade/Devin (`.cascade/mcp.json`), Cursor, etc. All config is env-driven
 5. Optionally create_workflow(task) to save a reusable plan for later.
 ```
 
-Prefer `get_*_combined` for a single catalog, `get_*_batch` for many tasks in
-one call, `get_*_vector` when speed matters, `get_*_llm` for ambiguous
-semantic tasks.
+Prefer the **COMBINED** variant for a single catalog - it is the best default
+for every catalog: `get_skills_combined`, `get_workflows_combined`,
+`get_mcpservers_combined`, `get_agents_combined`, `get_docs_combined`,
+`get_tools_combined`, `get_features_combined`. Use `get_*_batch` for many
+tasks in one call, `get_*_vector` when speed matters, `get_*_llm` for
+ambiguous semantic tasks.
 
 ## Benchmarks
 

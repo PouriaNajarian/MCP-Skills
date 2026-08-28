@@ -528,7 +528,7 @@ def mcp_info():
                 "2. CALL get_task_advice(prompt) FIRST - the one-call advisor. DeepSeek parses the prompt into a clean requirement (intent, constraints, focus), runs combined ranking (vector + LLM) across ALL 7 catalogs (skills, workflows, MCP servers, agents, docs, tools, features), and returns a ready-to-execute plan: summary, recommended items, phased plan (Setup -> Implement -> Verify), ordered steps, cautions, references (skill paths, docs/tool URLs, install commands) and how_to_read (the exact MCP calls to fetch full details).",
                 "3. Read advice.how_to_read and follow the exact calls it gives you: get_skill(name) -> full SKILL.md, get_workflow(name) -> ordered steps, get_mcp_server(name) / get_agent(name) -> install + usage guides; open the docs/tool URLs in advice.references.",
                 "4. Apply the plan: load every recommended skill with get_skill(name), follow the recommended workflow's steps, install/connect the recommended MCP server/agent if needed, then implement phase by phase and heed the cautions.",
-                "5. Only when you need ONE catalog: get_skills_combined(task) - vector + DeepSeek fused (~10-30s). Urgent or many queries: get_skills_vector (~10ms) or get_skills_batch (up to 15 tasks, one call). Ambiguous semantic tasks: get_skills_llm. The same 5 variations exist for workflows, mcpservers, agents, docs, tools and features.",
+                "5. Only when you need ONE catalog, use its COMBINED variant - the best default per catalog: get_skills_combined(task), get_workflows_combined(task), get_mcpservers_combined(task), get_agents_combined(task) (plus get_docs_combined / get_tools_combined / get_features_combined) - vector + DeepSeek fused (~10-30s). Urgent or many queries: get_*_vector (~10ms) or get_*_batch (up to 15 tasks, one call). Ambiguous semantic tasks: get_*_llm.",
                 "6. Extend the toolchain: search_mcp_servers(query, platform, ide) -> installable MCP servers with install commands; search_agents(query, usage_area) -> AI agents/IDEs with install + tutorial links; discover_all(requirement) -> grows every catalog from live web research. Save a reusable plan: create_workflow(task) -> LLM-composed ordered steps, saved + vector-indexed; reuse with get_workflows_for_task(task).",
                 "7. Verify before completion (skills include verification workflows for this).",
             ],
@@ -542,26 +542,26 @@ def mcp_info():
                     'advice.plan + steps + cautions -> implement phase by phase (Setup -> Implement -> Verify)',
                     'verify before completion (the plan includes a Verify phase)',
                 ],
-                "single_catalog": "One catalog only? get_skills_combined(task) is the default. Fast: get_skills_vector (~10ms). Many tasks: get_skills_batch (15 tasks, one call). Semantic/ambiguous: get_skills_llm. Same family for workflows / mcpservers / agents / docs / tools / features.",
+                "single_catalog": "One catalog only? The COMBINED variant is the best default per catalog: get_skills_combined(task), get_workflows_combined(task), get_mcpservers_combined(task), get_agents_combined(task) (plus docs / tools / features). Fast: get_*_vector (~10ms). Many tasks: get_*_batch (15 tasks, one call). Semantic/ambiguous: get_*_llm.",
             },
             "engines": [
                 {
                     "name": "vector",
                     "tool": "get_skills_vector",
                     "speed": "~10ms",
-                    "how": "chromadb cosine search (top-50 pool) re-ranked with word-level BM25 + phrase matching + name boost. Best lexical recall.",
+                    "how": "chromadb cosine search (top-50 pool) re-ranked with word-level BM25 + phrase matching + name boost. Best lexical recall. Prefer the combined variant for best quality.",
                 },
                 {
                     "name": "llm",
                     "tool": "get_skills_llm",
                     "speed": "~10-30s",
-                    "how": "full catalog sent to DeepSeek (deepseek-v4-flash) which returns the most semantically relevant skills with reasons. Best for semantic/ambiguous tasks.",
+                    "how": "full catalog sent to DeepSeek (deepseek-v4-flash) which returns the most semantically relevant skills with reasons. Best for semantic/ambiguous tasks. Prefer the combined variant unless you need pure-LLM picks.",
                 },
                 {
                     "name": "combined",
                     "tool": "get_skills_combined",
-                    "speed": "~30-60s",
-                    "how": "ALWAYS runs live research first (new skills found+indexed), then the local index produces candidates which are INJECTED into DeepSeek for corrective validation (related vs noise), plus DeepSeek's own picks from the full catalog. Final list tagged with engines and correction flags.",
+                    "speed": "~10-30s",
+                    "how": "BEST DEFAULT per catalog (get_skills_combined / get_workflows_combined / ...): ALWAYS runs live research first (new skills found+indexed), then the local index produces candidates which are INJECTED into DeepSeek for corrective validation (related vs noise), plus DeepSeek's own picks from the full catalog. Final list tagged with engines and correction flags.",
                 },
             ],
             "discovery": {
@@ -586,8 +586,12 @@ def mcp_info():
                     "code": 'get_workflow({"name": "ui-implementation"})',
                 },
                 {
-                    "label": "Single-catalog ranking (combined - best quality)",
+                    "label": "Single-catalog best default (combined - get_skills_combined)",
                     "code": 'get_skills_combined({"task": "deploy a fastapi app to azure", "limit": 5})',
+                },
+                {
+                    "label": "Workflows best default (combined - get_workflows_combined)",
+                    "code": 'get_workflows_combined({"task": "deploy a fastapi app to azure", "limit": 5})',
                 },
                 {
                     "label": "Fast local ranking (~10ms)",

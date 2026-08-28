@@ -106,7 +106,7 @@ Design notes:
 | Situation | Tool |
 |---|---|
 | New task, want the full picture | `get_task_advice` |
-| One catalog, best quality | `get_{catalog}_combined` |
+| One catalog, best default | `get_{catalog}_combined` (e.g. `get_skills_combined`, `get_workflows_combined`) |
 | Many tasks at once | `get_{catalog}_batch` |
 | Latency-critical / offline | `get_{catalog}_vector` |
 | Vague wording, brands, synonyms | `get_{catalog}_llm` |

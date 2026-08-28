@@ -108,7 +108,10 @@ sequenceDiagram
   for every catalog before embedding.
 - **Corrective combined**: the LLM validates vector hits and adds its own
   catalog picks - vector is a *proposal*, the LLM is the *judge*. LLM paths
-  fall back to vector results instead of returning empty.
+  fall back to vector results instead of returning empty. **Combined is the
+  best default variant for every catalog** (`get_skills_combined`,
+  `get_workflows_combined`, `get_mcpservers_combined`, `get_agents_combined`,
+  `get_docs_combined`, `get_tools_combined`, `get_features_combined`).
 - **Full-catalog advice**: `get_task_advice` = LLM prompt parse -> LLM
   preprocess (intent + 7 per-catalog search intents) -> combined ranking x7 ->
   LLM postprocess (summary, recommended combo, steps, cautions) -> final

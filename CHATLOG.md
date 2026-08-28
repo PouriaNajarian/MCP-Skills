@@ -193,3 +193,17 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   preprocess diagram, references/how_to_read design note), global-instructions
   (63 tools), user-guide-frontend (advice panel + 63 tools), development.md
   (63 tools). Both services restarted to pick up changes.
+
+### Session 7 highlights
+- Combined-is-default pass: every catalog's COMBINED variant is now marked
+  BEST DEFAULT for agents - family tool descriptions (vector/llm say 'prefer
+  get_{kind}_combined'), get_skills_vector/_llm/_combined docstrings,
+  get_task_advice docstring (refine one catalog via get_*_combined), usage
+  guide (Task advice step 6 + workflow step 5 + Core tools family note).
+  Dashboard MCP tab: agent_flow step 5 now names get_skills_combined /
+  get_workflows_combined / get_mcpservers_combined / get_agents_combined
+  (+docs/tools/features) as the best per-catalog default; advice panel
+  single_catalog line + engines (combined = BEST DEFAULT, vector/llm say
+  'prefer combined') + example_calls now include get_workflows_combined.
+  Docs synced: README, global-instructions, tools.md, advice-and-ranking,
+  overview, user-guide-frontend.

@@ -71,8 +71,10 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
   how_to_read) and the follow-up calls an agent should make.
 - "How agents use this MCP" - the advice-first agent flow (get_task_advice ->
   how_to_read -> get_skill / get_workflow / get_mcp_server / get_agent ->
-  apply -> verify), ranking engines, example calls, discovery flow, resources,
-  HTTP transport, live research, catalog health, stats.
+  apply -> verify), with the combined variants (get_skills_combined /
+  get_workflows_combined / ...) as the best per-catalog default, ranking
+  engines, example calls, discovery flow, resources, HTTP transport, live
+  research, catalog health, stats.
 - **MCP Tools** table: search + group filter (Task advice / Skills / Workflows /
   MCP Servers / Agents / Docs / Tools / Admin / Help), sortable, **Test**
   button jumps to the Tool Runner pre-loaded.

@@ -18,7 +18,10 @@ repo/docs URLs, install commands).
 ## 2. Catalog tool families (7 x 5 = 35 tools)
 
 Each catalog (`skills`, `workflows`, `mcpservers`, `agents`, `docs`, `tools`, `features`)
-exposes the same five variations:
+exposes the same five variations. The **combined** variant is the best default
+for every catalog - prefer `get_skills_combined`, `get_workflows_combined`,
+`get_mcpservers_combined`, `get_agents_combined`, `get_docs_combined`,
+`get_tools_combined`, `get_features_combined` over the single-engine variants.
 
 | Tool | Engine | Latency | Use when |
 |---|---|---|---|
@@ -76,6 +79,8 @@ user: "implement a stripe checkout page with a sales analytics dashboard"
    open the docs/tool URLs from references
 3. implement, verify (lint/tests/e2e per the plan's Verify phase)
 ```
+
+Need a fresh search in one catalog? Use its combined variant (get_*_combined).
 
 ## Call from the dashboard
 

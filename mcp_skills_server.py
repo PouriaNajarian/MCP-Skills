@@ -1099,11 +1099,11 @@ def _register_catalog_tool_family(kind: str) -> None:
         return [{"task": t, "skills": ranked.get(t, [])} for t in tasks]
 
     specs = [
-        (vector, "vector", f"Vector-only ranking over the {kind} catalog (fast, ~10ms)."),
-        (llm, "llm", f"DeepSeek semantic ranking over the {kind} catalog (~10-30s, with reasons)."),
-        (combined, "combined", f"Combined ranking over the {kind} catalog: vector candidates + DeepSeek picks fused (best default)."),
+        (vector, "vector", f"Vector-only ranking over the {kind} catalog (fast, ~10ms). Prefer get_{kind}_combined for best quality."),
+        (llm, "llm", f"DeepSeek semantic ranking over the {kind} catalog (~10-30s, with reasons). Prefer get_{kind}_combined unless you need pure-LLM picks."),
+        (combined, "combined", f"BEST DEFAULT ranking over the {kind} catalog: vector candidates + DeepSeek picks fused (reciprocal-rank, ~10-30s). Use this variant first."),
         (for_task, "for_task", f"Rank the {kind} catalog for a task (wrapper: use_llm=False -> vector, True -> llm)."),
-        (batch, "batch", f"Rank the {kind} catalog for MANY tasks in one batched DeepSeek call."),
+        (batch, "batch", f"Rank the {kind} catalog for MANY tasks (up to 15) in one batched DeepSeek call."),
     ]
     # workflows already ships its own get_workflows_for_task decorator tool;
     # registering a duplicate corrupts the FastMCP component registry.
@@ -1503,6 +1503,7 @@ def get_skills_vector(
 
     Fast (~10ms): chromadb cosine top-50 pool re-ranked with word-level BM25.
     Good lexical recall; misses purely semantic matches that the LLM finds.
+    Prefer get_skills_combined for best quality.
 
     Args:
         task: Natural-language description of the task the agent must do.
@@ -1535,7 +1536,8 @@ def get_skills_llm(
     Slower (~10-30s): the full catalog is sent to deepseek-v4-flash which
     returns the most semantically relevant skills with reasons. Falls back
     to the opencode skill-ranker subagent if no API key, then to the local
-    index on failure.
+    index on failure. Prefer get_skills_combined unless you need pure-LLM
+    picks.
 
     Args:
         task: Natural-language description of the task the agent must do.
@@ -1676,6 +1678,9 @@ def get_skills_combined(
     limit: int = 5,
 ) -> list[dict[str, Any]]:
     """Return INTEGRATED skills: research + vector + DeepSeek corrective ranking.
+
+    BEST DEFAULT for skill ranking. Prefer this over get_skills_vector /
+    get_skills_llm:
 
     1. ALWAYS runs live discovery for the task (new skills are found, written
        and indexed before ranking).
@@ -2544,7 +2549,11 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
     server/agent to use, in what order, and what to watch out for. The reply
     includes the parsed prompt, per-catalog hits, a plan (summary, recommended
     items, ordered steps, cautions) and - for every recommendation -
-    references/links the agent can read for details.
+    references/links the agent can read for details (how_to_read).
+
+    To refine ONE catalog after the advice, use its get_*_combined variant
+    (e.g. get_skills_combined, get_workflows_combined) - the best default per
+    catalog.
     """
     prompt = (prompt or "").strip()
     if not prompt:
@@ -2814,6 +2823,11 @@ get_task_advice(prompt, limit=3) - ONE call for any new task:
    usage guides; open the docs/tool URLs in references.
 5. Apply the plan phase by phase, heed the cautions, then verify before
    completion.
+6. Refine ONE catalog after the advice: use its COMBINED variant -
+   get_skills_combined / get_workflows_combined / get_mcpservers_combined /
+   get_agents_combined (also get_docs_combined / get_tools_combined /
+   get_features_combined) - the BEST DEFAULT per catalog (vector + DeepSeek
+   fused).
 
 ## Recommended agent workflow
 1. Receive a task from the user.
@@ -2822,7 +2836,10 @@ get_task_advice(prompt, limit=3) - ONE call for any new task:
    get_workflow / get_mcp_server / get_agent).
 4. Apply the recommended workflow + skills + MCP server/agent, implement
    per the plan phases, then verify before completion.
-5. Make it reusable: create_workflow(task) saves the plan; reuse it later
+5. Need a fresh single-catalog search? Call the catalog's combined variant
+   first (get_skills_combined / get_workflows_combined / ...) - it is the
+   best default per catalog.
+6. Make it reusable: create_workflow(task) saves the plan; reuse it later
    with get_workflows_for_task(task).
 
 ## Live research
@@ -2849,7 +2866,10 @@ RESEARCH_BUDGET (s, default 25), RESEARCH_MAX_NEW (default 4).
 - get_skills_batch(tasks, limit=2)    - one call ranks up to 15 tasks.
 - get_workflows_* / get_mcpservers_* / get_agents_* / get_docs_* / get_tools_*
   / get_features_* - same five variations (vector/llm/combined/for_task/batch)
-  for the other six catalogs.
+  for the other six catalogs. The COMBINED variant is the best default for
+  every catalog: get_workflows_combined, get_mcpservers_combined,
+  get_agents_combined, get_docs_combined, get_tools_combined,
+  get_features_combined.
 - get_skill(name) / get_workflow(name) / get_mcp_server(name) / get_agent(name)
   - full instructions + references for one item.
 - get_related_docs(task, limit) - combined ranking over the docs catalog.

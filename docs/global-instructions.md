@@ -11,8 +11,10 @@ or packaging - you MUST:
    **skills**, **workflow**, **MCP server** and **agent** per catalog (combined
    ranking = local vector index fused with DeepSeek), plus ordered steps and
    cautions.
-   - If you only need one catalog, use `get_skills_combined` (or
-     `get_workflows_combined`, `get_mcpservers_combined`, `get_agents_combined`).
+   - If you only need one catalog, use its **combined** variant - the best
+     default per catalog: `get_skills_combined`, `get_workflows_combined`,
+     `get_mcpservers_combined`, `get_agents_combined` (also
+     `get_docs_combined` / `get_tools_combined` / `get_features_combined`).
    - If the task is urgent, `get_skills_vector` (~10ms) is the fast path.
    - For many tasks at once, `get_skills_batch`/`get_agents_batch`/... rank up
      to 15 tasks in one call.
