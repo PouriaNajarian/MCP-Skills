@@ -578,6 +578,22 @@ def _sync_db() -> dict[str, Any]:
         return _sync_db_locked()
 
 
+def _chunked_upsert(col, ids, embeddings, documents, metadatas, batch: int = 2000) -> None:
+    """chroma raises above ~5461 rows per call; chunk large upserts."""
+    for i in range(0, len(ids), batch):
+        col.upsert(
+            ids=ids[i : i + batch],
+            embeddings=embeddings[i : i + batch] if embeddings is not None else None,
+            documents=documents[i : i + batch] if documents is not None else None,
+            metadatas=metadatas[i : i + batch] if metadatas is not None else None,
+        )
+
+
+def _chunked_delete(col, ids, batch: int = 2000) -> None:
+    for i in range(0, len(ids), batch):
+        col.delete(ids=ids[i : i + batch])
+
+
 def _sync_db_locked() -> dict[str, Any]:
     global _catalog_cache, _catalog_cache_key, _bm25_index
     col = _get_collection()
@@ -637,10 +653,10 @@ def _sync_db_locked() -> dict[str, Any]:
             }
             for s in to_embed
         ]
-        col.upsert(ids=ids, embeddings=vectors, documents=docs, metadatas=metas)
+        _chunked_upsert(col, ids, vectors, docs, metas)
 
         if to_delete:
-            col.delete(ids=to_delete)
+            _chunked_delete(col, to_delete)
 
     try:
         _bm25_index = Bm25Index(
@@ -764,11 +780,14 @@ def _sync_kind_locked(kind: str) -> dict[str, Any]:
             encoding="utf-8",
         )
         full_reindex = True
+    else:
+        embedder.load_idf(_kind_idf_file(kind))
 
     to_embed = items if full_reindex else to_add + to_update
     if to_embed:
         vectors = embedder.embed_batch([_kind_text(kind, i) for i in to_embed])
-        col.upsert(
+        _chunked_upsert(
+            col,
             ids=[i["name"] for i in to_embed],
             embeddings=vectors,
             documents=[i.get("description", "") for i in to_embed],
@@ -778,7 +797,7 @@ def _sync_kind_locked(kind: str) -> dict[str, Any]:
             ],
         )
     if to_delete:
-        col.delete(ids=to_delete)
+        _chunked_delete(col, to_delete)
     _bm25_indexes[kind] = Bm25Index(texts, [i["name"] for i in items])
     return {"kind": kind, "total": len(items), "added": len(to_add),
             "updated": len(to_update), "removed": len(to_delete)}

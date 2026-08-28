@@ -32,7 +32,7 @@ flowchart LR
   `add_agent`, deletes), browsing (`list_*`, `get_*`, `similar_skills`,
   `skill_health`) and `get_help` / `status`.
 - **Seven vector-indexed catalogs**: 2,600+ skills, 83 workflows (reusable
-  skill+LLM plans), 60 MCP servers (install/platform/IDE guides), 47 AI
+  skill+LLM plans), 13,500+ MCP servers (install/platform/IDE guides), 47 AI
   agents/IDEs, 57 docs (reference links), 61 free/open-source tools, 117
   product features (ecommerce, crypto, banking, COBIT/ITIL, CRM...) - each
   indexed in chroma with per-kind IDF + BM25.

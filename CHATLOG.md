@@ -280,3 +280,24 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   rank 1). New-vs-new near-dupe audit run: only template-family false
   positives (azure-*-sdk descriptions, psychologist family) - no action.
 - Docs: README counts (2,600+ skills, 540+ sources), overview mermaid.
+
+### Session 13 highlights
+- mcpservers catalog standards pass: 14,879 entries audited and cleaned to
+  13,535. Fixed: names normalized to kebab slugs (3,399 'owner/repo' names ->
+  owner-repo), descriptions cleaned (emoji marker prefixes like '📇 ☁️ 🏠 - '
+  stripped, whitespace collapsed, 0 emoji left), categories normalized from
+  113 messy values ('org-cloud service', 'awesome-finance & fintech', ...) to
+  89 canonical slugs via alias map, keywords derived from descriptions
+  (14,736 entries), platforms/ides normalized. Deduped by slug name (1,212)
+  and category+description (52); 63 entries with unusable descriptions
+  dropped. All curated install-command entries preserved (brave-search,
+  github, postgres, memory, ...).
+- Fixed two real server bugs exposed by the scale-up: (1) chroma max batch
+  5461 - single-call upserts crashed syncs; added _chunked_upsert/
+  _chunked_delete (batch 2000) in both _sync_db_locked and _sync_kind_locked.
+  (2) _sync_kind_locked never loaded the saved per-kind IDF when the corpus
+  hash was unchanged (embeddings fell back to default weights); now
+  embedder.load_idf(_kind_idf_file(kind)). Re-indexed mcpservers (205s).
+  Verified searches: browser automation -> playwright #1; x402 task -> new
+  slugified entries; postgres curated entry present.
+- Docs: README count (13,500+ MCP servers).
