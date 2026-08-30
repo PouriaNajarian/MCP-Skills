@@ -325,3 +325,31 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   RESEARCH_ENABLED=0 + REVIEWER_ENABLED=0 via cmd wrapper.
 - Tool sweep: all 64 tools smoke-tested (vector/browse paths) - PASS.
   Frontend sweep: 13/13 endpoints 200 (incl. /api/mcp/info + /api/llm-config).
+
+### Session 15 highlights
+- LLM tab v2: searchable model inputs (datalist type-to-filter) with $/1M
+  prices from models.dev (llm_models.json with 544 models x 6 providers,
+  refreshed by llm_models_refresh.py; server auto-refreshes when >6h old).
+  Per-role Test button (POST /api/llm-test) shows result inline next to the
+  dropdown. Provider availability panel (GET/POST /api/llm-health): probes
+  each provider with its cheapest model (10-min cache), dead providers
+  grayed out in dropdowns, 'Use best available' switches all roles. Fixed
+  missing 'global' in _llm_health_check (cache never populated).
+  Machine status: opencode go OK (deepseek-v4-flash/v4-pro), deepseek 402
+  (no balance), openrouter 401, zen/openai no key, ollama down -> best =
+  opencode/deepseek-v4-flash; runtime fallback chain now uses health-best
+  then DeepSeek. User's broken default (muse-spark-1.2-contributor 500s)
+  reset to opencode/deepseek-v4-pro. 'DeepSeek' wording replaced with LLM
+  in Query/Overview/MCP tabs (LLM tab keeps provider names).
+- Advice cache (permanent): get_task_advice stores prompt+full advice+LLM+
+  elapsed into chroma 'advice_cache' (hashing-embedder vectors) and returns
+  past_advice (similar cached reports with similarity %). Frontend renders
+  the 'Similar past advice' block.
+- Embedder: silent offline default (probe 404 spam gone), embedding row in
+  LLM tab (offline/openai/openrouter/ollama/custom) wired into
+  _create_embedder; requires re-index when changed.
+- Frontend test plan: docs/test-plan-frontend.md (15 tabs x sections with
+  results). Browser walk verified Overview/Skills/Workflows/MCP/Agents/
+  Query/LLM/MCP tabs; remaining tabs verified via endpoint sweeps
+  (13/13 200). Incidents: MCP Skills register 0 open; orchestrator #305
+  playwright down handled by its auto-debug.

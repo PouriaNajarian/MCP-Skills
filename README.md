@@ -58,7 +58,22 @@ flowchart LR
   (DeepSeek, OpenAI, OpenRouter, Ollama, custom) and the agent CLIs detected
   on this machine (opencode Go/Zen, Claude, Codex, Cursor, ...) with their
   related models. Default: `opencode` + `deepseek-v4-pro`. Providers without
-  a working key automatically fall back to DeepSeek.
+  a working key automatically fall back to the best available provider.
+  The LLM tab shows **prices ($/1M tokens) per model** (from models.dev,
+  refreshed at startup and on demand), **searchable model inputs**, a
+  **Test** button per role with the live result next to the dropdown, a
+  **provider availability panel** (dead providers grayed out - 401/402/no
+  key are detected by probing) and **"Use best available"** to switch every
+  role to the healthiest provider.
+- **Permanent advice cache**: every full task-advice report is stored with
+  its prompt (vectorized with the stable hashing embedder) into a dedicated
+  chroma collection. New advice requests return `past_advice` - the most
+  similar cached reports with the prompt, advice summary, the **LLM that
+  produced it**, elapsed time and cosine similarity - so agents can reuse
+  past plans instead of recomputing them.
+- **Embedding provider selectable in the LLM tab**: offline hashing (default,
+  silent - no more probe 404 spam), OpenAI, OpenRouter, Ollama or custom
+  OpenAI-compatible endpoint + model. Changing it requires re-indexing.
 - **System MCP discovery**: `get_system_mcp_status()` reads the local
   `agent-mcp-orchestrator` dashboard and returns ONLY the MCP servers
   installed/running on this machine (the installable catalog is excluded by

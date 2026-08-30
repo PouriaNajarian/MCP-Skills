@@ -1,16 +1,16 @@
 {
   "default": {
     "provider": "opencode",
-    "model": "deepseek-v4-flash"
+    "model": "deepseek-v4-pro"
   },
   "roles": {
     "rank": {
       "provider": "opencode",
-      "model": "deepseek-v4-flash"
+      "model": "deepseek-v4-pro"
     },
     "advice": {
       "provider": "opencode",
-      "model": "kimi-k3"
+      "model": "deepseek-v4-pro"
     },
     "research": {
       "provider": "opencode",
@@ -18,18 +18,26 @@
     },
     "workflow": {
       "provider": "opencode",
-      "model": "kimi-k3"
+      "model": "deepseek-v4-pro"
     },
     "reviewer": {
       "provider": "opencode",
-      "model": "kimi-k3"
+      "model": "deepseek-v4-pro"
     },
     "incident": {
       "provider": "opencode",
-      "model": "deepseek-v4-flash"
+      "model": "deepseek-v4-pro"
     }
   },
+  "embedding": {
+    "provider": "offline",
+    "model": "built-in-hashing-512"
+  },
   "custom": {
+    "base_url": "",
+    "model": ""
+  },
+  "embedding_custom": {
     "base_url": "",
     "model": ""
   }

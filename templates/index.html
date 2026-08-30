@@ -159,7 +159,7 @@
       <div id="discResults" style="margin-top:12px; font-size:13px"></div>
     </div>
     <div class="panel" style="border-color: rgba(79,140,255,.35)">
-      <h2>Get Recommendations <span style="font-weight:400;font-size:12px;color:var(--muted)">- type one prompt, get skills + workflows + MCP servers + agents ranked for it (combined = index + DeepSeek)</span></h2>
+      <h2>Get Recommendations <span style="font-weight:400;font-size:12px;color:var(--muted)">- type one prompt, get skills + workflows + MCP servers + agents ranked for it (combined = index + LLM)</span></h2>
       <div class="row">
         <div><textarea id="ovTask" rows="2" placeholder="e.g. implement a next.js checkout page with stripe payments"></textarea></div>
         <div style="flex:0 0 190px"><label style="margin:0 0 4px">Catalog</label>
@@ -178,7 +178,7 @@
         <div style="flex:0 0 230px" id="ovModeBox"><label style="margin:0 0 4px">Ranking</label>
           <select id="ovMode">
             <option value="vector">Vector (~10ms)</option>
-            <option value="llm">DeepSeek LLM (~10-30s)</option>
+              <option value="llm">LLM (~10-30s)</option>
             <option value="combined">Combined (index + LLM)</option>
           </select>
         </div>
@@ -639,7 +639,7 @@
         <div style="flex:0 0 230px" id="qModeBox"><label>Ranking</label>
           <select id="qMode">
             <option value="vector">Vector (fast ~10ms)</option>
-            <option value="llm">DeepSeek LLM (~10-30s)</option>
+            <option value="llm">LLM (~10-30s)</option>
             <option value="combined">Combined (index + LLM)</option>
           </select>
         </div>
@@ -696,9 +696,16 @@
         Select the provider and model used by each role below. Agent CLIs detected on this machine
         (opencode, claude, codex, ...) are listed with their related models; they route through their
         mapped API (OpenRouter/OpenAI). Providers without an API key on this machine automatically
-        fall back to DeepSeek. Changes apply immediately (no restart).
+        fall back to the best available provider. Changes apply immediately (no restart).
       </div>
       <div id="llmRoles" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div id="llmEmbed" style="margin-top:10px"></div>
+      <div class="panel" style="margin-top:12px;padding:10px 12px;background:var(--panel2)">
+        <b style="font-size:12px">Provider availability</b>
+        <button class="btn ghost sm" onclick="loadLlmHealth()">Check availability</button>
+        <button class="btn ghost sm" onclick="useBestAvailable()">Use best available</button>
+        <div id="llmHealthBox" style="margin-top:6px"></div>
+      </div>
       <div style="margin-top:12px">
         <button class="btn" onclick="saveLlmConfig()">Save Config</button>
         <button class="btn ghost" onclick="loadLlmConfig()">Reload</button>
@@ -1241,7 +1248,7 @@ async function runOverviewQuery() {
   const mode = $("ovMode").value;
   const btn = $("ovRunBtn");
   btn.disabled = true; btn.textContent = "Running...";
-  $("ovResults").innerHTML = '<div class="empty">' + (catalog === "advice" ? "Preprocessing + combined search on all catalogs (30-90s)..." : (catalog === "skills" && mode !== "vector" ? "Asking DeepSeek (10-30s)..." : "Searching...")) + "</div>";
+  $("ovResults").innerHTML = '<div class="empty">' + (catalog === "advice" ? "Preprocessing + combined search on all catalogs (30-90s)..." : (catalog === "skills" && mode !== "vector" ? "Asking LLM (10-30s)..." : "Searching...")) + "</div>";
   try {
     const r = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit: 5, mode, catalog }) });
     const render = (s, i, color) => `
@@ -1324,6 +1331,16 @@ function renderAdvice(container, r) {
     </div>`;
   };
   let html = `<div style="color:var(--muted)">task advice · ${Math.round((r.elapsed_ms || 0) / 1000)}s · intent: <b>${esc(a.intent || "")}</b></div>`;
+  if (Array.isArray(a.past_advice) && a.past_advice.length) {
+    const items = a.past_advice.map(p => `
+      <div style="margin-top:4px;padding:6px 8px;border:1px solid rgba(110,231,183,.25);border-radius:6px;background:rgba(110,231,183,.05);font-size:11.5px;line-height:1.6">
+        <b style="color:var(--accent2)">${Math.round((p.similarity || 0) * 100)}% similar</b>
+        · LLM: <code>${esc(p.llm || "?")}</code> · ${esc(p.elapsed_s || 0)}s · ${p.cached_at ? new Date(p.cached_at * 1000).toLocaleString() : ""}<br>
+        prompt: ${esc(p.prompt || "")}<br>
+        summary: ${esc((p.advice_summary || "").slice(0, 220))}
+      </div>`).join("");
+    html += `<div style="margin-top:8px;padding:8px 10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06);font-size:12px"><b style="color:var(--accent2)">Similar past advice (cached full reports, vectorized):</b>${items}</div>`;
+  }
   if (adv.summary) html += `<div style="margin-top:8px;padding:10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06)"><b style="color:var(--accent2)">Advice:</b> ${esc(adv.summary)}</div>`;
   if (adv.how_to_read && Object.values(adv.how_to_read).some(v => v && v.length)) {
     const hints = Object.entries(adv.how_to_read).filter(([, v]) => v && v.length)
@@ -1367,6 +1384,12 @@ function renderAdvice(container, r) {
 }
 async function runAdvicePolling(container, task, limit) {
   let q;
+  let llmLabel = "opencode/deepseek-v4-pro";
+  try {
+    const lc = await api("/api/llm-config");
+    const s = ((lc.current && lc.current.roles) || {}).advice || ((lc.current || {}).default) || {};
+    llmLabel = (s.provider || "opencode") + "/" + (s.model || "deepseek-v4-pro");
+  } catch (e) { /* keep default label */ }
   try {
     q = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit, mode: "combined", catalog: "advice" }) });
   } catch (e) { $(container).innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(e.message) + "</div>"; return; }
@@ -1377,67 +1400,166 @@ async function runAdvicePolling(container, task, limit) {
     st = await api("/api/query/advice/" + q.task_id).catch(() => null);
     if (!st) { $(container).innerHTML = '<div class="empty" style="color:var(--warn)">advice task lost (dashboard restarted?) - retry</div>'; return; }
     if (st.done) break;
-    $(container).innerHTML = `<div class="empty">Task advice running... <b>${Math.round((Date.now() - started) / 1000)}s</b> · ${esc(st.phase || "working")} (DeepSeek LLM steps take ~15-30s each)</div>`;
+    $(container).innerHTML = `<div class="empty">Task advice running... <b>${Math.round((Date.now() - started) / 1000)}s</b> · ${esc(st.phase || "working")} <span style="color:var(--muted)">(LLM: ${esc(llmLabel)})</span></div>`;
   }
   if (st.error) { $(container).innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(st.error) + "</div>"; return; }
   renderAdvice(container, { results: st.result, elapsed_ms: st.elapsed_ms || 0 });
 }
 
 /* ---------- LLM tab (per-role provider/model routing) ---------- */
-let llmData = null;
-function llmModelsFor(provider) {
+let llmData = null, llmHealth = null;
+function llmEntriesFor(provider) {
   if (llmData) {
     const p = llmData.providers.find(x => x.name === provider);
-    if (p && p.models && p.models.length) return p.models.slice();
+    if (p && p.model_entries && p.model_entries.length) return p.model_entries.slice();
     const a = llmData.agents.find(x => x.name === provider);
-    if (a && a.models && a.models.length) return a.models.slice();
+    if (a && a.model_entries && a.model_entries.length) return a.model_entries.slice();
   }
-  return ["opencode/go", "opencode/zen"];
+  return [{ id: "deepseek-v4-pro" }, { id: "deepseek-v4-flash" }];
+}
+function llmPrice(e) {
+  if (e && (e.price_in != null || e.price_out != null)) {
+    const f = v => v == null ? "?" : v;
+    return ` — $${f(e.price_in)}/$1M in · $${f(e.price_out)}/$1M out`;
+  }
+  return "";
+}
+function llmProviderStatus(name) {
+  if (!llmHealth || !llmHealth.providers) return "";
+  const h = llmHealth.providers[name];
+  if (!h) return "";
+  return h.ok
+    ? `<span style="color:var(--accent2);font-size:10px" title="${esc(h.model)} ok in ${h.latency_ms}ms">✔</span>`
+    : `<span style="color:var(--danger);font-size:10px" title="${esc(h.error || "")}">✖</span>`;
 }
 function llmProviderOptions(current) {
   if (!llmData) return "";
+  const dead = p => llmHealth && llmHealth.providers && llmHealth.providers[p.name] && !llmHealth.providers[p.name].ok;
   let html = '<optgroup label="API providers">';
-  for (const p of llmData.providers) html += `<option value="${esc(p.name)}"${p.name === current ? " selected" : ""}>${esc(p.label)}</option>`;
+  for (const p of llmData.providers) {
+    const d = dead(p);
+    html += `<option value="${esc(p.name)}"${p.name === current ? " selected" : ""}${d ? " disabled" : ""}>${esc(p.label)}${d ? " (unavailable)" : ""}</option>`;
+  }
   html += '</optgroup><optgroup label="Agent CLIs on this machine">';
   for (const a of llmData.agents) html += `<option value="${esc(a.name)}"${a.name === current ? " selected" : ""}>${esc(a.label)}${a.installed ? "" : " (not installed)"}</option>`;
   html += "</optgroup>";
   return html;
 }
 function llmRow(roleId, label, sel) {
-  const models = llmModelsFor(sel.provider);
-  const mo = models.map(m => `<option value="${esc(m)}"${m === sel.model ? " selected" : ""}>${esc(m)}</option>`).join("");
+  const entries = llmEntriesFor(sel.provider);
+  const dl = entries.map(e =>
+    `<option value="${esc(e.id)}">${esc(e.id)}${esc(llmPrice(e))}</option>`).join("");
   return `<div class="result"><div style="flex:1">
     <div style="font-weight:600;font-size:13px;color:var(--text)">${esc(label)} <code style="font-size:11px">${esc(roleId)}</code></div>
-    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center">
       <select id="llmProv-${esc(roleId)}" onchange="llmProvChanged('${esc(roleId)}')" style="min-width:230px">${llmProviderOptions(sel.provider)}</select>
-      <select id="llmModel-${esc(roleId)}" style="min-width:250px">${mo}</select>
+      <input id="llmModel-${esc(roleId)}" list="llmDl-${esc(roleId)}" value="${esc(sel.model)}" placeholder="type to filter models..." style="min-width:250px;flex:1">
+      <datalist id="llmDl-${esc(roleId)}">${dl}</datalist>
+      <button class="btn ghost sm" onclick="testLlm('${esc(roleId)}')">Test</button>
+      <span id="llmTest-${esc(roleId)}" style="font-size:11px;color:var(--muted)"></span>
     </div>
   </div></div>`;
 }
 function llmProvChanged(roleId) {
   const p = $("llmProv-" + roleId).value;
-  const models = llmModelsFor(p);
-  $("llmModel-" + roleId).innerHTML = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+  const entries = llmEntriesFor(p);
+  $("llmDl-" + roleId).innerHTML = entries.map(e =>
+    `<option value="${esc(e.id)}">${esc(e.id)}${esc(llmPrice(e))}</option>`).join("");
+  const inp = $("llmModel-" + roleId);
+  if (entries.length && !entries.some(e => e.id === inp.value)) inp.value = entries[0].id;
   $("llmCustom").style.display = p === "custom" ? "block" : "none";
+}
+async function testLlm(roleId) {
+  const p = $("llmProv-" + roleId).value, m = $("llmModel-" + roleId).value;
+  const out = $("llmTest-" + roleId);
+  out.innerHTML = '<span class="spin"></span> testing...';
+  try {
+    const r = await api("/api/llm-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: p, model: m }) });
+    out.innerHTML = r.ok
+      ? `<span style="color:var(--accent2)">✔ ok ${r.latency_ms}ms</span>`
+      : `<span style="color:var(--danger)" title="${esc(r.error || "")}">✖ ${esc((r.error || "").slice(0, 60))}</span>`;
+  } catch (e) { out.innerHTML = `<span style="color:var(--danger)">✖ ${esc(e.message)}</span>`; }
+}
+async function loadLlmHealth() {
+  $("llmHealthBox").innerHTML = '<span class="spin"></span> checking availability...';
+  try {
+    await api("/api/llm-health", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  } catch (e) { /* ignore */ }
+  for (let i = 0; i < 12; i++) {
+    await new Promise(r => setTimeout(r, 5000));
+    try {
+      const h = await api("/api/llm-health");
+      if (!h.checking) { llmHealth = h; break; }
+    } catch (e) { break; }
+  }
+  renderLlmHealth();
+}
+function renderLlmHealth() {
+  const box = $("llmHealthBox");
+  if (!llmHealth || !llmHealth.providers) {
+    box.innerHTML = '<span style="color:var(--muted);font-size:12px">click "Check availability" to probe providers</span>';
+    return;
+  }
+  const rows = Object.entries(llmHealth.providers).map(([n, h]) =>
+    `<span class="tag" style="background:${h.ok ? "rgba(110,231,183,.12)" : "rgba(239,68,68,.12)"};color:${h.ok ? "var(--accent2)" : "var(--danger)"}">${esc(n)}: ${h.ok ? "OK (" + esc(h.model) + ")" : "FAIL"}${h.ok ? " " + h.latency_ms + "ms" : " - " + esc((h.error || "").slice(0, 50))}</span>`).join(" ");
+  const best = llmHealth.best
+    ? `<b style="color:var(--accent2)">best available: ${esc(llmHealth.best.provider)}/${esc(llmHealth.best.model)}</b>`
+    : '<b style="color:var(--danger)">no working LLM provider found</b>';
+  box.innerHTML = `${best}<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${rows}</div>`;
+  if (llmData) loadLlmConfig(); // re-render rows with availability graying
+}
+async function useBestAvailable() {
+  if (!llmHealth || !llmHealth.best) { toast("run Check availability first", "error"); return; }
+  const { provider, model } = llmHealth.best;
+  for (const r of ["default", "rank", "advice", "research", "workflow", "reviewer", "incident"]) {
+    const pEl = $("llmProv-" + r);
+    if (!pEl) continue;
+    if (![...pEl.options].some(o => o.value === provider && !o.disabled)) continue;
+    pEl.value = provider;
+    llmProvChanged(r);
+    $("llmModel-" + r).value = model;
+  }
+  toast("All roles set to best available: " + provider + "/" + model);
 }
 async function loadLlmConfig() {
   try {
     llmData = await api("/api/llm-config");
     const cur = llmData.current || {};
-    const selOf = r => (cur.roles || {})[r] || cur.default || { provider: "opencode", model: "opencode/go" };
+    const selOf = r => (cur.roles || {})[r] || cur.default || { provider: "opencode", model: "deepseek-v4-pro" };
     const rows = [];
     for (const role of llmData.roles || []) rows.push(llmRow(role.id, role.label, selOf(role.id)));
     $("llmRoles").innerHTML = rows.join("");
+    const emb = cur.embedding || { provider: "offline", model: "built-in-hashing-512" };
+    const eps = llmData.embed_providers || [];
+    const epOpts = eps.map(p => `<option value="${esc(p.name)}"${p.name === emb.provider ? " selected" : ""}>${esc(p.label)}</option>`).join("");
+    const emModels = (eps.find(p => p.name === emb.provider) || { models: [] }).models || [];
+    const emOpts = emModels.map(m => `<option value="${esc(m)}"${m === emb.model ? " selected" : ""}>${esc(m)}</option>`).join("");
+    $("llmEmbed").innerHTML = `<div class="result"><div style="flex:1">
+      <div style="font-weight:600;font-size:13px;color:var(--text)">Embeddings (indexing / retrieval vectors) <code style="font-size:11px">embedding</code></div>
+      <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+        <select id="llmEmbProv" onchange="llmEmbChanged()" style="min-width:230px">${epOpts}</select>
+        <select id="llmEmbModel" style="min-width:250px">${emOpts}</select>
+      </div>
+      <div style="color:var(--muted);font-size:11px;margin-top:4px">Changing the embedding provider requires re-indexing (Stats tab or sync_skills) so queries and documents share the same vector space.</div>
+    </div></div>`;
     if (cur.custom) {
       $("llmCustomUrl").value = cur.custom.base_url || "";
       $("llmCustomModel").value = cur.custom.model || "";
     }
+    if (cur.embedding_custom) $("llmCustomUrl").dataset.emb = cur.embedding_custom.base_url || "";
     $("llmCustom").style.display = "none";
     $("llmStatus").textContent = llmData.fallback_note || "";
+    if (llmHealth) renderLlmHealth();
   } catch (e) { $("llmRoles").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
 }
+function llmEmbChanged() {
+  const p = $("llmEmbProv").value;
+  const eps = (llmData && llmData.embed_providers) || [];
+  const m = (eps.find(x => x.name === p) || { models: [] }).models || [];
+  $("llmEmbModel").innerHTML = m.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+}
 async function saveLlmConfig() {
-  const cfg = { default: { provider: "opencode", model: "opencode/go" }, roles: {} };
+  const cfg = { default: { provider: "opencode", model: "deepseek-v4-pro" }, roles: {} };
   for (const r of ["default", "rank", "advice", "research", "workflow", "reviewer", "incident"]) {
     const pEl = $("llmProv-" + r), mEl = $("llmModel-" + r);
     if (!pEl || !mEl) continue;
@@ -1445,6 +1567,11 @@ async function saveLlmConfig() {
     if (r === "default") cfg.default = v; else cfg.roles[r] = v;
   }
   cfg.custom = { base_url: $("llmCustomUrl").value.trim(), model: $("llmCustomModel").value.trim() };
+  const ep = $("llmEmbProv"), em = $("llmEmbModel");
+  if (ep) {
+    cfg.embedding = { provider: ep.value, model: em ? em.value : "" };
+    cfg.embedding_custom = { base_url: "", model: "" };
+  }
   try {
     await api("/api/llm-config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
     toast("LLM config saved");
@@ -1795,7 +1922,7 @@ async function runQuery() {
   const mode = $("qMode").value;
   const btn = $("qBtn");
   btn.disabled = true; btn.textContent = "Running...";
-  $("qResults").innerHTML = '<div class="empty">' + (catalog === "advice" ? "Preprocessing + combined search on all catalogs (30-90s)..." : (catalog === "skills" && mode !== "vector" ? "Asking DeepSeek (10-30s)..." : "Searching...")) + "</div>";
+  $("qResults").innerHTML = '<div class="empty">' + (catalog === "advice" ? "Preprocessing + combined search on all catalogs (30-90s)..." : (catalog === "skills" && mode !== "vector" ? "Asking LLM (10-30s)..." : "Searching...")) + "</div>";
   try {
     const r = await api("/api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, limit, mode, catalog }) });
     if (catalog !== "advice") {

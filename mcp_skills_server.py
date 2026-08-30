@@ -315,6 +315,118 @@ def _detect_installed_agents() -> list[dict[str, Any]]:
 _llm_config_cache: tuple[float, dict[str, Any]] | None = None
 
 
+def _load_llm_models_catalog() -> dict[str, Any]:
+    """Full supported-model catalog (with prices) fetched from models.dev and
+    cached in llm_models.json. Refreshable via llm_models_refresh.py; the
+    server auto-refreshes in the background when the file is >6h old."""
+    try:
+        return json.loads((BASE_DIR / "llm_models.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _register_gateway_models() -> None:
+    """Populate the opencode go/zen providers with the full model catalogs
+    (plus the requested gpt/opus extras on the go gateway - the automatic
+    fallback chain covers models a gateway rejects)."""
+    cat = _load_llm_models_catalog()
+    go_models = cat.get("opencode-go", {}).get("models") or {}
+    zen_models = cat.get("opencode", {}).get("models") or {}
+    go = list(go_models.keys()) or _LLM_PROVIDERS["opencode"]["models"]
+    zen = list(zen_models.keys()) or _LLM_PROVIDERS["opencode-zen"]["models"]
+    extras = ["gpt-4o", "gpt-4o-mini", "o3-mini", "claude-opus-4-7", "claude-opus-5"]
+    for extra in extras:
+        if extra not in go:
+            go = go + [extra]
+    _LLM_PROVIDERS["opencode"]["models"] = go
+    _LLM_PROVIDERS["opencode-zen"]["models"] = zen
+
+
+def _refresh_gateway_models_async() -> None:
+    """Background refresh of llm_models.json when it is stale (missing or
+    older than 6h); updates the provider model lists when done."""
+    try:
+        path = BASE_DIR / "llm_models.json"
+        stale = True
+        if path.is_file():
+            age = time.time() - path.stat().st_mtime
+            stale = age > 6 * 3600
+        if not stale:
+            return
+        import subprocess
+
+        subprocess.Popen(
+            [sys.executable, str(BASE_DIR / "llm_models_refresh.py")],
+            cwd=str(BASE_DIR),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"gateway models refresh failed ({exc})", file=sys.stderr)
+
+
+# (provider_key_in_catalog, provider_id_in_llm_models)
+_LLM_MODEL_PRICE_SOURCE = {
+    "opencode": "opencode-go",
+    "opencode-zen": "opencode",
+    "deepseek": "deepseek",
+    "openai": "openai",
+    "openrouter": "openrouter",
+}
+
+
+def _llm_model_prices(provider: str) -> dict[str, dict[str, Any]]:
+    """{model: {price_in, price_out}} for a provider from the models.dev cache."""
+    src = _LLM_MODEL_PRICE_SOURCE.get(provider)
+    if not src:
+        return {}
+    cat = _load_llm_models_catalog()
+    models = cat.get(src, {}).get("models") or {}
+    out: dict[str, dict[str, Any]] = {}
+    for mid, m in models.items():
+        cost = m.get("cost") or {}
+        if cost.get("input") is not None and cost.get("output") is not None:
+            out[mid] = {"price_in": cost["input"], "price_out": cost["output"]}
+    return out
+
+
+_register_gateway_models()
+_refresh_gateway_models_async()
+
+_EMBED_PROVIDERS: dict[str, dict[str, Any]] = {
+    "offline": {
+        "label": "Offline (built-in hashing)",
+        "base_url": "",
+        "key_env": "",
+        "models": ["built-in-hashing-512"],
+    },
+    "openai": {
+        "label": "OpenAI",
+        "base_url": "https://api.openai.com/v1",
+        "key_env": "OPENAI_API_KEY",
+        "models": ["text-embedding-3-small", "text-embedding-3-large"],
+    },
+    "openrouter": {
+        "label": "OpenRouter",
+        "base_url": "https://openrouter.ai/api/v1",
+        "key_env": "OPENROUTER_API_KEY",
+        "models": ["openai/text-embedding-3-small", "google/gemini-embedding-001"],
+    },
+    "ollama": {
+        "label": "Ollama (local)",
+        "base_url": "http://localhost:11434/v1",
+        "key_env": "",
+        "models": ["nomic-embed-text", "bge-m3", "mxbai-embed-large"],
+    },
+    "custom": {
+        "label": "Custom (OpenAI-compatible)",
+        "base_url": "",
+        "key_env": "LLM_CUSTOM_API_KEY",
+        "models": ["text-embedding-3-small"],
+    },
+}
+
+
 def _load_llm_config() -> dict[str, Any]:
     """Per-role LLM provider/model selection, written by the dashboard
     (llm_config.json). Re-read when the file changes on disk."""
@@ -397,6 +509,101 @@ def _save_llm_config(data: dict[str, Any]) -> None:
     )
     global _llm_config_cache
     _llm_config_cache = None
+
+
+# ---------------------------------------------------------------------------
+# LLM availability checks (LLM tab: test buttons, gray-out, best-available)
+# ---------------------------------------------------------------------------
+
+_llm_health_cache: dict[str, Any] = {"ts": 0.0, "data": {}}
+
+
+def _llm_resolve(provider: str, model: str) -> tuple[str, str, str]:
+    """Direct provider+model -> (base_url, key, model) without config roles."""
+    if provider in _AGENT_CLIS:
+        provider = str(_AGENT_CLIS[provider].get("provider") or provider)
+    p = _LLM_PROVIDERS.get(provider)
+    if p is None:
+        raise ValueError(f"unknown LLM provider: {provider}")
+    base = p["base_url"]
+    key = os.environ.get(p["key_env"], "") if p.get("key_env") else "local"
+    if not key and p.get("auth_id"):
+        key = _opencode_auth_key(p["auth_id"])
+    if not key and provider == "deepseek":
+        key = EMBED_API_KEY
+    return base, key, model
+
+
+def _probe_llm(provider: str, model: str, timeout: int = 25) -> dict[str, Any]:
+    """One tiny completion to test a provider+model combination."""
+    t0 = time.time()
+    try:
+        base, key, _ = _llm_resolve(provider, model)
+        if not base or not key:
+            return {"ok": False, "error": "no api key / base url", "latency_ms": 0}
+        _post_json(
+            base,
+            key,
+            {
+                "model": model,
+                "messages": [{"role": "user", "content": "Reply with the single word: ok"}],
+                "max_tokens": 5,
+                "temperature": 0,
+            },
+            timeout=timeout,
+        )
+        return {"ok": True, "latency_ms": round((time.time() - t0) * 1000)}
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "ok": False,
+            "error": f"{type(exc).__name__}: {str(exc)[:100]}",
+            "latency_ms": round((time.time() - t0) * 1000),
+        }
+
+
+def _llm_health_check(force: bool = False) -> dict[str, Any]:
+    """Probe every provider with its cheapest model; cached for 10 minutes."""
+    global _llm_health_cache
+    now = time.time()
+    if not force and _llm_health_cache["data"] and now - _llm_health_cache["ts"] < 600:
+        return _llm_health_cache["data"]
+    matrix = {
+        "opencode": ["deepseek-v4-flash", "deepseek-v4-pro"],
+        "opencode-zen": ["ling-3.0-flash-free", "gemini-3-pro"],
+        "deepseek": ["deepseek-v4-flash"],
+        "openrouter": ["deepseek/deepseek-chat-v3-0324:free"],
+        "openai": ["gpt-4o-mini"],
+        "ollama": ["llama3.1"],
+    }
+    providers: dict[str, dict[str, Any]] = {}
+    for provider, models in matrix.items():
+        for model in models:
+            r = _probe_llm(provider, model)
+            providers[provider] = {
+                "ok": bool(r["ok"]),
+                "model": model,
+                "error": r.get("error", ""),
+                "latency_ms": r.get("latency_ms", 0),
+            }
+            if r["ok"]:
+                break
+    best = next(
+        ((p, v["model"]) for p, v in providers.items() if v["ok"]), None
+    )
+    result = {
+        "providers": providers,
+        "best": {"provider": best[0], "model": best[1]} if best else None,
+        "ts": now,
+    }
+    _llm_health_cache = {"ts": now, "data": result}
+    emit_event("llm_health", best=(f"{best[0]}/{best[1]}" if best else "none"))
+    return result
+
+
+def _llm_health_cached() -> dict[str, Any] | None:
+    if _llm_health_cache["data"] and time.time() - _llm_health_cache["ts"] < 600:
+        return _llm_health_cache["data"]
+    return None
 
 # --- multi-catalog (workflows / MCP servers / agents / docs) ---
 CATALOG_FILES = {
@@ -684,37 +891,63 @@ class HashEmbedder:
 
 
 def _create_embedder() -> Any:
-    """Probe the configured API endpoint; fall back to the hashing embedder."""
-    if not EMBED_API_KEY:
-        print("No EMBED_API_KEY set - using built-in hashing embedder (offline)", file=sys.stderr)
+    """Resolve the embedder from llm_config.json ('embedding' section) or the
+    legacy EMBED_* env vars. Offline hashing is the silent default - the API
+    probe only runs when an embedding provider is explicitly configured."""
+    cfg = _load_llm_config()
+    sel = cfg.get("embedding") or {}
+    provider = str(sel.get("provider") or "")
+    if not provider and os.environ.get("EMBED_BASE_URL") and EMBED_API_KEY:
+        provider, sel = "custom", {"model": EMBED_MODEL}
+    if not provider or provider in ("offline", "hashing"):
         embedder = HashEmbedder()
         embedder.load_idf()
-        emit_event("embedder", mode="hashing", reason="no api key")
+        emit_event(
+            "embedder", mode="hashing",
+            reason="offline hashing (no embedding provider configured)" if not provider
+            else "offline selected in llm_config",
+        )
+        return embedder
+    p = _EMBED_PROVIDERS.get(provider)
+    if p is None:
+        embedder = HashEmbedder()
+        embedder.load_idf()
+        emit_event("embedder", mode="hashing", reason=f"unknown embedding provider {provider}")
+        return embedder
+    model = str(sel.get("model") or p["models"][0])
+    base = p["base_url"]
+    key = os.environ.get(p["key_env"], "") if p.get("key_env") else "local"
+    if provider == "custom":
+        base = str((cfg.get("embedding_custom") or {}).get("base_url") or "").strip() or base
+        model = str(sel.get("model") or (cfg.get("embedding_custom") or {}).get("model") or "text-embedding-3-small")
+        key = key or EMBED_API_KEY
+    if not base or not key:
+        embedder = HashEmbedder()
+        embedder.load_idf()
+        emit_event("embedder", mode="hashing", reason=f"{provider} missing base url or api key")
         return embedder
     try:
         t0 = time.time()
         _post_json(
-            EMBED_BASE_URL.rstrip("/") + "/embeddings",
-            EMBED_API_KEY,
-            {"model": EMBED_MODEL, "input": ["probe"]},
+            base.rstrip("/") + "/embeddings",
+            key,
+            {"model": model, "input": ["probe"]},
             timeout=30,
         )
         print(
-            f"Embedding via API: {EMBED_MODEL} @ {EMBED_BASE_URL} ({(time.time()-t0)*1000:.0f}ms probe)",
+            f"Embedding via API: {model} @ {base} ({(time.time()-t0)*1000:.0f}ms probe)",
             file=sys.stderr,
         )
-        emit_event("embedder", mode="api", model=EMBED_MODEL, url=EMBED_BASE_URL)
-        return ApiEmbedder(EMBED_BASE_URL, EMBED_API_KEY, EMBED_MODEL)
+        emit_event("embedder", mode="api", model=model, url=base)
+        return ApiEmbedder(base, key, model)
     except Exception as exc:  # noqa: BLE001
         print(
-            f"Embedding API probe failed ({exc}); using built-in hashing embedder (offline). "
-            "To enable API embeddings set EMBED_BASE_URL/EMBED_API_KEY/EMBED_MODEL.",
+            f"Embedding API probe failed ({exc}); using built-in hashing embedder (offline).",
             file=sys.stderr,
         )
         embedder = HashEmbedder()
         embedder.load_idf()
-        emit_event("embedder", mode="hashing", reason=f"HTTP Error: {exc}")
-        emit_event("error", action="embedder_probe", error=f"Embedding API probe failed: {exc}")
+        emit_event("embedder", mode="hashing", reason=str(exc)[:120])
         return embedder
 
 
@@ -1551,6 +1784,19 @@ def _chat_completions(
     try:
         return _post_json(base_url, key, payload, timeout=timeout)
     except Exception as exc:  # noqa: BLE001
+        # 1) best-known healthy provider (LLM tab health check)
+        health = _llm_health_cached()
+        if health and health.get("best"):
+            hp, hm = health["best"]["provider"], health["best"]["model"]
+            if hp != provider or hm != model:
+                try:
+                    fb_base, fb_key, _ = _llm_resolve(hp, hm)
+                    if fb_base and fb_key:
+                        payload["model"] = hm
+                        return _post_json(fb_base, fb_key, payload, timeout=timeout)
+                except Exception:  # noqa: BLE001
+                    pass
+        # 2) DeepSeek as the classic fallback
         dp = _LLM_PROVIDERS["deepseek"]
         if base_url == dp["base_url"] or not EMBED_API_KEY:
             raise
@@ -2930,6 +3176,81 @@ _ADVICE_CATALOG_LIMITS = {
     "features": 10,
 }
 
+# ---------------------------------------------------------------------------
+# Permanent advice cache: every full task-advice report is stored with its
+# prompt (vectorized with the stable hashing embedder) so later tasks get
+# 'similar past advice' - cached prompts + full advice summaries + the LLM
+# that produced them + cosine similarity to the new prompt.
+# ---------------------------------------------------------------------------
+
+ADVICE_CACHE_ENABLED = os.environ.get("ADVICE_CACHE_ENABLED", "1").lower() not in ("0", "false", "no")
+
+
+def _advice_cache_embedder() -> "HashEmbedder":
+    """Stable, corpus-independent vectors for cache similarity (default
+    IDF weights - deterministic across restarts and index changes)."""
+    return HashEmbedder()
+
+
+def _advice_cache_search(prompt: str, k: int = 3) -> list[dict[str, Any]]:
+    if not ADVICE_CACHE_ENABLED:
+        return []
+    try:
+        col = _get_collection("advice_cache")
+        if col.count() == 0:
+            return []
+        emb = _advice_cache_embedder()
+        vec = emb.embed_batch([prompt[:500]])[0]
+        res = col.query(query_embeddings=[vec], n_results=min(k, col.count()),
+                        include=["metadatas", "documents", "distances"])
+        out: list[dict[str, Any]] = []
+        metas = (res.get("metadatas") or [[]])[0]
+        docs = (res.get("documents") or [[]])[0]
+        dists = (res.get("distances") or [[]])[0]
+        for i, meta in enumerate(metas):
+            meta = meta or {}
+            dist = dists[i] if i < len(dists) else 0.0
+            out.append({
+                "prompt": (docs[i] if i < len(docs) else meta.get("prompt", ""))[:300],
+                "requirement": meta.get("requirement", "")[:200],
+                "advice_summary": meta.get("advice_summary", "")[:400],
+                "llm": meta.get("llm", ""),
+                "elapsed_s": meta.get("elapsed_s", 0),
+                "cached_at": meta.get("ts", 0),
+                "similarity": round(max(0.0, 1.0 - dist), 4),
+            })
+        return out
+    except Exception as exc:  # noqa: BLE001
+        print(f"advice cache search failed ({exc})", file=sys.stderr)
+        return []
+
+
+def _advice_cache_store(prompt: str, result: dict[str, Any]) -> None:
+    if not ADVICE_CACHE_ENABLED:
+        return
+    try:
+        col = _get_collection("advice_cache")
+        emb = _advice_cache_embedder()
+        vec = emb.embed_batch([prompt[:500]])[0]
+        advice = result.get("advice") or {}
+        meta = {
+            "prompt": prompt[:500],
+            "requirement": str(result.get("requirement") or "")[:300],
+            "advice_summary": str(advice.get("summary") or "")[:600],
+            "llm": _llm_route("advice")[2],
+            "elapsed_s": float(result.get("elapsed_s") or 0),
+            "ts": time.time(),
+        }
+        col.upsert(
+            ids=[hashlib.sha1(prompt[:500].encode("utf-8")).hexdigest()],
+            embeddings=[vec],
+            documents=[prompt[:400]],
+            metadatas=[meta],
+        )
+        emit_event("advice_cache_stored", prompt=prompt[:80], llm=meta["llm"])
+    except Exception as exc:  # noqa: BLE001
+        print(f"advice cache store failed ({exc})", file=sys.stderr)
+
 
 def _build_plan_report(
     requirement: str, categories: dict[str, list[dict[str, Any]]], advice: dict[str, Any]
@@ -3102,6 +3423,7 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
     if not prompt:
         return {"error": "prompt is required"}
     t0 = time.time()
+    past_advice = _advice_cache_search(prompt)
 
     # 1. Parse the raw prompt into a clean requirement.
     parsed = {"requirement": prompt, "intent": "", "constraints": [], "focus": []}
@@ -3133,7 +3455,7 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
     # 2. Full-catalog pipeline: preprocess intent -> combined ranking per
     #    catalog -> postprocess into a plan -> final review.
     if progress_cb:
-        progress_cb("preprocessing requirement (DeepSeek)")
+        progress_cb(f"preprocessing requirement (LLM: {_llm_route('advice')[2]})")
     intent_obj = _advice_preprocess(requirement)
     categories: dict[str, list[dict[str, Any]]] = {}
     kinds = ("skills", "workflows", "mcpservers", "agents", "docs", "tools", "features")
@@ -3154,7 +3476,7 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
                                            "ranking": "vector", "engines": ["vector"]})
                     continue
                 if progress_cb:
-                    progress_cb(f"combined ranking: {kind} (vector + DeepSeek)")
+                    progress_cb(f"combined ranking: {kind} (vector + LLM: {_llm_route('advice')[2]})")
                 for item in _rank_kind_combined(kind, q, per_kind_limit):
                     if item["name"] not in seen:
                         seen.add(item["name"])
@@ -3194,7 +3516,7 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
         key=lambda i: (not bool(i.get("self_host")), -(i.get("relevance") or 0.0)),
     )
     if progress_cb:
-        progress_cb("writing final advice (DeepSeek)")
+        progress_cb(f"writing final advice (LLM: {_llm_route('advice')[2]})")
     advice = _advice_postprocess(requirement, intent_obj.get("intent", ""), categories)
     if progress_cb:
         progress_cb("final review (polishing report)")
@@ -3245,15 +3567,18 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
         report_sections=len(advice["report"]),
         **{f"{k}_hits": len(v) for k, v in categories.items()},
     )
-    return {
+    result = {
         "original_prompt": prompt,
         "parsed": parsed,
         "requirement": requirement,
         "intent": intent_obj.get("intent", ""),
         "categories": categories,
         "advice": advice,
+        "past_advice": past_advice,
         "elapsed_s": round(time.time() - t0, 1),
     }
+    _advice_cache_store(prompt, result)
+    return result
 
 
 @mcp.tool()

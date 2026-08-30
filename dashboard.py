@@ -578,7 +578,7 @@ def mcp_info():
                     "name": "llm",
                     "tool": "get_skills_llm",
                     "speed": "~10-30s",
-                    "how": "full catalog sent to DeepSeek (deepseek-v4-flash) which returns the most semantically relevant skills with reasons. Best for semantic/ambiguous tasks. Prefer the combined variant unless you need pure-LLM picks.",
+                    "how": "full catalog sent to the configured LLM (see the LLM tab; e.g. opencode/deepseek-v4-pro or deepseek-v4-flash) which returns the most semantically relevant skills with reasons. Best for semantic/ambiguous tasks. Prefer the combined variant unless you need pure-LLM picks.",
                 },
                 {
                     "name": "combined",
@@ -641,22 +641,51 @@ def mcp_info():
 @app.get("/api/llm-config")
 def llm_config_get():
     cfg = srv._load_llm_config()
+
+    def _entries(names, provider):
+        prices = srv._llm_model_prices(provider)
+        return [
+            {
+                "id": m,
+                "price_in": (prices.get(m) or {}).get("price_in"),
+                "price_out": (prices.get(m) or {}).get("price_out"),
+            }
+            for m in names
+        ]
+
     providers = [
-        {"name": k, "label": v["label"], "models": v["models"], "kind": "api"}
+        {
+            "name": k,
+            "label": v["label"],
+            "models": [e["id"] for e in _entries(v["models"], k)],
+            "model_entries": _entries(v["models"], k),
+            "kind": "api",
+        }
         for k, v in srv._LLM_PROVIDERS.items()
     ]
+    agents = []
+    for a in srv._detect_installed_agents():
+        a = dict(a)
+        a["model_entries"] = _entries(a.get("models") or [], a.get("name") or "")
+        agents.append(a)
     return jsonify(
         {
             "roles": [
                 {"id": r, "label": srv._LLM_ROLE_LABELS.get(r, r)} for r in srv._LLM_ROLES
             ],
             "providers": providers,
-            "agents": srv._detect_installed_agents(),
+            "agents": agents,
+            "embed_providers": [
+                {"name": k, "label": v["label"], "models": v["models"]}
+                for k, v in srv._EMBED_PROVIDERS.items()
+            ],
             "current": cfg,
             "fallback_note": (
                 "Providers without an API key on this machine automatically "
-                "fall back to DeepSeek (DEEPSEEK_API_KEY). Agent CLIs route "
-                "through their mapped API (OpenRouter/OpenAI)."
+                "fall back to the best available provider. Agent CLIs route "
+                "through their mapped API (OpenRouter/OpenAI). Changing the "
+                "embedding provider requires a re-sync of the index (Stats or "
+                "MCP sync_skills)."
             ),
         }
     )
@@ -669,7 +698,7 @@ def llm_config_post():
     if isinstance(data.get("default"), dict):
         cfg["default"] = {
             "provider": str(data["default"].get("provider") or "opencode"),
-            "model": str(data["default"].get("model") or "opencode/go"),
+            "model": str(data["default"].get("model") or "deepseek-v4-pro"),
         }
     if isinstance(data.get("roles"), dict):
         roles = {}
@@ -685,12 +714,47 @@ def llm_config_post():
             "base_url": str(data["custom"].get("base_url") or "").strip(),
             "model": str(data["custom"].get("model") or "").strip(),
         }
+    if isinstance(data.get("embedding"), dict):
+        cfg["embedding"] = {
+            "provider": str(data["embedding"].get("provider") or "offline"),
+            "model": str(data["embedding"].get("model") or ""),
+        }
+    if isinstance(data.get("embedding_custom"), dict):
+        cfg["embedding_custom"] = {
+            "base_url": str(data["embedding_custom"].get("base_url") or "").strip(),
+            "model": str(data["embedding_custom"].get("model") or "").strip(),
+        }
     srv._save_llm_config(cfg)
     srv.emit_event(
         "llm_config",
         default=f"{cfg.get('default', {}).get('provider')}/{cfg.get('default', {}).get('model')}",
     )
     return jsonify({"ok": True, "config": cfg})
+
+
+@app.get("/api/llm-health")
+def llm_health_get():
+    """Cached availability of every LLM provider (+ cheapest-model probe)."""
+    cached = srv._llm_health_cached()
+    if cached is None:
+        threading.Thread(target=srv._llm_health_check, kwargs={"force": True}, daemon=True).start()
+        return jsonify({"checking": True, "providers": {}, "best": None})
+    return jsonify({"checking": False, **cached})
+
+
+@app.post("/api/llm-health")
+def llm_health_post():
+    threading.Thread(target=srv._llm_health_check, kwargs={"force": True}, daemon=True).start()
+    return jsonify({"started": True})
+
+
+@app.post("/api/llm-test")
+def llm_test():
+    """Test one provider+model with a tiny completion (LLM tab Test button)."""
+    data = request.get_json(force=True) or {}
+    provider = str(data.get("provider") or "opencode")
+    model = str(data.get("model") or "deepseek-v4-pro")
+    return jsonify(srv._probe_llm(provider, model, timeout=30))
 
 
 # ---------------------------------------------------------------------------

@@ -5095,6 +5095,87 @@
       "enabled": true,
       "last_checked": null,
       "skills_found": 0
+    },
+    {
+      "name": "gate/gate-for-ai",
+      "url": "https://github.com/gate/gate-for-ai",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "ChainGPT-org/chaingpt-claude-skill",
+      "url": "https://github.com/ChainGPT-org/chaingpt-claude-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "coinpaprika/skills",
+      "url": "https://github.com/coinpaprika/skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "yejiming/web3-awesome-skills",
+      "url": "https://github.com/yejiming/web3-awesome-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "vanishcode/wallet-development-skills",
+      "url": "https://github.com/vanishcode/wallet-development-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "sashazykov/dexranger-skill",
+      "url": "https://github.com/sashazykov/dexranger-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "hryer/crypto-infra-skills",
+      "url": "https://github.com/hryer/crypto-infra-skills",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "xosheen1/openclaw-bot-skill",
+      "url": "https://github.com/xosheen1/openclaw-bot-skill",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
+    },
+    {
+      "name": "realnaka/crypto-research-radar",
+      "url": "https://github.com/realnaka/crypto-research-radar",
+      "type": "github",
+      "purpose": "skills",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
     }
   ]
 }

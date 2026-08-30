@@ -52,12 +52,15 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
 - **Test Discovery & Search** — same engine as the home box: any catalog, any
   ranker, or Task advice (async with progress). Advice results include a
   "Re-rank any catalog (combined)" line naming the precise combined function
-  per catalog (`get_skills_combined` / `get_workflows_combined` / ...) and a
-  **Generated plan report** accordion (20 sections; each shows its content,
-  top catalog hits and the exact MCP functions to call in that section -
-  including the System MCP Discovery section with the agent-mcp-orchestrator
-  tools). Task advice now returns richer lists (top 20 skills, 15 MCP servers
-  ordered free/self-hostable first with run hints).
+  per catalog (`get_skills_combined` / `get_workflows_combined` / ...), a
+  **Similar past advice** block (cached full reports with prompt, summary,
+  producing LLM and similarity %), and a **Generated plan report** accordion
+  (20 sections; each shows its content, top catalog hits and the exact MCP
+  functions to call in that section - including the System MCP Discovery
+  section with the agent-mcp-orchestrator tools). Task advice now returns
+  richer lists (top 20 skills, 15 MCP servers ordered free/self-hostable
+  first with run hints). The waiting line shows the live provider/model in
+  use.
 - **Tool Runner** — call any of the 64 MCP tools directly:
   - picker: search by name/description, group filter (incl. ★ Recently used),
     click to select; the panel shows the param schema (required/default hints)
@@ -72,10 +75,23 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
   system: API providers (DeepSeek, OpenCode Go, OpenCode Zen, OpenRouter,
   OpenAI, Ollama, custom) plus the **agent CLIs detected on this machine**
   (opencode, claude, codex, cursor, devin, gemini, aider, windsurf) with
-  their related models in the model dropdown. Default: opencode +
-  deepseek-v4-pro. **Save Config** writes `llm_config.json` and applies to
-  all future LLM calls immediately (no restart); providers without a working
-  key fall back to DeepSeek automatically.
+  their related models. Model lists (with **$ prices per 1M tokens**) come
+  from models.dev and refresh automatically when stale.
+- **Searchable models**: the model field is a type-to-filter input
+  (datalist) - start typing to find a model.
+- **Test button** per role: runs a tiny completion with the selected
+  provider/model and shows the result (`✔ ok 1451ms` / error) next to the
+  dropdown without saving anything.
+- **Provider availability panel**: "Check availability" probes every
+  provider with its cheapest model and shows ✔/✖ chips; dead providers are
+  grayed out (disabled) in the dropdowns. "Use best available" switches all
+  roles to the healthiest provider/model. Runtime calls fall back to the
+  best available provider automatically (no more 401/402 hard failures).
+- **Embeddings row**: offline hashing (default, silent), OpenAI, OpenRouter,
+  Ollama or custom OpenAI-compatible endpoint + model. Changing it requires
+  re-indexing (Stats or sync_skills).
+- **Save Config** writes `llm_config.json` and applies to all future LLM
+  calls immediately (no restart).
 
 ## Stats
 
