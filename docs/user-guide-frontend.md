@@ -56,14 +56,26 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
   **Generated plan report** accordion (20 sections; each shows its content,
   top catalog hits and the exact MCP functions to call in that section -
   including the System MCP Discovery section with the agent-mcp-orchestrator
-  tools).
-- **Tool Runner** — call any of the 63 MCP tools directly:
+  tools). Task advice now returns richer lists (top 20 skills, 15 MCP servers
+  ordered free/self-hostable first with run hints).
+- **Tool Runner** — call any of the 64 MCP tools directly:
   - picker: search by name/description, group filter (incl. ★ Recently used),
     click to select; the panel shows the param schema (required/default hints)
     and pre-fills example args or a schema skeleton;
   - client-side validation catches unknown keys / missing required / wrong
     types with friendly messages before the call;
   - **Run Tool** renders the JSON result; **Reset args** reloads the template.
+
+## LLM
+
+- **LLM tab** — pick a provider + model for every LLM role used by the
+  system: API providers (DeepSeek, OpenCode Go, OpenCode Zen, OpenRouter,
+  OpenAI, Ollama, custom) plus the **agent CLIs detected on this machine**
+  (opencode, claude, codex, cursor, devin, gemini, aider, windsurf) with
+  their related models in the model dropdown. Default: opencode +
+  deepseek-v4-pro. **Save Config** writes `llm_config.json` and applies to
+  all future LLM calls immediately (no restart); providers without a working
+  key fall back to DeepSeek automatically.
 
 ## Stats
 

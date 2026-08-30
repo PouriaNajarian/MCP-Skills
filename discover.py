@@ -562,7 +562,7 @@ def _enrich_task(task: str) -> dict:
         "ONLY valid JSON, no markdown."
     )
     try:
-        data = srv._chat_completions([{"role": "user", "content": prompt}], timeout=20)
+        data = srv._chat_completions([{"role": "user", "content": prompt}], timeout=20, role="research")
         content = data["choices"][0]["message"].get("content", "")
         start, end = content.find("{"), content.rfind("}")
         if start == -1 or end == -1:
@@ -874,7 +874,7 @@ def _deepseek_research_plan(task: str) -> dict:
     )
     try:
         data = srv._chat_completions(
-            [{"role": "user", "content": prompt}], timeout=20
+            [{"role": "user", "content": prompt}], timeout=20, role="research"
         )
         content = data["choices"][0]["message"].get("content", "")
         start, end = content.find("{"), content.rfind("}")
@@ -923,7 +923,7 @@ def _deepseek_select(task: str, candidates: list[dict], max_new: int) -> list[di
         'Use the EXACT "name" values from the candidate list.'
     )
     try:
-        data = srv._chat_completions([{"role": "user", "content": prompt}], timeout=20)
+        data = srv._chat_completions([{"role": "user", "content": prompt}], timeout=20, role="research")
         content = data["choices"][0]["message"].get("content", "")
         start, end = content.find("["), content.rfind("]")
         if start == -1 or end == -1:
@@ -988,7 +988,7 @@ def _webpage_to_skill(url: str, html: str) -> dict | None:
             "ONLY valid JSON, no markdown."
         )
         try:
-            data = srv._chat_completions([{"role": "user", "content": prompt}], timeout=20)
+            data = srv._chat_completions([{"role": "user", "content": prompt}], timeout=20, role="research")
             content = data["choices"][0]["message"].get("content", "")
             start, end = content.find("{"), content.rfind("}")
             if start != -1 and end != -1:

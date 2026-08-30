@@ -634,6 +634,66 @@ def mcp_info():
 
 
 # ---------------------------------------------------------------------------
+# LLM routing config (per-role provider/model, edited from the LLM tab)
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/llm-config")
+def llm_config_get():
+    cfg = srv._load_llm_config()
+    providers = [
+        {"name": k, "label": v["label"], "models": v["models"], "kind": "api"}
+        for k, v in srv._LLM_PROVIDERS.items()
+    ]
+    return jsonify(
+        {
+            "roles": [
+                {"id": r, "label": srv._LLM_ROLE_LABELS.get(r, r)} for r in srv._LLM_ROLES
+            ],
+            "providers": providers,
+            "agents": srv._detect_installed_agents(),
+            "current": cfg,
+            "fallback_note": (
+                "Providers without an API key on this machine automatically "
+                "fall back to DeepSeek (DEEPSEEK_API_KEY). Agent CLIs route "
+                "through their mapped API (OpenRouter/OpenAI)."
+            ),
+        }
+    )
+
+
+@app.post("/api/llm-config")
+def llm_config_post():
+    data = request.get_json(force=True) or {}
+    cfg = srv._load_llm_config()
+    if isinstance(data.get("default"), dict):
+        cfg["default"] = {
+            "provider": str(data["default"].get("provider") or "opencode"),
+            "model": str(data["default"].get("model") or "opencode/go"),
+        }
+    if isinstance(data.get("roles"), dict):
+        roles = {}
+        for k, v in data["roles"].items():
+            if isinstance(v, dict) and v.get("provider"):
+                roles[str(k)] = {
+                    "provider": str(v["provider"]),
+                    "model": str(v.get("model") or ""),
+                }
+        cfg["roles"] = roles
+    if isinstance(data.get("custom"), dict):
+        cfg["custom"] = {
+            "base_url": str(data["custom"].get("base_url") or "").strip(),
+            "model": str(data["custom"].get("model") or "").strip(),
+        }
+    srv._save_llm_config(cfg)
+    srv.emit_event(
+        "llm_config",
+        default=f"{cfg.get('default', {}).get('provider')}/{cfg.get('default', {}).get('model')}",
+    )
+    return jsonify({"ok": True, "config": cfg})
+
+
+# ---------------------------------------------------------------------------
 # Health page
 # ---------------------------------------------------------------------------
 
@@ -1580,7 +1640,7 @@ def _analyze_daily_activity() -> dict:
                         ),
                     }
                 ],
-                timeout=30,
+                timeout=30, role="incident",
                 max_tokens=900,
             )
             obj = srv._parse_json_object(remedy["choices"][0]["message"].get("content", ""))

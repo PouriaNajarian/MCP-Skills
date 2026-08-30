@@ -1,4 +1,4 @@
-# MCP Tools Reference (63 tools)
+# MCP Tools Reference (64 tools)
 
 All tools are registered via FastMCP (stdio transport; optional `--http` mode
 on `127.0.0.1:8788/mcp`). Every `get_*` tool takes `task`/`requirement` and an
@@ -12,7 +12,8 @@ repo/docs URLs, install commands).
 
 | Tool | Description |
 |---|---|
-| `get_task_advice(prompt, limit=3)` | **Use first for any new task.** DeepSeek parses the raw prompt (requirement, intent, constraints, focus), preprocesses intent + per-catalog search queries, runs **combined** ranking on all seven catalogs, then post-processes the hits into a plan: `summary`, `recommended {skills[], workflow, mcpserver, agent, docs[], tools[], features[]}`, phased `plan[]`, `steps[]`, `cautions[]`, per-category `references[]`, `how_to_read` (exact MCP calls to fetch details, e.g. `get_skill("...")`), `combined_ranking` (the precise COMBINED function per catalog, e.g. `get_skills_combined(task)`) and **`report`** (a generalized methodology report - see below). Returns the parsed prompt alongside everything else. |
+| `get_task_advice(prompt, limit=3)` | **Use first for any new task.** DeepSeek parses the raw prompt (requirement, intent, constraints, focus), preprocesses intent + per-catalog search queries, runs **combined** ranking on all seven catalogs, then post-processes the hits into a plan: `summary`, `recommended {skills[], workflow, mcpserver, agent, docs[], tools[], features[]}`, phased `plan[]`, `steps[]`, `cautions[]`, per-category `references[]`, `how_to_read` (exact MCP calls to fetch details, e.g. `get_skill("...")`), `combined_ranking` (the precise COMBINED function per catalog, e.g. `get_skills_combined(task)`) and **`report`** (a generalized methodology report - see below). Returns rich per-catalog lists: top **20 skills**, 15 MCP servers, 12 workflows/agents, 10 docs/tools/features; the MCP list is ordered **free/self-hostable first** (`self_host`, `run_hint` per server). Returns the parsed prompt alongside everything else. |
+| `get_system_mcp_status()` | Live status of the MCP servers **installed on this machine**, read from the local `agent-mcp-orchestrator` dashboard (`ORCHESTRATOR_DASHBOARD_URL`, default `http://127.0.0.1:8790`). Returns ONLY installed servers (HTTP/SSE, frontends, stdio) - the installable catalog is deliberately excluded. |
 | `discover_all(requirement, budget_s, max_new)` | Run the live research pipeline with category-aware GitHub/web queries to grow ALL catalogs at once: skills (written + indexed), MCP servers, AI agents, docs and tools (link-only). Returns a per-category summary. |
 
 ### 1b. Generated plan report (`advice.report`)
@@ -127,5 +128,22 @@ Need a fresh search in one catalog? Use its combined variant (get_*_combined).
 The Query tab (and home Overview box) call the same engine through
 `POST /api/query` (`catalog`, `mode` = vector|llm|combined; `catalog=advice`
 starts an async task-advice job - poll `GET /api/query/advice/<task_id>` for
-status/phase). The MCP Tool Runner tab can call any of the 63 tools directly
+status/phase). The MCP Tool Runner tab can call any of the 64 tools directly
 via `POST /api/mcp/call`.
+
+## LLM routing (llm_config.json)
+
+Every LLM call carries a role (`default`, `rank`, `advice`, `research`,
+`workflow`, `reviewer`, `incident`); `_llm_route(role)` resolves the
+provider + model for that role from `llm_config.json` (written by the
+dashboard **LLM tab** via `GET/POST /api/llm-config`):
+
+- API providers: DeepSeek, OpenCode Go (`https://opencode.ai/zen/go/v1`),
+  OpenCode Zen (`https://opencode.ai/zen/v1`), OpenRouter, OpenAI, Ollama,
+  custom OpenAI-compatible endpoint.
+- Agent CLIs detected on the machine (opencode, claude, codex, cursor,
+  devin, gemini, aider, windsurf) listed with their related models; they
+  route through their mapped API provider.
+- Default: `opencode` + `deepseek-v4-pro`. If the configured provider has no
+  key (or the call fails), the request falls back to DeepSeek, and callers
+  degrade to vector results - the system never hard-fails on one provider.

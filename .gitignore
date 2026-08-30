@@ -27,3 +27,8 @@ Thumbs.db
 # eval + runtime state
 eval*results.json
 incidents.json
+
+# advice100 run artifacts
+advice100.log
+advice100.err
+advice100_results.json

@@ -125,6 +125,7 @@
     <button data-tab="tools">Tools</button>
     <button data-tab="features">Features</button>
     <button data-tab="query">Query</button>
+    <button data-tab="llm">LLM</button>
     <button data-tab="stats">Stats</button>
     <button data-tab="mcp">MCP</button>
     <button data-tab="health">Health</button>
@@ -687,6 +688,31 @@
     </div>
   </section>
 
+  <!-- LLM -->
+  <section class="tab" id="tab-llm">
+    <div class="panel">
+      <h2>LLM Routing <span style="font-weight:400;font-size:12px;color:var(--muted)">- pick an agent CLI or API provider + model for each part of the system</span></h2>
+      <div style="color:var(--muted);font-size:12px;line-height:1.7;margin-bottom:8px">
+        Select the provider and model used by each role below. Agent CLIs detected on this machine
+        (opencode, claude, codex, ...) are listed with their related models; they route through their
+        mapped API (OpenRouter/OpenAI). Providers without an API key on this machine automatically
+        fall back to DeepSeek. Changes apply immediately (no restart).
+      </div>
+      <div id="llmRoles" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div style="margin-top:12px">
+        <button class="btn" onclick="saveLlmConfig()">Save Config</button>
+        <button class="btn ghost" onclick="loadLlmConfig()">Reload</button>
+        <span id="llmStatus" style="color:var(--muted);font-size:12px;margin-left:8px"></span>
+      </div>
+      <div id="llmCustom" style="margin-top:12px;display:none">
+        <label>Custom base URL (OpenAI-compatible, when provider = custom)</label>
+        <input id="llmCustomUrl" style="width:100%" placeholder="https://my-host/v1/chat/completions">
+        <label>Custom model</label>
+        <input id="llmCustomModel" style="width:100%" placeholder="gpt-4o-mini">
+      </div>
+    </div>
+  </section>
+
   <!-- STATS -->
   <section class="tab" id="tab-stats">
     <div class="cards" id="statsCards"></div>
@@ -912,6 +938,7 @@ function switchTab(name) {
   if (name === "tools") { loadToolCats(); loadTools(); }
   if (name === "features") { loadFeatureCats(); loadFeatures(); }
   if (name === "query") loadToolRunner();
+  if (name === "llm") loadLlmConfig();
   if (name === "mcp") loadMcpInfo();
   if (name === "stats") loadStats();
   if (name === "health") loadHealth();
@@ -1354,6 +1381,75 @@ async function runAdvicePolling(container, task, limit) {
   }
   if (st.error) { $(container).innerHTML = '<div class="empty" style="color:var(--danger)">' + esc(st.error) + "</div>"; return; }
   renderAdvice(container, { results: st.result, elapsed_ms: st.elapsed_ms || 0 });
+}
+
+/* ---------- LLM tab (per-role provider/model routing) ---------- */
+let llmData = null;
+function llmModelsFor(provider) {
+  if (llmData) {
+    const p = llmData.providers.find(x => x.name === provider);
+    if (p && p.models && p.models.length) return p.models.slice();
+    const a = llmData.agents.find(x => x.name === provider);
+    if (a && a.models && a.models.length) return a.models.slice();
+  }
+  return ["opencode/go", "opencode/zen"];
+}
+function llmProviderOptions(current) {
+  if (!llmData) return "";
+  let html = '<optgroup label="API providers">';
+  for (const p of llmData.providers) html += `<option value="${esc(p.name)}"${p.name === current ? " selected" : ""}>${esc(p.label)}</option>`;
+  html += '</optgroup><optgroup label="Agent CLIs on this machine">';
+  for (const a of llmData.agents) html += `<option value="${esc(a.name)}"${a.name === current ? " selected" : ""}>${esc(a.label)}${a.installed ? "" : " (not installed)"}</option>`;
+  html += "</optgroup>";
+  return html;
+}
+function llmRow(roleId, label, sel) {
+  const models = llmModelsFor(sel.provider);
+  const mo = models.map(m => `<option value="${esc(m)}"${m === sel.model ? " selected" : ""}>${esc(m)}</option>`).join("");
+  return `<div class="result"><div style="flex:1">
+    <div style="font-weight:600;font-size:13px;color:var(--text)">${esc(label)} <code style="font-size:11px">${esc(roleId)}</code></div>
+    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+      <select id="llmProv-${esc(roleId)}" onchange="llmProvChanged('${esc(roleId)}')" style="min-width:230px">${llmProviderOptions(sel.provider)}</select>
+      <select id="llmModel-${esc(roleId)}" style="min-width:250px">${mo}</select>
+    </div>
+  </div></div>`;
+}
+function llmProvChanged(roleId) {
+  const p = $("llmProv-" + roleId).value;
+  const models = llmModelsFor(p);
+  $("llmModel-" + roleId).innerHTML = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+  $("llmCustom").style.display = p === "custom" ? "block" : "none";
+}
+async function loadLlmConfig() {
+  try {
+    llmData = await api("/api/llm-config");
+    const cur = llmData.current || {};
+    const selOf = r => (cur.roles || {})[r] || cur.default || { provider: "opencode", model: "opencode/go" };
+    const rows = [];
+    for (const role of llmData.roles || []) rows.push(llmRow(role.id, role.label, selOf(role.id)));
+    $("llmRoles").innerHTML = rows.join("");
+    if (cur.custom) {
+      $("llmCustomUrl").value = cur.custom.base_url || "";
+      $("llmCustomModel").value = cur.custom.model || "";
+    }
+    $("llmCustom").style.display = "none";
+    $("llmStatus").textContent = llmData.fallback_note || "";
+  } catch (e) { $("llmRoles").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
+}
+async function saveLlmConfig() {
+  const cfg = { default: { provider: "opencode", model: "opencode/go" }, roles: {} };
+  for (const r of ["default", "rank", "advice", "research", "workflow", "reviewer", "incident"]) {
+    const pEl = $("llmProv-" + r), mEl = $("llmModel-" + r);
+    if (!pEl || !mEl) continue;
+    const v = { provider: pEl.value, model: mEl.value };
+    if (r === "default") cfg.default = v; else cfg.roles[r] = v;
+  }
+  cfg.custom = { base_url: $("llmCustomUrl").value.trim(), model: $("llmCustomModel").value.trim() };
+  try {
+    await api("/api/llm-config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
+    toast("LLM config saved");
+    $("llmStatus").textContent = "saved - applied to all future LLM calls (no restart needed)";
+  } catch (e) { toast("save failed: " + e.message, "error"); }
 }
 
 /* ---------- tools tab (free / open-source tools per skill) ---------- */

@@ -137,6 +137,267 @@ IDF_FILE = BASE_DIR / "skills_idf.json"
 EVENTS_FILE = BASE_DIR / "events.jsonl"
 _events_lock = threading.Lock()
 
+# --- LLM provider/model routing (per-role, editable from the dashboard) ---
+LLM_CONFIG_FILE = BASE_DIR / "llm_config.json"
+
+_LLM_PROVIDERS: dict[str, dict[str, Any]] = {
+    "deepseek": {
+        "label": "DeepSeek",
+        "base_url": "https://api.deepseek.com/chat/completions",
+        "key_env": "DEEPSEEK_API_KEY",
+        "models": ["deepseek-v4-flash", "deepseek-chat", "deepseek-reasoner"],
+    },
+    "opencode": {
+        "label": "OpenCode Go",
+        "base_url": "https://opencode.ai/zen/go/v1/chat/completions",
+        "key_env": "OPENCODE_API_KEY",
+        "auth_id": "opencode-go",
+        "models": [
+            "deepseek-v4-pro",
+            "deepseek-v4-flash",
+            "kimi-k2.7-code",
+            "qwen3.7-max",
+            "kimi-k3",
+            "mimo-v2.5",
+            "grok-4.6",
+        ],
+    },
+    "opencode-zen": {
+        "label": "OpenCode Zen",
+        "base_url": "https://opencode.ai/zen/v1/chat/completions",
+        "key_env": "OPENCODE_API_KEY",
+        "auth_id": "opencode",
+        "models": [
+            "gemini-3-pro",
+            "claude-opus-4-7",
+            "glm-4.6",
+            "ling-3.0-flash-free",
+            "laguna-s-2.1-free",
+            "nemotron-3.5-lightning-free",
+        ],
+    },
+    "openrouter": {
+        "label": "OpenRouter",
+        "base_url": "https://openrouter.ai/api/v1/chat/completions",
+        "key_env": "OPENROUTER_API_KEY",
+        "models": [
+            "openai/gpt-4o-mini",
+            "anthropic/claude-3.5-sonnet",
+            "anthropic/claude-3.7-sonnet",
+            "deepseek/deepseek-chat-v3-0324:free",
+        ],
+    },
+    "openai": {
+        "label": "OpenAI",
+        "base_url": "https://api.openai.com/v1/chat/completions",
+        "key_env": "OPENAI_API_KEY",
+        "models": ["gpt-4o", "gpt-4o-mini", "o3-mini"],
+    },
+    "ollama": {
+        "label": "Ollama (local)",
+        "base_url": "http://localhost:11434/v1/chat/completions",
+        "key_env": "",
+        "models": ["llama3.1", "qwen2.5:14b", "deepseek-r1:14b", "mistral"],
+    },
+    "custom": {
+        "label": "Custom (OpenAI-compatible)",
+        "base_url": "",
+        "key_env": "LLM_CUSTOM_API_KEY",
+        "models": ["(set base URL below)"],
+    },
+}
+
+_LLM_ROLES: list[str] = ["default", "rank", "advice", "research", "workflow", "reviewer", "incident"]
+_LLM_ROLE_LABELS = {
+    "default": "Default (everything else)",
+    "rank": "Search / ranking LLM (vector+LLM fusion, corrective, batch)",
+    "advice": "Task advice pipeline (parse, preprocess, postprocess, report)",
+    "research": "Live research & discovery (planning, selection, skill writing)",
+    "workflow": "Workflow composition (create_workflow)",
+    "reviewer": "Final advice reviewer (_advice_review)",
+    "incident": "Incident analysis (dashboard)",
+}
+
+# Agent CLIs installed on the machine -> their related models, mapped to an
+# API provider the server can actually call (agent CLIs are not HTTP APIs).
+_AGENT_CLIS: dict[str, dict[str, Any]] = {
+    "opencode": {
+        "label": "OpenCode (CLI)",
+        "provider": "opencode",
+        "cli": "opencode",
+        "models": [
+            "opencode/go",
+            "opencode/zen",
+            "opencode/deepseek-v4-flash-free",
+            "opencode/deepseek-v4-pro",
+            "opencode/gemini-2.5-flash",
+        ],
+    },
+    "claude": {
+        "label": "Claude Code (CLI)",
+        "provider": "openrouter",
+        "cli": "claude",
+        "models": ["claude-3.5-sonnet", "claude-3.7-sonnet", "claude-opus-4"],
+    },
+    "codex": {
+        "label": "Codex CLI",
+        "provider": "openai",
+        "cli": "codex",
+        "models": ["gpt-4o", "gpt-4o-mini", "o3-mini"],
+    },
+    "cursor": {
+        "label": "Cursor",
+        "provider": "openai",
+        "cli": "cursor",
+        "models": ["gpt-4o", "gpt-4o-mini"],
+    },
+    "devin": {
+        "label": "Devin CLI",
+        "provider": "openai",
+        "cli": "devin",
+        "models": ["gpt-4o", "gpt-4o-mini"],
+    },
+    "gemini": {
+        "label": "Gemini CLI",
+        "provider": "openai",
+        "cli": "gemini",
+        "models": ["gpt-4o-mini"],
+    },
+    "aider": {
+        "label": "Aider",
+        "provider": "openai",
+        "cli": "aider",
+        "models": ["gpt-4o", "gpt-4o-mini"],
+    },
+    "windsurf": {
+        "label": "Windsurf",
+        "provider": "openai",
+        "cli": "windsurf",
+        "models": ["gpt-4o-mini"],
+    },
+}
+
+
+def _detect_installed_agents() -> list[dict[str, Any]]:
+    """Find AI agent CLIs installed on this machine (PATH scan + known config
+    locations). Returns provider-style entries for the LLM tab."""
+    import shutil
+
+    _CONFIG_HINTS = {
+        "claude": [Path.home() / ".claude"],
+        "codex": [Path.home() / ".codex"],
+        "opencode": [Path.home() / ".config" / "opencode"],
+        "cursor": [Path.home() / ".cursor"],
+        "devin": [Path.home() / ".config" / "devin"],
+        "gemini": [Path.home() / ".gemini"],
+        "aider": [Path.home() / ".aider.conf.yml"],
+        "windsurf": [Path.home() / ".windsurf"],
+    }
+    found: list[dict[str, Any]] = []
+    for key, meta in _AGENT_CLIS.items():
+        cli = meta.get("cli", key)
+        installed = shutil.which(cli) is not None
+        if not installed:
+            for cand in _CONFIG_HINTS.get(key, []):
+                if cand.exists():
+                    installed = True
+                    break
+        found.append({
+            "name": key,
+            "label": meta["label"],
+            "provider": meta["provider"],
+            "installed": installed,
+            "models": meta["models"],
+        })
+    return found
+
+
+_llm_config_cache: tuple[float, dict[str, Any]] | None = None
+
+
+def _load_llm_config() -> dict[str, Any]:
+    """Per-role LLM provider/model selection, written by the dashboard
+    (llm_config.json). Re-read when the file changes on disk."""
+    global _llm_config_cache
+    try:
+        mtime = LLM_CONFIG_FILE.stat().st_mtime
+    except OSError:
+        mtime = 0.0
+    if _llm_config_cache is None or _llm_config_cache[0] != mtime:
+        try:
+            data = json.loads(LLM_CONFIG_FILE.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            data = {}
+        _llm_config_cache = (mtime, data if isinstance(data, dict) else {})
+    return _llm_config_cache[1]
+
+
+def _opencode_auth_key(auth_id: str) -> str:
+    """Read an API key from opencode's own auth store (used by the opencode
+    go/zen gateways; opencode logs in via `opencode auth login`)."""
+    try:
+        path = Path.home() / ".local" / "share" / "opencode" / "auth.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        entry = data.get(auth_id) or {}
+        if entry.get("type") == "api" and entry.get("key"):
+            return str(entry["key"])
+    except (OSError, json.JSONDecodeError):
+        pass
+    return ""
+
+
+def _llm_route(role: str) -> tuple[str, str, str]:
+    """Resolve (base_url, api_key, model) for a role from llm_config.json.
+
+    The provider may be an API provider (deepseek/openai/openrouter/ollama/
+    custom) or an installed agent CLI (opencode/claude/codex/...) whose models
+    are served through its mapped API provider. Falls back to DeepSeek when
+    the configured provider has no API key on this machine."""
+    cfg = _load_llm_config()
+    sel = (cfg.get("roles") or {}).get(role) or cfg.get("default") or {}
+    # reviewer keeps its dedicated REVIEWER_* env override unless the dashboard
+    # explicitly configured the reviewer role
+    if role == "reviewer" and not (cfg.get("roles") or {}).get("reviewer") \
+            and os.environ.get("REVIEWER_BASE_URL"):
+        base = os.environ["REVIEWER_BASE_URL"].rstrip("/")
+        if not base.endswith("/chat/completions"):
+            base += "/chat/completions"
+        key = os.environ.get("REVIEWER_API_KEY", "") or os.environ.get("DEEPSEEK_API_KEY", "")
+        return base, key, os.environ.get("REVIEWER_MODEL", "deepseek-v4-flash")
+    provider = str(sel.get("provider") or "opencode")
+    model = str(sel.get("model") or "opencode/go")
+    # agent CLI -> its mapped API provider (models kept as selected)
+    if provider in _AGENT_CLIS:
+        provider = str(_AGENT_CLIS[provider].get("provider") or "opencode")
+    p = _LLM_PROVIDERS.get(provider)
+    if p is None:
+        p = _LLM_PROVIDERS["opencode"]
+        provider = "opencode"
+    base_url = p["base_url"]
+    if provider == "custom":
+        base_url = str((cfg.get("custom") or {}).get("base_url") or "").strip() or p["base_url"]
+        model = str(sel.get("model") or (cfg.get("custom") or {}).get("model") or "gpt-4o-mini")
+    key_env = p.get("key_env", "")
+    key = os.environ.get(key_env, "") if key_env else "local"
+    if not key and p.get("auth_id"):
+        key = _opencode_auth_key(p["auth_id"])
+    # graceful fallback: no key for the chosen provider -> DeepSeek
+    if not key and provider != "deepseek":
+        dp = _LLM_PROVIDERS["deepseek"]
+        if EMBED_API_KEY:
+            return dp["base_url"], EMBED_API_KEY, "deepseek-v4-flash"
+    if provider == "deepseek" and not key:
+        key = EMBED_API_KEY
+    return base_url, key, model
+
+
+def _save_llm_config(data: dict[str, Any]) -> None:
+    LLM_CONFIG_FILE.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    global _llm_config_cache
+    _llm_config_cache = None
+
 # --- multi-catalog (workflows / MCP servers / agents / docs) ---
 CATALOG_FILES = {
     "workflows": BASE_DIR / "workflows.json",
@@ -321,6 +582,7 @@ def _post_json(url: str, key: str, payload: dict[str, Any], timeout: int = 60) -
         headers={
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
+            "User-Agent": "opencode/1",
         },
         method="POST",
     )
@@ -974,7 +1236,7 @@ def _rank_kind_llm(
     )
     content = ""
     try:
-        data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=4000)
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=4000, role="rank")
         content = data["choices"][0]["message"].get("content", "")
         picks = _parse_picks(content, limit)
     except Exception as exc:  # noqa: BLE001
@@ -987,7 +1249,7 @@ def _rank_kind_llm(
                     {"role": "user", "content": "That was invalid or empty. Reply with ONLY a valid JSON array of "
                      f"{limit} objects like [{{\"name\": \"...\", \"reason\": \"...\"}}]."},
                 ],
-                timeout=25, max_tokens=4000,
+                timeout=25, max_tokens=4000, role="rank",
             )
             content = data["choices"][0]["message"].get("content", "")
             picks = _parse_picks(content, limit)
@@ -1048,7 +1310,7 @@ def _rank_kind_llm_batch(
     )
     try:
         data = _chat_completions(
-            [{"role": "user", "content": prompt}], timeout=90, max_tokens=8000
+            [{"role": "user", "content": prompt}], timeout=90, max_tokens=8000, role="rank"
         )
         obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
         results_raw = obj.get("results", [])
@@ -1269,20 +1531,37 @@ def _vector_search(task: str, limit: int) -> list[tuple[dict[str, Any], float]]:
 
 
 def _chat_completions(
-    messages: list[dict[str, str]], timeout: int = 120, max_tokens: int = 3000
+    messages: list[dict[str, str]],
+    timeout: int = 120,
+    max_tokens: int = 3000,
+    role: str = "default",
 ) -> dict[str, Any]:
+    """OpenAI-compatible chat completion routed per role (llm_config.json:
+    provider + model per role, e.g. opencode/go or deepseek-v4-flash).
+
+    If the configured provider fails (bad key / unknown model / endpoint
+    down), falls back to DeepSeek once so the system never hard-fails."""
+    base_url, key, model = _llm_route(role)
     payload = {
-        "model": "deepseek-v4-flash",
+        "model": model,
         "messages": messages,
         "temperature": 0,
         "max_tokens": max_tokens,
     }
-    return _post_json(
-        "https://api.deepseek.com/chat/completions",
-        EMBED_API_KEY,
-        payload,
-        timeout=timeout,
-    )
+    try:
+        return _post_json(base_url, key, payload, timeout=timeout)
+    except Exception as exc:  # noqa: BLE001
+        dp = _LLM_PROVIDERS["deepseek"]
+        if base_url == dp["base_url"] or not EMBED_API_KEY:
+            raise
+        print(
+            f"LLM provider failed ({type(exc).__name__}: {str(exc)[:120]}); "
+            "falling back to DeepSeek",
+            file=sys.stderr,
+        )
+        emit_event("llm_fallback", role=role, error=str(exc)[:120])
+        payload["model"] = "deepseek-v4-flash"
+        return _post_json(dp["base_url"], EMBED_API_KEY, payload, timeout=timeout)
 
 
 def _rank_llm_deepseek(task: str, catalog: list[dict[str, Any]], limit: int) -> list[str]:
@@ -1314,7 +1593,7 @@ def _rank_llm_deepseek(task: str, catalog: list[dict[str, Any]], limit: int) -> 
             if isinstance(item, dict) and item.get("name")
         ]
 
-    data = _chat_completions([{"role": "user", "content": prompt}])
+    data = _chat_completions([{"role": "user", "content": prompt}], role="rank")
     content = data["choices"][0]["message"].get("content", "")
     try:
         return parse(content)
@@ -1637,7 +1916,7 @@ def _rank_llm_corrective(
     )
     def _call() -> dict:
         data = _chat_completions(
-            [{"role": "user", "content": prompt}], timeout=45, max_tokens=6000
+            [{"role": "user", "content": prompt}], timeout=45, max_tokens=6000, role="rank"
         )
         content = data["choices"][0]["message"].get("content", "")
         obj = _parse_json_object(content)
@@ -1775,7 +2054,7 @@ def _rank_llm_corrective_batch(
     )
     def _call() -> dict:
         data = _chat_completions(
-            [{"role": "user", "content": prompt}], timeout=90, max_tokens=12000
+            [{"role": "user", "content": prompt}], timeout=90, max_tokens=12000, role="rank"
         )
         content = data["choices"][0]["message"].get("content", "")
         obj = _parse_json_object(content)
@@ -1997,7 +2276,7 @@ def create_workflow(
         " - 4 to 7 steps, each instruction concrete and actionable."
     )
     try:
-        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=4000)
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=4000, role="workflow")
         obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
         wf = {
             "name": _sanitize_name_workflow(obj.get("name") or task),
@@ -2381,7 +2660,7 @@ def _advice_preprocess(requirement: str) -> dict[str, Any]:
         "documentation / reference pages, tools = free/open-source software tools)."
     )
     try:
-        data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=1200)
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=1200, role="advice")
         obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
         out = {"intent": str(obj.get("intent") or requirement), "queries": {}}
         for kind in ("skills", "workflows", "mcpservers", "agents", "docs", "tools", "features"):
@@ -2457,7 +2736,7 @@ def _advice_postprocess(
         }
 
     try:
-        data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=2000)
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=25, max_tokens=2000, role="advice")
         obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
         rec = obj.get("recommended", {}) or {}
         steps = [str(s) for s in obj.get("steps", []) if str(s).strip()]
@@ -2519,7 +2798,7 @@ def _advice_review(requirement: str, advice: dict[str, Any]) -> dict[str, Any]:
         'Respond with ONLY the polished JSON, no markdown.'
     )
     try:
-        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=3000)
+        data = _chat_completions([{"role": "user", "content": prompt}], timeout=45, max_tokens=3000, role="reviewer")
         content = data["choices"][0]["message"].get("content", "")
         polished = _parse_json_object(content)
         if isinstance(polished, dict) and polished.get("summary") and polished.get("steps"):
@@ -2557,6 +2836,51 @@ def get_related_docs(task: str, *, limit: int = 5) -> list[dict[str, Any]]:
     return _rank_kind_combined("docs", task, limit)
 
 
+@mcp.tool()
+def get_system_mcp_status() -> dict[str, Any]:
+    """Live status of the MCP servers INSTALLED on this machine, read from the
+    local agent-mcp-orchestrator dashboard (default http://127.0.0.1:8790,
+    override with ORCHESTRATOR_DASHBOARD_URL).
+
+    Returns ONLY installed servers (HTTP/SSE services, frontends, stdio
+    servers agents spawn) - the installable catalog is deliberately NOT
+    included, so an agent never mistakes a catalog entry for a running
+    service. Call this to know which MCP servers are actually available
+    locally before using them in the advice plan.
+    """
+    base = os.environ.get("ORCHESTRATOR_DASHBOARD_URL", "http://127.0.0.1:8790").rstrip("/")
+    url = base + "/api/servers"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "opencode/1"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "error": f"agent-mcp-orchestrator dashboard unreachable at {url}: {exc}",
+            "installed": [],
+        }
+    installed: list[dict[str, Any]] = []
+    for group in ("http", "frontends", "stdio"):
+        for s in (data.get(group) or []) if isinstance(data, dict) else []:
+            installed.append(
+                {
+                    "group": group,
+                    "name": s.get("name"),
+                    "status": s.get("status", "unknown"),
+                    "port": s.get("port"),
+                    "transport": s.get("protocol") or s.get("transport") or group,
+                    "url": s.get("url", ""),
+                }
+            )
+    emit_event("system_mcp_status", installed=len(installed))
+    return {
+        "source": "agent-mcp-orchestrator (local)",
+        "installed": installed,
+        "count": len(installed),
+        "note": "Only servers installed on this machine are listed; the installable catalog is excluded by design.",
+    }
+
+
 # ---------------------------------------------------------------------------
 # Generalized plan report (attached to every get_task_advice result)
 # ---------------------------------------------------------------------------
@@ -2592,6 +2916,18 @@ _ITEM_READERS = {
     "docs": lambda name: f'get_related_docs("{name}")',
     "tools": lambda name: f'get_tools_combined("{name}")',
     "features": lambda name: f'get_features_combined("{name}")',
+}
+
+# how many hits get_task_advice returns per catalog (user asked for richer
+# advice: e.g. rank 20 skills, and more MCP candidates to choose from)
+_ADVICE_CATALOG_LIMITS = {
+    "skills": 20,
+    "workflows": 12,
+    "mcpservers": 15,
+    "agents": 12,
+    "docs": 10,
+    "tools": 10,
+    "features": 10,
 }
 
 
@@ -2633,7 +2969,7 @@ def _build_plan_report(
             + ", ".join(sid for sid, _, _ in _SECTION_SPECS) + "."
         )
         data = _chat_completions(
-            [{"role": "user", "content": prompt}], timeout=50, max_tokens=4000
+            [{"role": "user", "content": prompt}], timeout=50, max_tokens=4000, role="advice"
         )
         obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
         for sec in obj.get("sections") or []:
@@ -2781,7 +3117,7 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
                     '"focus": ["<key areas: e.g. backend, security, performance>"]}'
                 ),
             }],
-            timeout=25, max_tokens=700,
+            timeout=25, max_tokens=700, role="advice",
         )
         obj = _parse_json_object(data["choices"][0]["message"].get("content", ""))
         parsed = {
@@ -2806,11 +3142,12 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
         queries = intent_obj.get("queries", {}).get(kind) or [requirement]
         merged: list[dict[str, Any]] = []
         seen: set[str] = set()
+        per_kind_limit = max(limit, _ADVICE_CATALOG_LIMITS.get(kind, limit))
         for q in queries[:2]:
             try:
                 # after the deadline, degrade to vector-only (fast, no LLM)
                 if time.time() - t0 > _ADVICE_DEADLINE_S:
-                    for item, score in _search_kind(kind, q, limit):
+                    for item, score in _search_kind(kind, q, per_kind_limit):
                         if item["name"] not in seen:
                             seen.add(item["name"])
                             merged.append({**item, "relevance": round(score, 3),
@@ -2818,16 +3155,16 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
                     continue
                 if progress_cb:
                     progress_cb(f"combined ranking: {kind} (vector + DeepSeek)")
-                for item in _rank_kind_combined(kind, q, limit):
+                for item in _rank_kind_combined(kind, q, per_kind_limit):
                     if item["name"] not in seen:
                         seen.add(item["name"])
                         item["query_used"] = q
                         merged.append(item)
             except Exception as exc:  # noqa: BLE001
                 print(f"advice combined {kind} failed ({exc})", file=sys.stderr)
-        return merged[:limit]
+        return merged[:per_kind_limit]
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         futures = {pool.submit(_rank_one, k): k for k in kinds}
         for fut in as_completed(futures):
             kind = futures[fut]
@@ -2836,6 +3173,26 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
             except Exception as exc:  # noqa: BLE001
                 print(f"advice {kind} worker failed ({exc})", file=sys.stderr)
                 categories[kind] = []
+
+    # MCP section: free / self-hostable servers first (install command or a
+    # downloadable GitHub repo -> run as stdio), remote/paid services after,
+    # each annotated so the agent knows how to run it without re-ranking.
+    for item in categories.get("mcpservers") or []:
+        inst = (item.get("install") or "").strip()
+        src = (item.get("source_url") or "").strip()
+        if inst:
+            item["self_host"] = True
+            item["run_hint"] = f"install & run: {inst}"
+        elif src.startswith("https://github.com/"):
+            item["self_host"] = True
+            item["run_hint"] = f"free: download repo and run (stdio) - {src}"
+        else:
+            item["self_host"] = False
+            item["run_hint"] = f"remote/paid service - see get_mcp_server('{item['name']}')"
+    categories["mcpservers"] = sorted(
+        categories["mcpservers"],
+        key=lambda i: (not bool(i.get("self_host")), -(i.get("relevance") or 0.0)),
+    )
     if progress_cb:
         progress_cb("writing final advice (DeepSeek)")
     advice = _advice_postprocess(requirement, intent_obj.get("intent", ""), categories)
@@ -2861,12 +3218,12 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
         if wf.get("md_path")
     }
     advice["how_to_read"] = {
-        "skills": [f'get_skill("{i["name"]}")' for i in categories["skills"][:5]],
+        "skills": [f'get_skill("{i["name"]}")' for i in categories["skills"][:8]],
         "workflows": [
             {"tool": f'get_workflow("{i["name"]}")', "md_path": i.get("md_path", "")}
-            for i in categories["workflows"][:3]
+            for i in categories["workflows"][:5]
         ],
-        "mcpservers": [f'get_mcp_server("{i["name"]}")' for i in categories["mcpservers"][:3]],
+        "mcpservers": [f'get_mcp_server("{i["name"]}")' for i in categories["mcpservers"][:5]],
         "agents": [f'get_agent("{i["name"]}")' for i in categories["agents"][:3]],
         "docs": [i.get("url", f'get_related_docs("{i["name"]}")') for i in categories["docs"][:3]],
         "tools": [i.get("url", f'get_tools_combined("{i["name"]}")') for i in categories["tools"][:3]],
@@ -3266,22 +3623,20 @@ def skill_health() -> dict[str, Any]:
 
     cats = Counter(s.get("category", "?") for s in catalog)
     near_dup = []
-    names = [s["name"] for s in catalog]
-    token_sets = [
-        set(re.findall(r"[a-z0-9]{4,}", s["description"].lower()))
-        if len(s["description"]) >= 80 else None
-        for s in catalog
-    ]
-    for i in range(len(catalog)):
-        ta = token_sets[i]
-        if ta is None:
-            continue
-        for j in range(i + 1, len(catalog)):
-            tb = token_sets[j]
-            if tb is None:
-                continue
+    # precompute non-empty token sets once (descriptions >= 80 chars with at
+    # least one [a-z0-9]{4,} token); skip everything else
+    indexed = []
+    for s in catalog:
+        desc = (s.get("description") or "").lower()
+        toks = set(re.findall(r"[a-z0-9]{4,}", desc)) if len(desc) >= 80 else None
+        if toks:
+            indexed.append((s["name"], toks))
+    for i in range(len(indexed)):
+        name_a, ta = indexed[i]
+        for j in range(i + 1, len(indexed)):
+            name_b, tb = indexed[j]
             if len(ta & tb) / min(len(ta), len(tb)) >= 0.9:
-                near_dup.append((names[i], names[j]))
+                near_dup.append((name_a, name_b))
     result = {
         "total": len(catalog),
         "missing_name": missing_name,

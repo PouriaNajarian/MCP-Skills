@@ -256727,6 +256727,31 @@
         "first",
         "memory"
       ]
+    },
+    {
+      "name": "agent-mcp-orchestrator",
+      "category": "agents",
+      "description": "Centralized local MCP orchestrator: live health status of every MCP server on this machine, list known servers with install commands, get per-server info, logs and open incidents. Local HTTP MCP on port 8793 + health dashboard on 8790.",
+      "source_url": "https://github.com/PouriaNajarian/agent-mcp-orchestrator",
+      "install": "python D:\\\\Projects\\\\agent-mcp-orchestrator\\\\scripts\\\\agent_mcp_orchestrator.py --http --port 8793",
+      "platforms": [
+        "windows",
+        "linux",
+        "mac"
+      ],
+      "ides": [
+        "opencode",
+        "claude",
+        "devin",
+        "cursor"
+      ],
+      "keywords": [
+        "orchestrator",
+        "mcp status",
+        "health",
+        "servers",
+        "installed"
+      ]
     }
   ]
 }

@@ -16,7 +16,7 @@ flowchart TB
         A4["Cursor / Cline"]
     end
 
-    subgraph MCP["mcp-skills server (FastMCP, 63 tools)"]
+    subgraph MCP["mcp-skills server (FastMCP, 64 tools)"]
         T1["get_task_advice / get_*_combined"]
         T2["get_{kind}_{vector,llm,combined,for_task,batch}"]
         T3["search_mcp_servers / search_agents / create_workflow"]
@@ -72,7 +72,7 @@ flowchart TB
 
 | Component | File(s) | Role |
 |---|---|---|
-| MCP server | `mcp_skills_server.py` | 63 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking, full-catalog advice |
+| MCP server | `mcp_skills_server.py` | 64 MCP tools, chroma index, BM25 hybrid, DeepSeek corrective ranking, full-catalog advice, per-role LLM routing (`llm_config.json`), orchestrator status bridge |
 | Research pipeline | `discover.py` | on-demand + daily discovery, multi-backend web search, purpose-aware source tracking |
 | Dashboard | `dashboard.py`, `templates/index.html` | web UI + REST API + SSE event stream |
 | Catalogs | `skills/`, `workflows.json`, `mcpservers.json`, `agents.json`, `docs.json`, `tools.json`, `features.json` | the seven indexed catalogs |

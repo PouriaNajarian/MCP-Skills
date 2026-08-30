@@ -23,11 +23,12 @@ flowchart LR
 
 ## Features
 
-- **63 MCP tools** across 7 catalog families, each with the full ranker set:
+- **64 MCP tools** across 7 catalog families, each with the full ranker set:
   `get_{skills,workflows,mcpservers,agents,docs,tools,features}_{vector,llm,combined,for_task,batch}`
   plus `get_task_advice` (raw prompt -> DeepSeek parse -> combined search on
   ALL catalogs -> LLM post-processed guidance with **plan, references and
-  how_to_read**), per-kind
+  how_to_read**; returns top **20 skills** + up to 15 MCP servers ordered
+  **free/self-hostable first** with per-server `run_hint`), per-kind
   `sync_*`, catalog admin (`add_skill`, `create_workflow`, `add_mcp_server`,
   `add_agent`, deletes), browsing (`list_*`, `get_*`, `similar_skills`,
   `skill_health`) and `get_help` / `status`.
@@ -51,6 +52,17 @@ flowchart LR
   20-section methodology report where every section lists the MCP functions
   to call and the actual combined-ranked hits - including a System MCP
   Discovery section for the local `agent-mcp-orchestrator` MCP).
+- **LLM routing (per-role, editable from the dashboard LLM tab)**: every LLM
+  call (ranking, advice, research, workflow composer, reviewer, incidents)
+  is routed through a provider + model selected per role - API providers
+  (DeepSeek, OpenAI, OpenRouter, Ollama, custom) and the agent CLIs detected
+  on this machine (opencode Go/Zen, Claude, Codex, Cursor, ...) with their
+  related models. Default: `opencode` + `deepseek-v4-pro`. Providers without
+  a working key automatically fall back to DeepSeek.
+- **System MCP discovery**: `get_system_mcp_status()` reads the local
+  `agent-mcp-orchestrator` dashboard and returns ONLY the MCP servers
+  installed/running on this machine (the installable catalog is excluded by
+  design), so agents never mistake catalog entries for live services.
 - **Live research on every request**: DeepSeek enriches the task, searches
   GitHub + GitLab + DuckDuckGo, converts web pages into standard skills,
   auto-detects MCP servers & AI agents, dedupes, writes, syncs, indexes -
@@ -62,8 +74,9 @@ flowchart LR
   (vector / LLM / combined / **Task advice** with live phase progress),
   "Discover Anything" with purpose selector, per-category sync buttons,
   catalog CRUD tabs, Sources (purpose-tagged), **Tools tab**, Query test-bench
-  + searchable MCP Tool Runner, Stats, MCP info, Health (loading spinners),
-  Live Log (SSE), **Incidents tab** (admin continual-improvement).
+  + searchable MCP Tool Runner, **LLM tab** (per-role provider/model routing),
+  Stats, MCP info, Health (loading spinners), Live Log (SSE), **Incidents tab**
+  (admin continual-improvement).
 - **Reinforcement-style eval loop**: `evals.py` (50), `evals1000.py` (1000),
   `evals_catalog.py` (recall@3), `evals_all.py` (100 wide-domain tasks x 4
   catalogs + LLM-judged relevance + advice end-to-end) - drives catalog and
@@ -117,13 +130,14 @@ ambiguous semantic tasks.
 | `evals50.py` (50 tasks) | vector coverage x 6 catalogs | **100% non-empty** on all 6 catalogs; judged skills avg 0.60 |
 | `evals_all.py` (25 judged) | LLM-judged best-of-3 relevance | skills 0.58 / workflows 0.22 / mcp 0.32 / agents 0.38 (vector-only; combined/advice higher) |
 | `evals_all.py` (10 advice) | `get_task_advice` end-to-end | **10/10 OK**, 0 empty catalogs, avg 5.8 steps |
+| `advice100.py` (100 tasks) | `get_task_advice` full run + analysis | see `docs/architecture/advice100-analysis.md` |
 
 ## Documentation
 
 - [Architecture](docs/architecture/overview.md) (mermaid diagrams)
 - [Dashboard user guide (frontend)](docs/user-guide-frontend.md)
 - [Session log](CHATLOG.md)
-- [MCP tools reference (all 63)](docs/architecture/tools.md)
+- [MCP tools reference (all 64)](docs/architecture/tools.md)
 - [Ranking engines & get_task_advice](docs/architecture/advice-and-ranking.md)
 - [Research & discovery pipeline](docs/architecture/research-pipeline.md)
 - [Evaluation loop & results](docs/architecture/evals.md)

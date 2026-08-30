@@ -26,7 +26,17 @@ or packaging - you MUST:
 
 If unsure how to use the server, call `get_help()` first.
 
-Full tool list (63): `get_task_advice`, the seven
+To know which MCP servers are actually installed and running on this machine,
+call `get_system_mcp_status()` - it reads the local agent-mcp-orchestrator
+dashboard and returns ONLY installed servers (never catalog entries).
+
+The dashboard has an **LLM tab** (`http://127.0.0.1:8787`) where each LLM role
+(ranking, advice, research, workflow, reviewer, incidents) can be pointed at a
+provider + model - API providers and the agent CLIs installed on this machine
+(opencode Go/Zen, Claude, Codex, ...). Default: opencode + deepseek-v4-pro.
+Providers without a working key fall back to DeepSeek automatically.
+
+Full tool list (64): `get_task_advice`, `get_system_mcp_status`, the seven
 `get_{skills,workflows,mcpservers,agents,docs,tools,features}_{vector,llm,
 combined,for_task,batch}` families, `get_skill/get_workflow/get_mcp_server/get_agent`,
 `get_related_docs`, `search_mcp_servers`, `search_agents`, `similar_skills`,

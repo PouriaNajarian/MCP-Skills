@@ -1,0 +1,36 @@
+{
+  "default": {
+    "provider": "opencode",
+    "model": "deepseek-v4-flash"
+  },
+  "roles": {
+    "rank": {
+      "provider": "opencode",
+      "model": "deepseek-v4-flash"
+    },
+    "advice": {
+      "provider": "opencode",
+      "model": "kimi-k3"
+    },
+    "research": {
+      "provider": "opencode",
+      "model": "deepseek-v4-pro"
+    },
+    "workflow": {
+      "provider": "opencode",
+      "model": "kimi-k3"
+    },
+    "reviewer": {
+      "provider": "opencode",
+      "model": "kimi-k3"
+    },
+    "incident": {
+      "provider": "opencode",
+      "model": "deepseek-v4-flash"
+    }
+  },
+  "custom": {
+    "base_url": "",
+    "model": ""
+  }
+}

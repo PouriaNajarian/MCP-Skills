@@ -130,3 +130,16 @@ Design notes:
 | Latency-critical / offline | `get_{catalog}_vector` |
 | Vague wording, brands, synonyms | `get_{catalog}_llm` |
 | Reusable plan for later | `create_workflow` |
+| Which MCPs are actually installed locally | `get_system_mcp_status` |
+
+## Rich advice output & MCP ordering
+
+`get_task_advice` returns more than the plan: per-catalog hit lists sized by
+`_ADVICE_CATALOG_LIMITS` (skills 20, mcpservers 15, workflows/agents 12,
+docs/tools/features 10) regardless of the `limit` parameter, so the agent
+gets a wide candidate pool. The MCP section is reordered so **free /
+self-hostable servers come first** - each entry carries `self_host` and a
+`run_hint` (`install & run: <install>` for entries with install commands,
+`free: download repo and run (stdio) - <github url>` for downloadable repos,
+`remote/paid service` otherwise) - so the agent can pick a runnable server
+without re-ranking.

@@ -49,7 +49,9 @@ Reported results (see README + [evals.md](evals.md)): combined ranker
 
 ```text
 MCP Skills/
-├── mcp_skills_server.py      # MCP server: 63 tools, chroma, BM25, corrective combined, task advice
+├── mcp_skills_server.py      # MCP server: 64 tools, chroma, BM25, corrective combined, task advice
+├── llm_config.json           # per-role LLM provider/model routing (edited from the LLM tab)
+├── advice100.py              # 100-task get_task_advice test + analysis
 ├── discover.py               # research pipeline + daily discovery + purpose-aware source tracking
 ├── dashboard.py              # Flask web UI backend + REST API + SSE
 ├── templates/index.html      # single-page dashboard (11 tabs, home = full-catalog recommendation)
