@@ -301,3 +301,27 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   Verified searches: browser automation -> playwright #1; x402 task -> new
   slugified entries; postgres curated entry present.
 - Docs: README count (13,500+ MCP servers).
+
+### Session 14 highlights
+- Per-role LLM routing (LLM tab): llm_config.json + _llm_route; providers =
+  DeepSeek, OpenCode Go (https://opencode.ai/zen/go/v1), OpenCode Zen
+  (https://opencode.ai/zen/v1), OpenRouter, OpenAI, Ollama, custom + agent
+  CLIs detected on the machine (opencode/claude/codex/cursor/devin/gemini/
+  aider/windsurf) with related models. Default opencode + deepseek-v4-pro,
+  verified working via opencode auth.json key (gateway requires User-Agent
+  header - added 'opencode/1' to _post_json). All _chat_completions sites
+  tagged by role (rank/advice/research/workflow/reviewer/incident); provider
+  failure -> DeepSeek fallback -> callers degrade to vector (never hard-fail).
+  Dashboard LLM tab + GET/POST /api/llm-config; save verified round-trip.
+- Advice richer output: top 20 skills, 15 mcps, 12 workflows/agents, 10
+  docs/tools/features; MCP list ordered free/self-hostable first with
+  self_host + run_hint; advice catalog ThreadPool 6->3 (gateway pressure).
+- Orchestrator bridge: get_system_mcp_status tool (installed-only status
+  from agent-mcp-orchestrator dashboard, catalog excluded) + catalog entry.
+- Fixes: skill_health ZeroDivisionError on token-less descriptions (2629
+  skills) + precomputed token sets; /api/mcp/info 500 (Tool Runner empty).
+- advice100.py: 100-task get_task_advice harness (detached run, gitignored
+  results) - first detached run died at 5/100 (env not set); relaunched with
+  RESEARCH_ENABLED=0 + REVIEWER_ENABLED=0 via cmd wrapper.
+- Tool sweep: all 64 tools smoke-tested (vector/browse paths) - PASS.
+  Frontend sweep: 13/13 endpoints 200 (incl. /api/mcp/info + /api/llm-config).
