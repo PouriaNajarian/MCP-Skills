@@ -371,3 +371,11 @@ activity analysis with DeepSeek remediation + workaround suggestions).
 - Responsive navbar: media queries 1100px (nav -> horizontal scroll row,
   header wraps) + 600px (compact, hide badges); verified overflow-x auto at
   520px viewport.
+
+### Session 17 highlights
+- Navbar redesigned: desktop = pill-style segmented nav (gradient active
+  state, hover transitions); <=1050px = animated burger menu (3 bars -> X,
+  dropdown panel with drop animation + shadow, closes on tab select and on
+  outside click, aria-expanded). Verified with playwright: desktop nav
+  visible/burger hidden; 480px burger opens/closes correctly, tab switching
+  works, 0 page errors.

@@ -20,10 +20,15 @@
   .badge.live .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); margin-right: 6px; animation: pulse 1.4s infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
   .spacer { flex: 1; }
-  nav { display: flex; gap: 2px; flex-wrap: wrap; flex: 1; }
-  nav button { background: transparent; border: 0; color: var(--muted); font-size: 12.5px; padding: 6px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  nav { display: flex; gap: 2px; flex-wrap: wrap; flex: 1; padding: 3px; background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 12px; }
+  nav button { position: relative; background: transparent; border: 0; color: var(--muted); font-size: 12.5px; padding: 7px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: color .15s, background .15s; }
   nav button:hover { color: var(--text); background: var(--panel2); }
-  nav button.active { color: var(--text); background: var(--panel2); box-shadow: inset 0 0 0 1px var(--border); }
+  nav button.active { color: #fff; background: linear-gradient(135deg, rgba(79,140,255,.28), rgba(146,110,255,.28)); box-shadow: inset 0 0 0 1px rgba(79,140,255,.5); }
+  .burger { display: none; flex-direction: column; justify-content: center; gap: 4px; width: 38px; height: 38px; padding: 9px 8px; background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; cursor: pointer; flex: none; }
+  .burger span { display: block; height: 2px; width: 100%; background: var(--text); border-radius: 2px; transition: transform .22s ease, opacity .18s ease; }
+  .burger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .burger.open span:nth-child(2) { opacity: 0; }
+  .burger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
   main { max-width: 1280px; margin: 0 auto; padding: 22px; }
   .tab { display: none; }
   .tab.active { display: block; }
@@ -40,18 +45,21 @@
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
 
-  /* responsive header/nav */
-  @media (max-width: 1100px) {
-    header { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+  /* responsive header/nav: burger menu below 1050px */
+  @media (max-width: 1050px) {
+    header { position: relative; flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
     header h1 { font-size: 15px; }
-    nav { order: 10; width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; padding-bottom: 2px; }
-    nav button { padding: 6px 10px; font-size: 12px; }
+    .burger { display: flex; }
+    nav { display: none; position: absolute; top: calc(100% + 6px); left: 12px; right: 12px; z-index: 200; flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 44px rgba(0,0,0,.55); }
+    nav.open { display: flex; animation: navDrop .18s ease; }
+    @keyframes navDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    nav button { padding: 8px 13px; font-size: 12.5px; }
   }
   @media (max-width: 600px) {
     header { padding: 8px 10px; }
     header h1 { font-size: 14px; }
-    header > span, header .badge { display: none; }
-    nav button { padding: 6px 9px; font-size: 11.5px; }
+    header > span.badge { display: none; }
+    nav button { padding: 7px 11px; font-size: 12px; }
   }
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); }
@@ -146,12 +154,15 @@
 </head>
 <body>
 <header>
+  <button class="burger" id="burgerBtn" onclick="toggleBurger()" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
   <h1>MCP <span>Skills</span> Dashboard</h1>
   <span class="badge live"><span class="dot"></span>live</span>
   <span class="badge" id="embedderBadge">embedder: ...</span>
   <span class="badge" id="countBadge">... skills</span>
   <div class="spacer"></div>
-  <nav>
+  <nav id="mainNav">
     <button class="active" data-tab="overview">Overview</button>
     <button data-tab="skills">Skills</button>
     <button data-tab="workflows">Workflows</button>
@@ -1003,7 +1014,29 @@ function switchTab(name) {
   if (name === "events") renderEvents();
   if (name === "incidents") { loadIncidents(); loadIncidentStatus(); }
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  switchTab(b.dataset.tab);
+  const nav = $("mainNav");
+  if (nav.classList.contains("open")) {
+    nav.classList.remove("open");
+    $("burgerBtn").classList.remove("open");
+    $("burgerBtn").setAttribute("aria-expanded", "false");
+  }
+});
+function toggleBurger() {
+  const nav = $("mainNav"), btn = $("burgerBtn");
+  const open = nav.classList.toggle("open");
+  btn.classList.toggle("open", open);
+  btn.setAttribute("aria-expanded", String(open));
+}
+document.addEventListener("click", ev => {
+  const nav = $("mainNav");
+  if (!nav || !nav.classList.contains("open")) return;
+  if (ev.target.closest("#mainNav") || ev.target.closest("#burgerBtn")) return;
+  nav.classList.remove("open");
+  $("burgerBtn").classList.remove("open");
+  $("burgerBtn").setAttribute("aria-expanded", "false");
+});
 
 /* ---------- overview ---------- */
 async function loadStatus() {
