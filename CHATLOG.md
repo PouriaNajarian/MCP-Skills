@@ -353,3 +353,21 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   Query/LLM/MCP tabs; remaining tabs verified via endpoint sweeps
   (13/13 200). Incidents: MCP Skills register 0 open; orchestrator #305
   playwright down handled by its auto-debug.
+
+### Session 16 highlights
+- LLM tab UX v3: availability chips bar (click chip = use that provider),
+  custom searchable model combobox (type-to-filter dropdown with \$ prices,
+  keyboard Enter/arrows/Esc, click-outside close), compact role rows with
+  status dots + per-role Test button, Default row + collapsible per-role
+  overrides, sticky Save bar. Verified via playwright python: 7 rows, 7
+  combos, filtering works (gpt-4o -> 1 hit), 0 console errors.
+- API keys & custom providers panel: GET /api/llm-providers (key status,
+  values never returned), POST /api/llm-providers (custom OpenAI-compatible
+  provider persisted in llm_config.json custom_providers, live-merged into
+  _LLM_PROVIDERS via _refresh_custom_providers), POST /api/llm-keys
+  (key_env + value + target: windows = setx user env + current process,
+  dotenv = project .env). Password inputs + per-provider Test connection.
+  Panel auto-opens when a provider has no key/failed probe.
+- Responsive navbar: media queries 1100px (nav -> horizontal scroll row,
+  header wraps) + 600px (compact, hide badges); verified overflow-x auto at
+  520px viewport.

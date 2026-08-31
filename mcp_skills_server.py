@@ -509,6 +509,43 @@ def _save_llm_config(data: dict[str, Any]) -> None:
     )
     global _llm_config_cache
     _llm_config_cache = None
+    _refresh_custom_providers()
+
+
+def _refresh_custom_providers() -> None:
+    """Merge user-added providers (llm_config.json custom_providers) into the
+    provider registry so they appear everywhere (LLM tab, routing, health)."""
+    cfg = _load_llm_config()
+    for cp in cfg.get("custom_providers") or []:
+        name = str(cp.get("name") or "").strip()
+        if not name or name in ("deepseek", "opencode", "opencode-zen", "openrouter", "openai", "ollama", "custom"):
+            continue
+        _LLM_PROVIDERS[name] = {
+            "label": str(cp.get("label") or name),
+            "base_url": str(cp.get("base_url") or "").strip(),
+            "key_env": str(cp.get("key_env") or "LLM_CUSTOM_API_KEY"),
+            "models": [str(m) for m in (cp.get("models") or []) if str(m).strip()] or ["(enter model id)"],
+        }
+
+
+def _llm_key_status(provider: str) -> dict[str, Any]:
+    """Where the API key for a provider comes from (never returns the value)."""
+    p = _LLM_PROVIDERS.get(provider)
+    if p is None:
+        return {"provider": provider, "set": False, "source": None}
+    key_env = p.get("key_env") or ""
+    if key_env:
+        v = os.environ.get(key_env)
+        if v:
+            return {"provider": provider, "set": True, "source": f"env:{key_env}", "key_env": key_env}
+    if p.get("auth_id"):
+        k = _opencode_auth_key(p["auth_id"])
+        if k:
+            return {"provider": provider, "set": True, "source": "opencode auth", "key_env": ""}
+    return {"provider": provider, "set": False, "source": None, "key_env": key_env}
+
+
+_refresh_custom_providers()
 
 
 # ---------------------------------------------------------------------------

@@ -90,8 +90,22 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
 - **Embeddings row**: offline hashing (default, silent), OpenAI, OpenRouter,
   Ollama or custom OpenAI-compatible endpoint + model. Changing it requires
   re-indexing (Stats or sync_skills).
+- **API keys & custom providers** panel (opens automatically when a provider
+  is unavailable): per-provider key status (✔ key set / ⚠ no key), password
+  input for the key, **Save (Windows)** — persists via `setx` to the user
+  environment — and **Save (.env)** — writes the project `.env` — plus a
+  **Test connection** button per provider. The **Add custom provider** form
+  registers a new OpenAI-compatible provider (slug, label, base URL, key env
+  variable, models) which then appears in every dropdown and in routing.
+  Key values are never returned by the API.
 - **Save Config** writes `llm_config.json` and applies to all future LLM
   calls immediately (no restart).
+
+## Responsive layout
+
+- The header/navbar is responsive: on narrow screens the nav wraps into a
+  horizontally scrollable row (media queries at 1100px/600px), the header
+  compacts, and badges are hidden — usable on mobile widths.
 
 ## Stats
 

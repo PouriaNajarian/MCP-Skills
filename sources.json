@@ -5176,6 +5176,15 @@
       "enabled": true,
       "last_checked": null,
       "skills_found": 0
+    },
+    {
+      "name": "google-merchant-mcp",
+      "url": "https://support.google.com/merchants/answer/7052112",
+      "type": "marketplace",
+      "purpose": "mcp",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0
     }
   ]
 }

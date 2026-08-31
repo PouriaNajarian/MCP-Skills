@@ -757,6 +757,113 @@ def llm_test():
     return jsonify(srv._probe_llm(provider, model, timeout=30))
 
 
+@app.get("/api/llm-providers")
+def llm_providers_get():
+    """Provider registry + key status (values never returned)."""
+    import platform
+
+    providers = []
+    for name, p in srv._LLM_PROVIDERS.items():
+        st = srv._llm_key_status(name)
+        providers.append(
+            {
+                "name": name,
+                "label": p["label"],
+                "base_url": p["base_url"],
+                "key_env": p.get("key_env") or "",
+                "auth_id": p.get("auth_id") or "",
+                "models": list(p["models"])[:8],
+                "key_set": st["set"],
+                "key_source": st["source"],
+                "custom": name in (srv._load_llm_config().get("custom_providers") or {} if False else []),
+            }
+        )
+    for prov in providers:
+        prov["custom"] = any(
+            c.get("name") == prov["name"]
+            for c in (srv._load_llm_config().get("custom_providers") or [])
+        )
+    return jsonify({"providers": providers, "os": platform.system().lower()})
+
+
+@app.post("/api/llm-providers")
+def llm_providers_post():
+    """Add/update a custom OpenAI-compatible provider (persisted in
+    llm_config.json custom_providers)."""
+    data = request.get_json(force=True) or {}
+    name = str(data.get("name") or "").strip()
+    if not name or not re.fullmatch(r"[a-z0-9_-]+", name):
+        return jsonify({"error": "name must be a lowercase slug (a-z 0-9 - _)"}), 400
+    if name in srv._LLM_PROVIDERS and name not in (
+        "custom",
+    ):
+        return jsonify({"error": f"provider '{name}' is built-in; pick a new name"}), 400
+    entry = {
+        "name": name,
+        "label": str(data.get("label") or name).strip() or name,
+        "base_url": str(data.get("base_url") or "").strip(),
+        "key_env": str(data.get("key_env") or "LLM_CUSTOM_API_KEY").strip() or "LLM_CUSTOM_API_KEY",
+        "models": [m.strip() for m in (data.get("models") or []) if str(m).strip()],
+    }
+    cfg = srv._load_llm_config()
+    customs = [c for c in (cfg.get("custom_providers") or []) if c.get("name") != name]
+    customs.append(entry)
+    cfg["custom_providers"] = customs
+    srv._save_llm_config(cfg)
+    return jsonify({"ok": True, "provider": entry})
+
+
+@app.post("/api/llm-keys")
+def llm_keys_post():
+    """Set an API key environment variable for a provider.
+
+    target: 'windows' -> setx (persistent user env) + current process;
+    'dotenv' -> write/update the project .env file (+ current process).
+    Values are never echoed back.
+    """
+    data = request.get_json(force=True) or {}
+    key_env = str(data.get("key_env") or "").strip()
+    value = str(data.get("value") or "").strip()
+    target = str(data.get("target") or "windows")
+    if not key_env or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key_env):
+        return jsonify({"error": "invalid variable name"}), 400
+    if not value:
+        return jsonify({"error": "empty key value"}), 400
+    os.environ[key_env] = value
+    results = []
+    if target in ("windows", "both"):
+        try:
+            subprocess.run(
+                ["setx", key_env, value],
+                capture_output=True, text=True, timeout=30,
+            )
+            results.append("windows: setx persisted for new processes")
+        except Exception as exc:  # noqa: BLE001
+            results.append(f"windows: setx failed ({exc})")
+    if target in ("dotenv", "both"):
+        try:
+            env_path = srv.BASE_DIR / ".env"
+            if env_path.is_file():
+                lines = env_path.read_text(encoding="utf-8").splitlines()
+                out, replaced = [], False
+                for line in lines:
+                    if line.strip().startswith(key_env + "="):
+                        out.append(f"{key_env}={value}")
+                        replaced = True
+                    else:
+                        out.append(line)
+                if not replaced:
+                    out.append(f"{key_env}={value}")
+                env_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+            else:
+                env_path.write_text(f"{key_env}={value}\n", encoding="utf-8")
+            results.append("dotenv: written to project .env")
+        except Exception as exc:  # noqa: BLE001
+            results.append(f"dotenv: write failed ({exc})")
+    srv.emit_event("llm_key_set", key_env=key_env, target=target)
+    return jsonify({"ok": True, "key_env": key_env, "applied": results})
+
+
 # ---------------------------------------------------------------------------
 # Health page
 # ---------------------------------------------------------------------------
