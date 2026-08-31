@@ -1519,7 +1519,7 @@ function llmProviderOptions(current) {
     const h = llmProviderHealth(p.name);
     const dead = h && !h.ok;
     const mark = h ? (h.ok ? "✔ " : "✖ ") : "";
-    html += `<option value="${esc(p.name)}"${p.name === current ? " selected" : ""}${dead ? " disabled" : ""}>${mark}${esc(p.label)}${dead ? " (unavailable)" : ""}</option>`;
+    html += `<option value="${esc(p.name)}"${p.name === current ? " selected" : ""}>${mark}${esc(p.label)}${dead ? " (unavailable)" : ""}</option>`;
   }
   html += '</optgroup><optgroup label="Agent CLIs on this machine">';
   for (const a of llmData.agents) html += `<option value="${esc(a.name)}"${a.name === current ? " selected" : ""}>${esc(a.label)}${a.installed ? "" : " (not installed)"}</option>`;
@@ -1760,6 +1760,9 @@ async function loadLlmHealth() {
     } catch (e) { break; }
   }
   renderLlmAvail();
+  if (llmHealth && llmHealth.providers && Object.values(llmHealth.providers).some(h => !h.ok)) {
+    const kb = $("llmKeysBox"); if (kb) kb.open = true;
+  }
 }
 function renderLlmAvail() {
   const box = $("llmAvailBox");
@@ -1770,19 +1773,29 @@ function renderLlmAvail() {
   const chips = Object.entries(llmHealth.providers).map(([n, h]) => {
     const label = llmData ? ((llmData.providers.find(p => p.name === n) || {}).label || n) : n;
     const best = llmHealth.best && llmHealth.best.provider === n;
+    const err = (h.error || "").replace(/\s+/g, " ").slice(0, 40);
     return `<span class="llm-chip${best ? " best" : ""}" onclick="applyChip('${esc(n)}','${esc(h.model)}')" title="${esc(h.ok ? "click to use " + n + "/" + h.model : h.error || "")}">
       <span class="llm-dot" style="background:${h.ok ? "var(--accent2)" : "var(--danger)"}"></span>
-      ${esc(label)} ${h.ok ? `· ${esc(h.model)} · ${h.latency_ms}ms` : `· ${esc((h.error || "").slice(0, 30))}`}
+      ${esc(label)} ${h.ok ? `· ${esc(h.model)} · ${h.latency_ms}ms` : `· ${esc(err)}`}
     </span>`;
   }).join("");
-  box.innerHTML = chips;
-  if (llmData) loadLlmConfig();
+  // warn when the saved default provider is unavailable
+  let warn = "";
+  const curProv = (($("llmProv-default") || {}).value) || "";
+  const hd = llmHealth.providers && llmHealth.providers[curProv];
+  if (hd && !hd.ok && llmHealth.best) {
+    warn = `<div style="margin-top:6px;padding:6px 10px;border:1px solid rgba(248,113,113,.4);border-radius:8px;background:rgba(248,113,113,.06);font-size:11.5px;color:var(--warn)">
+      your saved default provider is unavailable — click the green chip above or press
+      <a href="#" onclick="useBestAvailable();return false;" style="color:var(--accent2)">Use best available</a> (${esc(llmHealth.best.provider)}/${esc(llmHealth.best.model)})
+    </div>`;
+  }
+  box.innerHTML = chips + warn;
 }
 function applyChip(provider, model) {
   const pEl = $("llmProv-default");
   if (!pEl) return;
-  const opt = [...pEl.options].find(o => o.value === provider && !o.disabled);
-  if (!opt) { toast(provider + " is unavailable", "error"); return; }
+  const opt = [...pEl.options].find(o => o.value === provider);
+  if (!opt) { toast(provider + " is not in the list", "error"); return; }
   pEl.value = provider;
   llmProvChanged("default");
   pickLlmModel("default", model);
@@ -1794,7 +1807,7 @@ async function useBestAvailable() {
   for (const r of ["default", "rank", "advice", "research", "workflow", "reviewer", "incident"]) {
     const pEl = $("llmProv-" + r);
     if (!pEl) continue;
-    if (![...pEl.options].some(o => o.value === provider && !o.disabled)) continue;
+    if (![...pEl.options].some(o => o.value === provider)) continue;
     pEl.value = provider;
     llmProvChanged(r);
     pickLlmModel(r, model);
@@ -1835,6 +1848,10 @@ async function loadLlmConfig() {
     $("llmStatus").textContent = llmData.fallback_note || "";
     renderLlmAvail();
     loadLlmKeys();
+    if (!window._llmHealthChecked) {
+      window._llmHealthChecked = true;
+      setTimeout(loadLlmHealth, 500);
+    }
     if (llmHealth && llmHealth.providers && Object.values(llmHealth.providers).some(h => !h.ok)) {
       const kb = $("llmKeysBox"); if (kb) kb.open = true;
     }

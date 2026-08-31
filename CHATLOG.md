@@ -411,3 +411,16 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   OPENCODE_API_KEY in HKLM was masking the real HKCU key -> 401s); HKLM
   only fills gaps. Verified: opencode Test connection = OK 1778ms via the
   Windows env var, 0 page errors.
+
+### Session 20 highlights
+- Provider availability auto-checks on page load (no manual click needed;
+  chips appear ~10s after opening the LLM tab).
+- Unavailable providers are no longer hard-disabled in the dropdowns
+  (they were locking the user out when everything failed) - options stay
+  selectable with a '✖ (unavailable)' suffix so the user can always switch
+  and test.
+- Warning banner in the availability bar when the saved default provider
+  is dead, with a 'Use best available' shortcut; keys panel auto-opens when
+  any provider fails. Chip errors trimmed. Verified via playwright: chips
+  auto-appear, dead providers selectable, banner shows for the broken zen
+  default, 0 page errors; OpenCode Go healthy (1543ms).
