@@ -379,3 +379,17 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   outside click, aria-expanded). Verified with playwright: desktop nav
   visible/burger hidden; 480px burger opens/closes correctly, tab switching
   works, 0 page errors.
+
+### Session 18 highlights
+- Env-var key mapping for LLM providers: GET /api/llm-env lists all machine
+  environment variable NAMES (process + HKCU + HKLM, values never returned);
+  POST /api/llm-key-env persists per-provider overrides (llm_config.json
+  provider_overrides: key_env override + no_auth flag); routing (_llm_route/
+  _llm_resolve) honors overrides (env first, auth.json fallback unless
+  no_auth). UI keys panel: per-provider 'use existing Windows/Linux/Mac env
+  var' combobox (datalist) + paste-secret inputs + Test connection.
+  Enhanced _load_windows_user_env: now also reads HKLM system env and the
+  extra key vars (OPENCODE/OPENROUTER/NINEROUTER/Z_AI/GEMINI/OPENAI/...).
+  Fixed this machine: OPENCODE_API_KEY held a junk value; wrote the real
+  opencode-go key via the new Save (Windows) pipeline (setx) - opencode
+  provider now routes env-first and probes OK (3/3, ~1.5s).

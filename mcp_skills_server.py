@@ -93,10 +93,10 @@ def _load_dotenv() -> None:
 
 
 def _load_windows_user_env() -> None:
-    """Fallback: read API keys stored as persistent Windows USER environment
-    variables (HKCU\\Environment) when they are missing from the process env.
-    This lets users keep keys in a "safe place" (setx / [Environment]
-    SetEnvironmentVariable) instead of .env."""
+    """Fallback: read API keys stored as persistent Windows environment
+    variables (HKCU\\Environment + HKLM system env) when they are missing
+    from the process env. This lets users keep keys in a 'safe place'
+    (setx / System Properties) instead of .env."""
     import winreg  # noqa: PLC0415
 
     names = (
@@ -105,20 +105,24 @@ def _load_windows_user_env() -> None:
         "TAVILY_API_KEY", "EXA_API_KEY", "BRAVE_API_KEY",
         "PERPLEXITY_API_KEY", "PERPLEXITY_MODEL", "FIRECRAWL_API_KEY",
         "REVIEWER_ENABLED", "REVIEWER_BASE_URL", "REVIEWER_API_KEY", "REVIEWER_MODEL",
+        "OPENCODE_API_KEY", "OPENROUTER_API_KEY", "OPENROUTER_BASE_URL",
+        "NINEROUTER_API_KEY", "Z_AI_API_KEY", "GEMINI-API-KEY", "OPENAI_API_KEY",
+        "GROQ_API_KEY", "ANTHROPIC_API_KEY", "LLM_CUSTOM_API_KEY",
     )
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
-            for name in names:
-                if os.environ.get(name):
-                    continue
-                try:
-                    value, _ = winreg.QueryValueEx(k, name)
-                    if value:
-                        os.environ[name] = str(value)
-                except OSError:
-                    pass
-    except OSError:
-        pass
+    for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            with winreg.OpenKey(hive, r"Environment") as k:
+                for name in names:
+                    if os.environ.get(name):
+                        continue
+                    try:
+                        value, _ = winreg.QueryValueEx(k, name)
+                        if value:
+                            os.environ[name] = str(value)
+                    except OSError:
+                        pass
+        except OSError:
+            pass
 
 
 def _env_init() -> None:
@@ -490,8 +494,11 @@ def _llm_route(role: str) -> tuple[str, str, str]:
         base_url = str((cfg.get("custom") or {}).get("base_url") or "").strip() or p["base_url"]
         model = str(sel.get("model") or (cfg.get("custom") or {}).get("model") or "gpt-4o-mini")
     key_env = p.get("key_env", "")
+    ov = _provider_override(provider)
+    if ov.get("key_env"):
+        key_env = ov["key_env"]
     key = os.environ.get(key_env, "") if key_env else "local"
-    if not key and p.get("auth_id"):
+    if not key and p.get("auth_id") and not ov.get("no_auth"):
         key = _opencode_auth_key(p["auth_id"])
     # graceful fallback: no key for the chosen provider -> DeepSeek
     if not key and provider != "deepseek":
@@ -563,12 +570,20 @@ def _llm_resolve(provider: str, model: str) -> tuple[str, str, str]:
     if p is None:
         raise ValueError(f"unknown LLM provider: {provider}")
     base = p["base_url"]
-    key = os.environ.get(p["key_env"], "") if p.get("key_env") else "local"
-    if not key and p.get("auth_id"):
+    ov = _provider_override(provider)
+    key_env = ov.get("key_env") or p.get("key_env") or ""
+    key = os.environ.get(key_env, "") if key_env else "local"
+    if not key and p.get("auth_id") and not ov.get("no_auth"):
         key = _opencode_auth_key(p["auth_id"])
     if not key and provider == "deepseek":
         key = EMBED_API_KEY
     return base, key, model
+
+
+def _provider_override(provider: str) -> dict[str, Any]:
+    """Per-provider overrides from llm_config.json (e.g. a different key
+    environment variable, or disabling the opencode auth fallback)."""
+    return (_load_llm_config().get("provider_overrides") or {}).get(provider) or {}
 
 
 def _probe_llm(provider: str, model: str, timeout: int = 25) -> dict[str, Any]:

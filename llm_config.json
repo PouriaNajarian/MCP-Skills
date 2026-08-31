@@ -40,5 +40,13 @@
   "embedding_custom": {
     "base_url": "",
     "model": ""
+  },
+  "provider_overrides": {
+    "deepseek": {
+      "key_env": "DEEPSEEK_API_KEY"
+    },
+    "opencode": {
+      "key_env": "OPENCODE_API_KEY"
+    }
   }
 }

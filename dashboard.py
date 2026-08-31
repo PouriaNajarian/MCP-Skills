@@ -762,26 +762,30 @@ def llm_providers_get():
     """Provider registry + key status (values never returned)."""
     import platform
 
+    cfg = srv._load_llm_config()
+    overrides = cfg.get("provider_overrides") or {}
     providers = []
     for name, p in srv._LLM_PROVIDERS.items():
         st = srv._llm_key_status(name)
+        ov = overrides.get(name) or {}
         providers.append(
             {
                 "name": name,
                 "label": p["label"],
                 "base_url": p["base_url"],
-                "key_env": p.get("key_env") or "",
-                "auth_id": p.get("auth_id") or "",
+                "key_env": ov.get("key_env") or p.get("key_env") or "",
+                "auth_id": "" if ov.get("no_auth") else (p.get("auth_id") or ""),
                 "models": list(p["models"])[:8],
                 "key_set": st["set"],
                 "key_source": st["source"],
-                "custom": name in (srv._load_llm_config().get("custom_providers") or {} if False else []),
+                "override_key_env": bool(ov.get("key_env")),
+                "no_auth": bool(ov.get("no_auth")),
             }
         )
     for prov in providers:
         prov["custom"] = any(
             c.get("name") == prov["name"]
-            for c in (srv._load_llm_config().get("custom_providers") or [])
+            for c in (cfg.get("custom_providers") or [])
         )
     return jsonify({"providers": providers, "os": platform.system().lower()})
 
@@ -862,6 +866,65 @@ def llm_keys_post():
             results.append(f"dotenv: write failed ({exc})")
     srv.emit_event("llm_key_set", key_env=key_env, target=target)
     return jsonify({"ok": True, "key_env": key_env, "applied": results})
+
+
+@app.get("/api/llm-env")
+def llm_env_get():
+    """Names of environment variables available on this machine (process +
+    HKCU + HKLM on Windows). Values are never returned."""
+    import winreg
+
+    names = set(os.environ.keys())
+    if os.name == "nt":
+        for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                with winreg.OpenKey(hive, "Environment") as k:
+                    i = 0
+                    while True:
+                        try:
+                            names.add(winreg.EnumValue(k, i)[0])
+                            i += 1
+                        except OSError:
+                            break
+            except OSError:
+                pass
+    # interesting first (API/KEY/TOKEN-like), then the rest alphabetically
+    interesting = sorted(n for n in names if re.search(r"API|KEY|TOKEN|SECRET|OPEN|AI", n, re.I))
+    others = sorted(n for n in names if n not in interesting)
+    return jsonify({"vars": interesting + others})
+
+
+@app.post("/api/llm-key-env")
+def llm_key_env_post():
+    """Point a provider at an existing environment variable name (persisted
+    as a provider override in llm_config.json). No key value is transferred."""
+    data = request.get_json(force=True) or {}
+    provider = str(data.get("provider") or "").strip()
+    key_env = str(data.get("key_env") or "").strip()
+    no_auth = bool(data.get("no_auth"))
+    if provider not in srv._LLM_PROVIDERS:
+        return jsonify({"error": f"unknown provider '{provider}'"}), 400
+    if key_env and not re.fullmatch(r"[^\s=]+", key_env):
+        return jsonify({"error": "invalid variable name"}), 400
+    cfg = srv._load_llm_config()
+    overrides = dict(cfg.get("provider_overrides") or {})
+    ov = dict(overrides.get(provider) or {})
+    if key_env:
+        ov["key_env"] = key_env
+    elif "key_env" in ov:
+        ov.pop("key_env")
+    if no_auth:
+        ov["no_auth"] = True
+    elif "no_auth" in ov:
+        ov.pop("no_auth")
+    if ov:
+        overrides[provider] = ov
+    else:
+        overrides.pop(provider, None)
+    cfg["provider_overrides"] = overrides
+    srv._save_llm_config(cfg)
+    srv.emit_event("llm_key_env", provider=provider, key_env=key_env)
+    return jsonify({"ok": True, "provider": provider, "key_env": key_env})
 
 
 # ---------------------------------------------------------------------------

@@ -1637,23 +1637,33 @@ async function testLlm(roleId) {
 async function loadLlmKeys() {
   try {
     const d = await api("/api/llm-providers");
-    const osName = d.os === "windows" ? "Windows" : d.os === "darwin" ? "Mac" : "Linux";
+    const env = (await api("/api/llm-env")).vars || [];
+    const envOpts = env.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
     const rows = (d.providers || []).map(p => {
       const keyField = p.auth_id ? `opencode auth: ${esc(p.auth_id)}` : (p.key_env || "local");
       const stat = p.key_set
         ? `<span class="llm-dot" style="background:var(--accent2)" title="key set via ${esc(p.key_source || "")}"></span><span style="color:var(--accent2);font-size:11px">key set</span>`
         : `<span class="llm-dot" style="background:var(--warn)" title="no key"></span><span style="color:var(--warn);font-size:11px">no key</span>`;
-      const keyInput = p.key_env
-        ? `<input type="password" id="kp-${esc(p.name)}" placeholder="${esc(p.key_env)}" style="width:230px" autocomplete="off">`
-        : `<span style="color:var(--muted);font-size:11px;width:230px">${esc(keyField)}</span>`;
-      const btns = p.key_env
-        ? `<button class="btn ghost sm" onclick="saveKey('${esc(p.name)}','windows')">Save (Windows)</button>
-           <button class="btn ghost sm" onclick="saveKey('${esc(p.name)}','dotenv')">Save (.env)</button>`
+      const authBox = p.auth_id
+        ? `<label style="font-size:11px;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="ka-${esc(p.name)}" ${p.no_auth ? "checked" : ""}> no auth fallback</label>
+           <button class="btn ghost sm" onclick="toggleNoAuth('${esc(p.name)}')">apply</button>`
         : "";
-      return `<div class="llm-row" style="margin-top:6px">
+      const keyInput = `<input type="password" id="kp-${esc(p.name)}" placeholder="paste secret for ${esc(p.key_env || "key")}" style="width:220px" autocomplete="off">`;
+      const btns = `<button class="btn ghost sm" onclick="saveKey('${esc(p.name)}','windows')">Save (Windows)</button>
+           <button class="btn ghost sm" onclick="saveKey('${esc(p.name)}','dotenv')">Save (.env)</button>`;
+      return `<div class="llm-row" style="margin-top:6px;align-items:center">
         <div class="llm-role" style="min-width:150px"><b>${esc(p.label)}</b><code>${esc(p.name)} · ${esc(keyField)}</code>${stat}</div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <label style="font-size:10px;color:var(--muted)">use existing Windows/Linux/Mac env var</label>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input list="llmEnvDl" id="ke-${esc(p.name)}" placeholder="env var name (e.g. OPENCODE_API_KEY)" style="width:240px" value="${esc(p.key_env)}">
+            <datalist id="llmEnvDl">${envOpts}</datalist>
+            <button class="btn ghost sm" onclick="useEnvVar('${esc(p.name)}')">Use this env var</button>
+          </div>
+        </div>
         ${keyInput}
         ${btns}
+        ${authBox}
         <button class="btn ghost sm" onclick="testProvider('${esc(p.name)}')">Test connection</button>
         <span class="llm-test" id="llmKeysTest-${esc(p.name)}"></span>
       </div>`;
@@ -1661,6 +1671,23 @@ async function loadLlmKeys() {
     $("llmKeys").innerHTML = rows ||
       '<span style="color:var(--muted);font-size:12px">no providers loaded</span>';
   } catch (e) { $("llmKeys").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
+}
+async function useEnvVar(name) {
+  const keyEnv = ($("ke-" + name) || {}).value || "";
+  if (!keyEnv) { toast("enter/select an environment variable name first", "error"); return; }
+  try {
+    await api("/api/llm-key-env", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: name, key_env: keyEnv }) });
+    toast(name + " now reads the key from " + keyEnv);
+    loadLlmKeys();
+  } catch (e) { toast("failed: " + e.message, "error"); }
+}
+async function toggleNoAuth(name) {
+  const noAuth = ($("ka-" + name) || {}).checked || false;
+  try {
+    await api("/api/llm-key-env", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: name, no_auth: noAuth }) });
+    toast("auth fallback " + (noAuth ? "disabled" : "enabled") + " for " + name);
+    loadLlmKeys();
+  } catch (e) { toast("failed: " + e.message, "error"); }
 }
 async function saveKey(name, target) {
   const d = await api("/api/llm-providers");
