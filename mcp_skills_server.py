@@ -109,20 +109,33 @@ def _load_windows_user_env() -> None:
         "NINEROUTER_API_KEY", "Z_AI_API_KEY", "GEMINI-API-KEY", "OPENAI_API_KEY",
         "GROQ_API_KEY", "ANTHROPIC_API_KEY", "LLM_CUSTOM_API_KEY",
     )
-    for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
-        try:
-            with winreg.OpenKey(hive, r"Environment") as k:
-                for name in names:
-                    if os.environ.get(name):
-                        continue
-                    try:
-                        value, _ = winreg.QueryValueEx(k, name)
-                        if value:
-                            os.environ[name] = str(value)
-                    except OSError:
-                        pass
-        except OSError:
-            pass
+    # HKCU (user env) WINS over whatever the process inherited from the
+    # system env: keys set via setx land here and represent user intent
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as k:
+            for name in names:
+                try:
+                    value, _ = winreg.QueryValueEx(k, name)
+                    if value and os.environ.get(name) != str(value):
+                        os.environ[name] = str(value)
+                except OSError:
+                    pass
+    except OSError:
+        pass
+    # HKLM (system env) only fills gaps the process env never had
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"Environment") as k:
+            for name in names:
+                if os.environ.get(name):
+                    continue
+                try:
+                    value, _ = winreg.QueryValueEx(k, name)
+                    if value:
+                        os.environ[name] = str(value)
+                except OSError:
+                    pass
+    except OSError:
+        pass
 
 
 def _env_init() -> None:

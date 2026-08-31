@@ -393,3 +393,21 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   Fixed this machine: OPENCODE_API_KEY held a junk value; wrote the real
   opencode-go key via the new Save (Windows) pipeline (setx) - opencode
   provider now routes env-first and probes OK (3/3, ~1.5s).
+
+### Session 19 highlights
+- Keys panel v2: per-row model input for Test connection (no more testing
+  a random models[0]); empty-model guard in role Test buttons ('select a
+  model first'); help accordion describing how to add/edit providers, use
+  env vars, and where keys are persisted per OS.
+- OS-independent env handling: /api/llm-env on Linux/Mac parses
+  /etc/environment, ~/.profile, ~/.bashrc, ~/.zshrc, ~/.bash_profile and
+  ~/.config/environment.d/*.conf for variable NAMES (values never
+  returned); /api/llm-keys targets now include linux/mac/shell (export
+  line to ~/.profile + ~/.mcp-servers/.env) beside windows (setx) and
+  dotenv (project .env). UI labels follow the host OS (Save (Windows) /
+  Save (Linux|Mac)).
+- Fixed env precedence: _load_windows_user_env now lets HKCU (setx/user
+  intent) OVERRIDE values inherited from the system env (a stale junk
+  OPENCODE_API_KEY in HKLM was masking the real HKCU key -> 401s); HKLM
+  only fills gaps. Verified: opencode Test connection = OK 1778ms via the
+  Windows env var, 0 page errors.

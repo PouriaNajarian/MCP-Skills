@@ -1624,8 +1624,10 @@ function llmProvChanged(roleId) {
   $("llmCustom").style.display = p === "custom" ? "block" : "none";
 }
 async function testLlm(roleId) {
-  const p = $("llmProv-" + roleId).value, m = $("lc-" + roleId).value;
+  const p = $("llmProv-" + roleId).value;
+  const m = (($("lc-" + roleId) || {}).value || "").trim();
   const out = $("llmTest-" + roleId);
+  if (!m) { out.innerHTML = '<span style="color:var(--warn)">select a model first</span>'; return; }
   out.innerHTML = '<span class="spin"></span> testing...';
   try {
     const r = await api("/api/llm-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: p, model: m }) });
@@ -1639,24 +1641,28 @@ async function loadLlmKeys() {
     const d = await api("/api/llm-providers");
     const env = (await api("/api/llm-env")).vars || [];
     const envOpts = env.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    const osName = d.os === "windows" ? "Windows" : (d.os === "darwin" ? "Mac" : "Linux");
+    const osTarget = d.os === "windows" ? "windows" : "linux";
     const rows = (d.providers || []).map(p => {
       const keyField = p.auth_id ? `opencode auth: ${esc(p.auth_id)}` : (p.key_env || "local");
       const stat = p.key_set
         ? `<span class="llm-dot" style="background:var(--accent2)" title="key set via ${esc(p.key_source || "")}"></span><span style="color:var(--accent2);font-size:11px">key set</span>`
         : `<span class="llm-dot" style="background:var(--warn)" title="no key"></span><span style="color:var(--warn);font-size:11px">no key</span>`;
+      const sane = (p.models || []).filter(m => m && m !== "(enter model id)");
+      const testModel = sane[0] || "gpt-4o-mini";
       const authBox = p.auth_id
         ? `<label style="font-size:11px;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="ka-${esc(p.name)}" ${p.no_auth ? "checked" : ""}> no auth fallback</label>
            <button class="btn ghost sm" onclick="toggleNoAuth('${esc(p.name)}')">apply</button>`
         : "";
       const keyInput = `<input type="password" id="kp-${esc(p.name)}" placeholder="paste secret for ${esc(p.key_env || "key")}" style="width:220px" autocomplete="off">`;
-      const btns = `<button class="btn ghost sm" onclick="saveKey('${esc(p.name)}','windows')">Save (Windows)</button>
+      const btns = `<button class="btn ghost sm" onclick="saveKey('${esc(p.name)}','${osTarget}')">Save (${osName})</button>
            <button class="btn ghost sm" onclick="saveKey('${esc(p.name)}','dotenv')">Save (.env)</button>`;
       return `<div class="llm-row" style="margin-top:6px;align-items:center">
         <div class="llm-role" style="min-width:150px"><b>${esc(p.label)}</b><code>${esc(p.name)} · ${esc(keyField)}</code>${stat}</div>
         <div style="display:flex;flex-direction:column;gap:3px">
-          <label style="font-size:10px;color:var(--muted)">use existing Windows/Linux/Mac env var</label>
+          <label style="font-size:10px;color:var(--muted)">use existing ${esc(osName)}/Linux/Mac env var</label>
           <div style="display:flex;gap:6px;align-items:center">
-            <input list="llmEnvDl" id="ke-${esc(p.name)}" placeholder="env var name (e.g. OPENCODE_API_KEY)" style="width:240px" value="${esc(p.key_env)}">
+            <input list="llmEnvDl" id="ke-${esc(p.name)}" placeholder="env var name (e.g. OPENCODE_API_KEY)" style="width:230px" value="${esc(p.key_env)}">
             <datalist id="llmEnvDl">${envOpts}</datalist>
             <button class="btn ghost sm" onclick="useEnvVar('${esc(p.name)}')">Use this env var</button>
           </div>
@@ -1664,12 +1670,24 @@ async function loadLlmKeys() {
         ${keyInput}
         ${btns}
         ${authBox}
-        <button class="btn ghost sm" onclick="testProvider('${esc(p.name)}')">Test connection</button>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input id="kt-${esc(p.name)}" value="${esc(testModel)}" style="width:190px;font-size:11.5px" title="model used by Test connection">
+          <button class="btn ghost sm" onclick="testProvider('${esc(p.name)}')">Test connection</button>
+        </div>
         <span class="llm-test" id="llmKeysTest-${esc(p.name)}"></span>
       </div>`;
     }).join("");
-    $("llmKeys").innerHTML = rows ||
-      '<span style="color:var(--muted);font-size:12px">no providers loaded</span>';
+    $("llmKeys").innerHTML = `
+      <details open style="margin-bottom:8px">
+        <summary style="cursor:pointer;font-size:11.5px;color:var(--accent)">How to add / edit a provider &amp; keys</summary>
+        <div style="color:var(--muted);font-size:11px;line-height:1.8;margin-top:4px">
+          <b>Key from an environment variable</b> — pick/type the variable name (${esc(osName)}: set via System Properties or <code>setx NAME value</code>;
+          Linux/Mac: <code>export NAME=value</code> in <code>~/.profile</code>), then press <b>Use this env var</b>. The provider then reads the key from that variable.
+          <b>Paste a secret</b> — type the key and press <b>Save (${esc(osName)})</b> (persists it into the OS environment) or <b>Save (.env)</b> (project .env file).
+          <b>Add custom provider</b> — slug (unique id), label, base URL (OpenAI-compatible, must end in <code>/v1/chat/completions</code>), key env var name, comma-separated model ids. It appears in every dropdown immediately.
+          <b>Test connection</b> — runs one tiny completion with the model shown next to the button; keys are never displayed anywhere.
+        </div>
+      </details>` + (rows || '<span style="color:var(--muted);font-size:12px">no providers loaded</span>');
   } catch (e) { $("llmKeys").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
 }
 async function useEnvVar(name) {
@@ -1703,11 +1721,9 @@ async function saveKey(name, target) {
   } catch (e) { toast("save failed: " + e.message, "error"); }
 }
 async function testProvider(name) {
-  const d = await api("/api/llm-providers");
-  const p = d.providers.find(x => x.name === name);
-  if (!p) return;
-  const model = (p.models && p.models[0]) || "gpt-4o-mini";
+  const model = (($("kt-" + name) || {}).value || "").trim() || "gpt-4o-mini";
   const out = $("llmKeysTest-" + name);
+  if (!out) return;
   out.innerHTML = '<span class="spin"></span>';
   try {
     const r = await api("/api/llm-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: name, model }) });

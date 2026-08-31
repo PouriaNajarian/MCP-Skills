@@ -822,7 +822,8 @@ def llm_keys_post():
     """Set an API key environment variable for a provider.
 
     target: 'windows' -> setx (persistent user env) + current process;
-    'dotenv' -> write/update the project .env file (+ current process).
+    'linux'/'mac'/'shell' -> append export line to ~/.profile + write
+    ~/.mcp-servers/.env; 'dotenv' -> write/update the project .env file.
     Values are never echoed back.
     """
     data = request.get_json(force=True) or {}
@@ -844,6 +845,48 @@ def llm_keys_post():
             results.append("windows: setx persisted for new processes")
         except Exception as exc:  # noqa: BLE001
             results.append(f"windows: setx failed ({exc})")
+    if target in ("linux", "mac", "shell", "both"):
+        try:
+            profile = Path.home() / ".profile"
+            export_line = f'export {key_env}="{value}"'
+            if profile.is_file():
+                lines = profile.read_text(encoding="utf-8", errors="replace").splitlines()
+                out, replaced = [], False
+                for line in lines:
+                    if re.match(rf"^\s*export\s+{re.escape(key_env)}=", line):
+                        out.append(export_line)
+                        replaced = True
+                    else:
+                        out.append(line)
+                if not replaced:
+                    out.append(export_line)
+                profile.write_text("\n".join(out) + "\n", encoding="utf-8")
+            else:
+                profile.write_text(export_line + "\n", encoding="utf-8")
+            results.append(f"shell: export line written to {profile}")
+        except Exception as exc:  # noqa: BLE001
+            results.append(f"shell: write failed ({exc})")
+        try:
+            mcp_env_dir = Path.home() / ".mcp-servers"
+            mcp_env_dir.mkdir(parents=True, exist_ok=True)
+            env_file = mcp_env_dir / ".env"
+            if env_file.is_file():
+                lines = env_file.read_text(encoding="utf-8", errors="replace").splitlines()
+                out, replaced = [], False
+                for line in lines:
+                    if line.strip().startswith(key_env + "="):
+                        out.append(f"{key_env}={value}")
+                        replaced = True
+                    else:
+                        out.append(line)
+                if not replaced:
+                    out.append(f"{key_env}={value}")
+                env_file.write_text("\n".join(out) + "\n", encoding="utf-8")
+            else:
+                env_file.write_text(f"{key_env}={value}\n", encoding="utf-8")
+            results.append(f"shell: written to {env_file}")
+        except Exception as exc:  # noqa: BLE001
+            results.append(f"shell env-file write failed ({exc})")
     if target in ("dotenv", "both"):
         try:
             env_path = srv.BASE_DIR / ".env"
@@ -870,12 +913,14 @@ def llm_keys_post():
 
 @app.get("/api/llm-env")
 def llm_env_get():
-    """Names of environment variables available on this machine (process +
-    HKCU + HKLM on Windows). Values are never returned."""
-    import winreg
-
+    """Names of environment variables available on this machine. Values are
+    never returned. Sources: process env; on Windows also HKCU + HKLM
+    registry; on Linux/Mac also shell rc files (/etc/environment,
+    ~/.profile, ~/.bashrc, ~/.zshrc, ~/.config/environment.d/*.conf)."""
     names = set(os.environ.keys())
     if os.name == "nt":
+        import winreg
+
         for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
             try:
                 with winreg.OpenKey(hive, "Environment") as k:
@@ -886,6 +931,20 @@ def llm_env_get():
                             i += 1
                         except OSError:
                             break
+            except OSError:
+                pass
+    else:
+        shell_files = [Path("/etc/environment"), Path.home() / ".profile",
+                       Path.home() / ".bashrc", Path.home() / ".zshrc",
+                       Path.home() / ".bash_profile"]
+        env_d = Path.home() / ".config" / "environment.d"
+        if env_d.is_dir():
+            shell_files += sorted(env_d.glob("*.conf"))
+        for f in shell_files:
+            try:
+                text = f.read_text(encoding="utf-8", errors="replace")
+                for m in re.finditer(r"(?m)^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=", text):
+                    names.add(m.group(1))
             except OSError:
                 pass
     # interesting first (API/KEY/TOKEN-like), then the rest alphabetically
