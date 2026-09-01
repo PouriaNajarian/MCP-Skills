@@ -424,3 +424,19 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   any provider fails. Chip errors trimmed. Verified via playwright: chips
   auto-appear, dead providers selectable, banner shows for the broken zen
   default, 0 page errors; OpenCode Go healthy (1543ms).
+
+### Session 21 highlights
+- Advice cache retrieval for agents: get_advice_cache(task/advice_id) +
+  list_advice_cache() MCP tools (66 tools total). Every get_task_advice run
+  now persists the FULL report to advice_cache/<id>.json (gitignored) in
+  addition to the chroma entry, so agents can fetch complete past reports
+  (advice/categories/how_to_read/combined_ranking/report) with similarity;
+  past_advice blocks show the id + the exact tool calls. Nav redesign:
+  icon-per-tab + grouped sections (main/catalog/tools/system) with
+  separators; mobile burger panel shows group labels.
+- Fixed provider-select collision: agent CLI 'opencode' shared the option
+  value with the 'opencode' (OpenCode Go) API provider, so saving 'opencode
+  go + deepseek-v4-flash' re-rendered as 'OpenCode (CLI)'. Agent options
+  now use 'agent:<name>' values (stripped on save/change) and API providers
+  win selection on name collisions. Verified: save+reload keeps OpenCode Go
+  + deepseek-v4-flash, 0 page errors.

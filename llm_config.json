@@ -1,24 +1,24 @@
 {
   "default": {
-    "provider": "opencode-zen",
-    "model": "muse-spark-1.2-contributor-free"
+    "provider": "opencode",
+    "model": "deepseek-v4-flash"
   },
   "roles": {
     "rank": {
       "provider": "opencode",
-      "model": "deepseek-v4-pro"
+      "model": "deepseek-v4-flash"
     },
     "advice": {
       "provider": "opencode",
-      "model": "deepseek-v4-pro"
+      "model": "deepseek-v4-flash"
     },
     "research": {
       "provider": "opencode",
-      "model": "deepseek-v4-pro"
+      "model": "deepseek-v4-flash"
     },
     "workflow": {
       "provider": "opencode",
-      "model": "deepseek-v4-pro"
+      "model": "deepseek-v4-flash"
     },
     "reviewer": {
       "provider": "opencode",
@@ -26,7 +26,7 @@
     },
     "incident": {
       "provider": "opencode",
-      "model": "deepseek-v4-pro"
+      "model": "kimi-k2.7-code"
     }
   },
   "embedding": {
@@ -44,9 +44,6 @@
   "provider_overrides": {
     "deepseek": {
       "key_env": "DEEPSEEK_API_KEY"
-    },
-    "opencode": {
-      "key_env": "OPENCODE_API_KEY"
     }
   }
 }

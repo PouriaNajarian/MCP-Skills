@@ -29,6 +29,9 @@
   .burger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
   .burger.open span:nth-child(2) { opacity: 0; }
   .burger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  nav button i { font-style: normal; margin-right: 5px; opacity: .75; font-size: 11px; }
+  .nav-sep { width: 1px; align-self: stretch; background: var(--border); margin: 4px 6px; flex: none; }
+  .nav-group { display: none; }
   main { max-width: 1280px; margin: 0 auto; padding: 22px; }
   .tab { display: none; }
   .tab.active { display: block; }
@@ -54,6 +57,8 @@
     nav.open { display: flex; animation: navDrop .18s ease; }
     @keyframes navDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
     nav button { padding: 8px 13px; font-size: 12.5px; }
+    .nav-sep { display: none; }
+    .nav-group { display: block; width: 100%; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 6px 2px 2px; }
   }
   @media (max-width: 600px) {
     header { padding: 8px 10px; }
@@ -163,21 +168,28 @@
   <span class="badge" id="countBadge">... skills</span>
   <div class="spacer"></div>
   <nav id="mainNav">
-    <button class="active" data-tab="overview">Overview</button>
-    <button data-tab="skills">Skills</button>
-    <button data-tab="workflows">Workflows</button>
-    <button data-tab="mcpservers">MCP Servers</button>
-    <button data-tab="agents">Agents</button>
-    <button data-tab="sources">Sources</button>
-    <button data-tab="tools">Tools</button>
-    <button data-tab="features">Features</button>
-    <button data-tab="query">Query</button>
-    <button data-tab="llm">LLM</button>
-    <button data-tab="stats">Stats</button>
-    <button data-tab="mcp">MCP</button>
-    <button data-tab="health">Health</button>
-    <button data-tab="events">Live Log</button>
-    <button data-tab="incidents">Incidents</button>
+    <span class="nav-group">main</span>
+    <button class="active" data-tab="overview"><i>▦</i>Overview</button>
+    <button data-tab="skills"><i>✦</i>Skills</button>
+    <button data-tab="workflows"><i>⚙</i>Workflows</button>
+    <button data-tab="mcpservers"><i>⇌</i>MCP Servers</button>
+    <button data-tab="agents"><i>◈</i>Agents</button>
+    <span class="nav-sep"></span>
+    <span class="nav-group">catalog</span>
+    <button data-tab="sources"><i>⊕</i>Sources</button>
+    <button data-tab="tools"><i>▣</i>Tools</button>
+    <button data-tab="features"><i>✚</i>Features</button>
+    <span class="nav-sep"></span>
+    <span class="nav-group">tools</span>
+    <button data-tab="query"><i>⌕</i>Query</button>
+    <button data-tab="llm"><i>⚡</i>LLM</button>
+    <button data-tab="stats"><i>▤</i>Stats</button>
+    <span class="nav-sep"></span>
+    <span class="nav-group">system</span>
+    <button data-tab="mcp"><i>⇶</i>MCP</button>
+    <button data-tab="health"><i>♥</i>Health</button>
+    <button data-tab="events"><i>≣</i>Live Log</button>
+    <button data-tab="incidents"><i>⚠</i>Incidents</button>
   </nav>
 </header>
 
@@ -1419,11 +1431,13 @@ function renderAdvice(container, r) {
     const items = a.past_advice.map(p => `
       <div style="margin-top:4px;padding:6px 8px;border:1px solid rgba(110,231,183,.25);border-radius:6px;background:rgba(110,231,183,.05);font-size:11.5px;line-height:1.6">
         <b style="color:var(--accent2)">${Math.round((p.similarity || 0) * 100)}% similar</b>
-        · LLM: <code>${esc(p.llm || "?")}</code> · ${esc(p.elapsed_s || 0)}s · ${p.cached_at ? new Date(p.cached_at * 1000).toLocaleString() : ""}<br>
+        · LLM: <code>${esc(p.llm || "?")}</code> · ${esc(p.elapsed_s || 0)}s · ${p.cached_at ? new Date(p.cached_at * 1000).toLocaleString() : ""}
+        ${p.id ? `· id <code>${esc(p.id)}</code>` : ""}<br>
         prompt: ${esc(p.prompt || "")}<br>
         summary: ${esc((p.advice_summary || "").slice(0, 220))}
       </div>`).join("");
-    html += `<div style="margin-top:8px;padding:8px 10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06);font-size:12px"><b style="color:var(--accent2)">Similar past advice (cached full reports, vectorized):</b>${items}</div>`;
+    html += `<div style="margin-top:8px;padding:8px 10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06);font-size:12px"><b style="color:var(--accent2)">Similar past advice (cached full reports, vectorized):</b>${items}
+      <div style="margin-top:5px;color:var(--muted);font-size:11px">agents can fetch the FULL cached reports with <code>get_advice_cache(task)</code> / <code>get_advice_cache(advice_id)</code> / <code>list_advice_cache()</code></div></div>`;
   }
   if (adv.summary) html += `<div style="margin-top:8px;padding:10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06)"><b style="color:var(--accent2)">Advice:</b> ${esc(adv.summary)}</div>`;
   if (adv.how_to_read && Object.values(adv.how_to_read).some(v => v && v.length)) {
@@ -1514,6 +1528,7 @@ function llmProviderHealth(name) {
 }
 function llmProviderOptions(current) {
   if (!llmData) return "";
+  const apiNames = new Set((llmData.providers || []).map(p => p.name));
   let html = '<optgroup label="API providers">';
   for (const p of llmData.providers) {
     const h = llmProviderHealth(p.name);
@@ -1522,7 +1537,11 @@ function llmProviderOptions(current) {
     html += `<option value="${esc(p.name)}"${p.name === current ? " selected" : ""}>${mark}${esc(p.label)}${dead ? " (unavailable)" : ""}</option>`;
   }
   html += '</optgroup><optgroup label="Agent CLIs on this machine">';
-  for (const a of llmData.agents) html += `<option value="${esc(a.name)}"${a.name === current ? " selected" : ""}>${esc(a.label)}${a.installed ? "" : " (not installed)"}</option>`;
+  for (const a of llmData.agents) {
+    // API providers win when a name collides (e.g. opencode Go vs opencode CLI)
+    const isAgentSel = a.name === current && !apiNames.has(a.name);
+    html += `<option value="agent:${esc(a.name)}"${isAgentSel ? " selected" : ""}>${esc(a.label)}${a.installed ? "" : " (not installed)"}</option>`;
+  }
   html += "</optgroup>";
   return html;
 }
@@ -1614,7 +1633,8 @@ function llmRow(roleId, label, sel) {
   </div>`;
 }
 function llmProvChanged(roleId) {
-  const p = $("llmProv-" + roleId).value;
+  let p = $("llmProv-" + roleId).value;
+  if (p.startsWith("agent:")) p = p.slice(6);
   const entries = llmEntriesFor(p);
   const combo = document.querySelector(`#lc-${roleId}`).closest(".llm-combo");
   const value = llmValues[roleId] || "";
@@ -1865,10 +1885,11 @@ function llmEmbChanged() {
 }
 async function saveLlmConfig() {
   const cfg = { default: { provider: "opencode", model: "deepseek-v4-pro" }, roles: {} };
+  const stripAgent = v => v && v.startsWith("agent:") ? v.slice(6) : v;
   for (const r of ["default", "rank", "advice", "research", "workflow", "reviewer", "incident"]) {
     const pEl = $("llmProv-" + r), mEl = $("lc-" + r);
     if (!pEl || !mEl) continue;
-    const v = { provider: pEl.value, model: mEl.value };
+    const v = { provider: stripAgent(pEl.value), model: mEl.value };
     if (r === "default") cfg.default = v; else cfg.roles[r] = v;
   }
   cfg.custom = { base_url: $("llmCustomUrl").value.trim(), model: $("llmCustomModel").value.trim() };

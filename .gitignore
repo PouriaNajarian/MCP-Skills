@@ -32,3 +32,6 @@ incidents.json
 advice100.log
 advice100.err
 advice100_results.json
+
+# permanent advice cache (full cached reports)
+advice_cache/

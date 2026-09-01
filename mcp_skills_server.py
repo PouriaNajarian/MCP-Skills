@@ -3249,6 +3249,7 @@ _ADVICE_CATALOG_LIMITS = {
 # ---------------------------------------------------------------------------
 
 ADVICE_CACHE_ENABLED = os.environ.get("ADVICE_CACHE_ENABLED", "1").lower() not in ("0", "false", "no")
+ADVICE_CACHE_DIR = BASE_DIR / "advice_cache"
 
 
 def _advice_cache_embedder() -> "HashEmbedder":
@@ -3276,6 +3277,7 @@ def _advice_cache_search(prompt: str, k: int = 3) -> list[dict[str, Any]]:
             meta = meta or {}
             dist = dists[i] if i < len(dists) else 0.0
             out.append({
+                "id": meta.get("id", ""),
                 "prompt": (docs[i] if i < len(docs) else meta.get("prompt", ""))[:300],
                 "requirement": meta.get("requirement", "")[:200],
                 "advice_summary": meta.get("advice_summary", "")[:400],
@@ -3298,7 +3300,9 @@ def _advice_cache_store(prompt: str, result: dict[str, Any]) -> None:
         emb = _advice_cache_embedder()
         vec = emb.embed_batch([prompt[:500]])[0]
         advice = result.get("advice") or {}
+        cache_id = hashlib.sha1(prompt[:500].encode("utf-8")).hexdigest()[:16]
         meta = {
+            "id": cache_id,
             "prompt": prompt[:500],
             "requirement": str(result.get("requirement") or "")[:300],
             "advice_summary": str(advice.get("summary") or "")[:600],
@@ -3307,14 +3311,117 @@ def _advice_cache_store(prompt: str, result: dict[str, Any]) -> None:
             "ts": time.time(),
         }
         col.upsert(
-            ids=[hashlib.sha1(prompt[:500].encode("utf-8")).hexdigest()],
+            ids=[cache_id],
             embeddings=[vec],
             documents=[prompt[:400]],
             metadatas=[meta],
         )
+        # persist the FULL report so agents can retrieve it later
+        try:
+            ADVICE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            (ADVICE_CACHE_DIR / f"{cache_id}.json").write_text(
+                json.dumps(
+                    {
+                        "id": cache_id,
+                        "prompt": prompt[:500],
+                        "llm": meta["llm"],
+                        "elapsed_s": meta["elapsed_s"],
+                        "cached_at": meta["ts"],
+                        "result": result,
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+        except OSError as exc:  # noqa: BLE001
+            print(f"advice cache file write failed ({exc})", file=sys.stderr)
         emit_event("advice_cache_stored", prompt=prompt[:80], llm=meta["llm"])
     except Exception as exc:  # noqa: BLE001
         print(f"advice cache store failed ({exc})", file=sys.stderr)
+
+
+@mcp.tool()
+def get_advice_cache(task: str = "", *, advice_id: str = "", limit: int = 3) -> dict[str, Any]:
+    """Retrieve FULL previous task-advice reports from the permanent cache.
+
+    Every get_task_advice run is stored (prompt vectorized + full report on
+    disk). Use this to reuse a past plan instead of recomputing:
+
+    - get_advice_cache(task="<similar task>") -> the most similar cached
+      reports with cosine similarity and the COMPLETE stored result
+      (advice, categories, how_to_read, combined_ranking, report,
+      past_advice) plus the LLM that produced them.
+    - get_advice_cache(advice_id="<id>") -> one exact report (ids are shown
+      in every advice's past_advice block and in list_advice_cache).
+
+    Args:
+        task: task description to match against cached prompts (vector search).
+        advice_id: exact cache id to fetch (overrides task search).
+        limit: max matches to return (default 3).
+    """
+    try:
+        matches = []
+        if advice_id:
+            entry = _advice_cache_load(advice_id)
+            if entry:
+                matches.append(entry)
+        elif (task or "").strip():
+            for hit in _advice_cache_search(task, k=max(1, min(limit, 10))):
+                entry = _advice_cache_load(hit.get("id", ""))
+                if entry:
+                    entry["similarity"] = hit.get("similarity")
+                    matches.append(entry)
+                else:
+                    matches.append(hit)
+        if not matches:
+            return {"count": 0, "matches": [],
+                    "hint": "No cached advice yet. Run get_task_advice(task) first - every run is cached automatically."}
+        return {"count": len(matches), "matches": matches}
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"advice cache read failed: {exc}", "count": 0, "matches": []}
+
+
+def _advice_cache_load(advice_id: str) -> dict[str, Any] | None:
+    """Load one full cached advice report from disk."""
+    try:
+        path = ADVICE_CACHE_DIR / f"{advice_id}.json"
+        if not path.is_file():
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return {
+            "id": data.get("id", advice_id),
+            "prompt": data.get("prompt", ""),
+            "llm": data.get("llm", ""),
+            "elapsed_s": data.get("elapsed_s", 0),
+            "cached_at": data.get("cached_at", 0),
+            "result": data.get("result") or {},
+        }
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+@mcp.tool()
+def list_advice_cache(limit: int = 10) -> dict[str, Any]:
+    """List recent cached task-advice reports (newest first, with ids you can
+    pass to get_advice_cache(advice_id=...))."""
+    try:
+        entries = []
+        if ADVICE_CACHE_DIR.is_dir():
+            for path in sorted(ADVICE_CACHE_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[: max(1, min(limit, 50))]:
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                    entries.append({
+                        "id": data.get("id", path.stem),
+                        "prompt": (data.get("prompt") or "")[:200],
+                        "llm": data.get("llm", ""),
+                        "elapsed_s": data.get("elapsed_s", 0),
+                        "cached_at": data.get("cached_at", 0),
+                    })
+                except (OSError, json.JSONDecodeError):
+                    continue
+        return {"count": len(entries), "entries": entries}
+    except Exception as exc:  # noqa: BLE001
+        return {"error": str(exc), "count": 0, "entries": []}
 
 
 def _build_plan_report(
