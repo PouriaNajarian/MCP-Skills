@@ -455,3 +455,13 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   web-research note) and a 'Live research first' step is appended - so
   agents are told to research instead of acting on irrelevant hits.
   Frontend renders the weak-coverage warning block.
+
+### Session 23 highlights
+- Tested the weak-coverage path with a concept NOT in the catalogs:
+  'simulate quantum surface-code error correction with stim and pymatching'.
+  Vector coverage confirmed weak (top skill 0.22 = irrelevant cloud-architect).
+  get_task_advice result: coverage {skills .024, workflows .032, mcpservers
+  .016, agents .031, docs .031, tools .031}, research_needed=True, weak
+  catalogs = all six, research tool discover_all(...), 'Live research first'
+  step appended, 20 report sections + how_to_read + combined_ranking intact,
+  3 past_advice matches, 60.8s elapsed. Mechanism verified end-to-end.
