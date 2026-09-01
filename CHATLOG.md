@@ -440,3 +440,18 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   now use 'agent:<name>' values (stripped on save/change) and API providers
   win selection on name collisions. Verified: save+reload keeps OpenCode Go
   + deepseek-v4-flash, 0 page errors.
+
+### Session 22 highlights
+- Added catalog entries for the two tools a user agent failed to find:
+  omniroute (diegosouzapw/OmniRoute, npm install -g omniroute, API+dashboard
+  on :20128, MCP via omniroute --mcp or /api/mcp/stream) and 9router
+  (decolua/9router, npm install -g 9router, dashboard :20128/dashboard, /v1
+  API, Docker decolua/9router) - in mcpservers + tools + sources.
+  Re-indexed both catalogs; the exact failing query now ranks
+  omniroute + 9router as top-2.
+- Systemic fix: get_task_advice now computes per-catalog coverage (top-hit
+  relevance). When catalogs are weak (<0.35 or empty), advice gets
+  research_needed=True + advice.research (discover_all call + search hints +
+  web-research note) and a 'Live research first' step is appended - so
+  agents are told to research instead of acting on irrelevant hits.
+  Frontend renders the weak-coverage warning block.

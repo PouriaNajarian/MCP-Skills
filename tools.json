@@ -1,764 +1,782 @@
 {
- "tools": [
-  {
-   "name": "pygame",
-   "description": "Free and open-source Python library for 2D game development.",
-   "category": "gamedev",
-   "license": "LGPL-2.1",
-   "url": "https://www.pygame.org",
-   "skill": "pygame-game-development",
-   "keywords": [
-    "game",
-    "python",
-    "2d"
-   ]
-  },
-  {
-   "name": "Playwright",
-   "description": "Cross-browser automation and end-to-end testing framework.",
-   "category": "testing",
-   "license": "Apache-2.0",
-   "url": "https://playwright.dev",
-   "skill": "e2e-testing",
-   "keywords": [
-    "browser",
-    "e2e",
-    "testing"
-   ]
-  },
-  {
-   "name": "Terraform",
-   "description": "Infrastructure as code tool for building and versioning cloud infrastructure.",
-   "category": "devops",
-   "license": "BSL-1.1",
-   "url": "https://www.terraform.io",
-   "skill": "terraform-iac",
-   "keywords": [
-    "iac",
-    "infrastructure",
-    "cloud"
-   ]
-  },
-  {
-   "name": "Docker",
-   "description": "Containerization platform for building, shipping and running applications.",
-   "category": "devops",
-   "license": "Apache-2.0",
-   "url": "https://www.docker.com",
-   "skill": "docker-containerization",
-   "keywords": [
-    "container",
-    "deployment"
-   ]
-  },
-  {
-   "name": "Prometheus",
-   "description": "Open-source monitoring and alerting toolkit with a powerful query language.",
-   "category": "observability",
-   "license": "Apache-2.0",
-   "url": "https://prometheus.io",
-   "skill": "eng-observability-and-instrumentation",
-   "keywords": [
-    "monitoring",
-    "metrics",
-    "alerting"
-   ]
-  },
-  {
-   "name": "Grafana",
-   "description": "Open-source analytics and interactive visualization web application.",
-   "category": "observability",
-   "license": "AGPL-3.0",
-   "url": "https://grafana.com",
-   "skill": "eng-observability-and-instrumentation",
-   "keywords": [
-    "dashboards",
-    "visualization"
-   ]
-  },
-  {
-   "name": "FFmpeg",
-   "description": "Complete cross-platform solution to record, convert and stream audio and video.",
-   "category": "media",
-   "license": "LGPL-2.1",
-   "url": "https://ffmpeg.org",
-   "skill": "ffmpeg",
-   "keywords": [
-    "video",
-    "audio",
-    "convert"
-   ]
-  },
-  {
-   "name": "Ollama",
-   "description": "Run large language models locally with a simple API.",
-   "category": "ai",
-   "license": "MIT",
-   "url": "https://ollama.com",
-   "skill": "ml-model-development",
-   "keywords": [
-    "llm",
-    "local",
-    "inference"
-   ]
-  },
-  {
-   "name": "Jupyter",
-   "description": "Web-based interactive computing notebooks for data science and ML.",
-   "category": "data",
-   "license": "BSD-3-Clause",
-   "url": "https://jupyter.org",
-   "skill": "ml-data-pipeline",
-   "keywords": [
-    "notebook",
-    "data science"
-   ]
-  },
-  {
-   "name": "dbt",
-   "description": "Data build tool - analytics engineering with SQL models and tests.",
-   "category": "data",
-   "license": "Apache-2.0",
-   "url": "https://www.getdbt.com",
-   "skill": "ml-data-pipeline",
-   "keywords": [
-    "elt",
-    "sql",
-    "analytics"
-   ]
-  },
-  {
-   "name": "SonarQube",
-   "description": "Continuous code quality and security inspection platform.",
-   "category": "quality",
-   "license": "LGPL-3.0",
-   "url": "https://www.sonarsource.com/products/sonarqube",
-   "skill": "cf-code-review",
-   "keywords": [
-    "code quality",
-    "static analysis"
-   ]
-  },
-  {
-   "name": "ZAP",
-   "description": "OWASP Zed Attack Proxy - free web app security scanner.",
-   "category": "security",
-   "license": "Apache-2.0",
-   "url": "https://www.zaproxy.org",
-   "skill": "sec-owasp-testing",
-   "keywords": [
-    "pentest",
-    "scanner",
-    "owasp"
-   ]
-  },
-  {
-   "name": "Burp Suite Community",
-   "description": "Free web application security testing tool for manual pentesting.",
-   "category": "security",
-   "license": "Free (community)",
-   "url": "https://portswigger.net/burp",
-   "skill": "sec-web-assessment",
-   "keywords": [
-    "pentest",
-    "intercept",
-    "proxy"
-   ]
-  },
-  {
-   "name": "K6",
-   "description": "Open-source load testing tool for engineering teams.",
-   "category": "testing",
-   "license": "AGPL-3.0",
-   "url": "https://k6.io",
-   "skill": "web-performance-optimization",
-   "keywords": [
-    "load testing",
-    "perf"
-   ]
-  },
-  {
-   "name": "Storybook",
-   "description": "Frontend workshop for building UI components in isolation.",
-   "category": "frontend",
-   "license": "MIT",
-   "url": "https://storybook.js.org",
-   "skill": "web-ui-component-development",
-   "keywords": [
-    "components",
-    "ui"
-   ]
-  },
-  {
-   "name": "Vitest",
-   "description": "Blazing fast unit test framework powered by Vite.",
-   "category": "testing",
-   "license": "MIT",
-   "url": "https://vitest.dev",
-   "skill": "web-testing-strategy",
-   "keywords": [
-    "unit tests",
-    "vite"
-   ]
-  },
-  {
-   "name": "eslint",
-   "description": "Static code analysis tool for identifying problematic JavaScript patterns.",
-   "category": "frontend",
-   "license": "MIT",
-   "url": "https://eslint.org",
-   "skill": "coding-standards",
-   "keywords": [
-    "lint",
-    "javascript"
-   ]
-  },
-  {
-   "name": "Prettier",
-   "description": "Opinionated code formatter supporting many languages.",
-   "category": "frontend",
-   "license": "MIT",
-   "url": "https://prettier.io",
-   "skill": "coding-standards",
-   "keywords": [
-    "format",
-    "style"
-   ]
-  },
-  {
-   "name": "Redis",
-   "description": "In-memory data structure store used as cache, queue and database.",
-   "category": "databases",
-   "license": "RSALv2/SSPLv1",
-   "url": "https://redis.io",
-   "skill": "redis-caching",
-   "keywords": [
-    "cache",
-    "queue",
-    "nosql"
-   ]
-  },
-  {
-   "name": "MinIO",
-   "description": "High-performance, S3-compatible object storage - free and open source.",
-   "category": "storage",
-   "license": "AGPL-3.0",
-   "url": "https://min.io",
-   "skill": "docker-containerization",
-   "keywords": [
-    "s3",
-    "object storage"
-   ]
-  },
-  {
-   "name": "GitLab CI",
-   "description": "Built-in continuous integration and delivery for GitLab projects.",
-   "category": "devops",
-   "license": "MIT (core)",
-   "url": "https://docs.gitlab.com/ee/ci",
-   "skill": "eng-ci-cd-and-automation",
-   "keywords": [
-    "ci",
-    "cd",
-    "pipelines"
-   ]
-  },
-  {
-   "name": "Airflow",
-   "description": "Open-source workflow management platform for data pipelines.",
-   "category": "data",
-   "license": "Apache-2.0",
-   "url": "https://airflow.apache.org",
-   "skill": "cron-scheduler",
-   "keywords": [
-    "pipelines",
-    "scheduler"
-   ]
-  },
-  {
-   "name": "Excalidraw",
-   "description": "Virtual whiteboard for sketching hand-drawn style diagrams.",
-   "category": "diagrams",
-   "license": "MIT",
-   "url": "https://excalidraw.com",
-   "skill": "diagram-excalidraw",
-   "keywords": [
-    "whiteboard",
-    "sketch"
-   ]
-  },
-  {
-   "name": "Mermaid Live Editor",
-   "description": "Online editor to create and preview Mermaid diagrams.",
-   "category": "diagrams",
-   "license": "MIT",
-   "url": "https://mermaid.live",
-   "skill": "diagram-mermaid",
-   "keywords": [
-    "mermaid",
-    "flowchart"
-   ]
-  },
-  {
-   "name": "Draw.io",
-   "description": "Free diagramming application for flowcharts, UML and network diagrams.",
-   "category": "diagrams",
-   "license": "Apache-2.0",
-   "url": "https://www.drawio.com",
-   "skill": "diagram-architecture",
-   "keywords": [
-    "uml",
-    "flowchart"
-   ]
-  },
-  {
-   "name": "pytest",
-   "description": "Mature full-featured Python testing framework.",
-   "category": "testing",
-   "license": "MIT",
-   "url": "https://pytest.org",
-   "skill": "eng-test-driven-development",
-   "keywords": [
-    "python",
-    "unit tests"
-   ]
-  },
-  {
-   "name": "Jest",
-   "description": "Delightful JavaScript testing framework with zero config.",
-   "category": "testing",
-   "license": "MIT",
-   "url": "https://jestjs.io",
-   "skill": "web-testing-strategy",
-   "keywords": [
-    "javascript",
-    "unit tests"
-   ]
-  },
-  {
-   "name": "Cypress",
-   "description": "Fast, easy and reliable browser-based E2E testing.",
-   "category": "testing",
-   "license": "MIT",
-   "url": "https://www.cypress.io",
-   "skill": "e2e-testing",
-   "keywords": [
-    "e2e",
-    "browser",
-    "cypress"
-   ]
-  },
-  {
-   "name": "Selenium",
-   "description": "Automates browsers for web testing across many languages.",
-   "category": "testing",
-   "license": "Apache-2.0",
-   "url": "https://www.selenium.dev",
-   "skill": "e2e-testing",
-   "keywords": [
-    "browser",
-    "automation"
-   ]
-  },
-  {
-   "name": "Postman",
-   "description": "API platform for building, testing and documenting APIs.",
-   "category": "testing",
-   "license": "Free (commercial)",
-   "url": "https://www.postman.com",
-   "skill": "api-design",
-   "keywords": [
-    "api",
-    "testing",
-    "collections"
-   ]
-  },
-  {
-   "name": "Ansible",
-   "description": "IT automation: configuration management and provisioning.",
-   "category": "devops",
-   "license": "GPL-3.0",
-   "url": "https://www.ansible.com",
-   "skill": "terraform-iac",
-   "keywords": [
-    "provisioning",
-    "config management"
-   ]
-  },
-  {
-   "name": "Helm",
-   "description": "Kubernetes package manager for deploying charts.",
-   "category": "devops",
-   "license": "Apache-2.0",
-   "url": "https://helm.sh",
-   "skill": "google-gke-basics",
-   "keywords": [
-    "kubernetes",
-    "charts",
-    "deploy"
-   ]
-  },
-  {
-   "name": "K9s",
-   "description": "Terminal UI for managing Kubernetes clusters.",
-   "category": "devops",
-   "license": "Apache-2.0",
-   "url": "https://k9scli.io",
-   "skill": "ms-azure-kubernetes",
-   "keywords": [
-    "kubernetes",
-    "tui"
-   ]
-  },
-  {
-   "name": "ArgoCD",
-   "description": "Declarative GitOps continuous delivery for Kubernetes.",
-   "category": "devops",
-   "license": "Apache-2.0",
-   "url": "https://argoproj.github.io/cd",
-   "skill": "google-gke-app-onboarding",
-   "keywords": [
-    "gitops",
-    "cd",
-    "kubernetes"
-   ]
-  },
-  {
-   "name": "Loki",
-   "description": "Horizontally-scalable log aggregation from Grafana Labs.",
-   "category": "observability",
-   "license": "AGPL-3.0",
-   "url": "https://grafana.com/oss/loki",
-   "skill": "eng-observability-and-instrumentation",
-   "keywords": [
-    "logs",
-    "aggregation"
-   ]
-  },
-  {
-   "name": "Jaeger",
-   "description": "Open-source end-to-end distributed tracing.",
-   "category": "observability",
-   "license": "Apache-2.0",
-   "url": "https://www.jaegertracing.io",
-   "skill": "eng-observability-and-instrumentation",
-   "keywords": [
-    "tracing",
-    "distributed"
-   ]
-  },
-  {
-   "name": "DuckDB",
-   "description": "In-process analytical SQL database for data analysis.",
-   "category": "data",
-   "license": "MIT",
-   "url": "https://duckdb.org",
-   "skill": "sql-schema-design",
-   "keywords": [
-    "analytics",
-    "sql",
-    "embedded"
-   ]
-  },
-  {
-   "name": "ClickHouse",
-   "description": "Fast open-source column-oriented database for analytics.",
-   "category": "data",
-   "license": "Apache-2.0",
-   "url": "https://clickhouse.com",
-   "skill": "google-bigquery-basics",
-   "keywords": [
-    "analytics",
-    "columnar",
-    "sql"
-   ]
-  },
-  {
-   "name": "Kafka",
-   "description": "Distributed event streaming platform.",
-   "category": "data",
-   "license": "Apache-2.0",
-   "url": "https://kafka.apache.org",
-   "skill": "ms-azure-eventhub-py",
-   "keywords": [
-    "streaming",
-    "events",
-    "queue"
-   ]
-  },
-  {
-   "name": "RabbitMQ",
-   "description": "Open-source message broker supporting multiple protocols.",
-   "category": "data",
-   "license": "MPL-2.0",
-   "url": "https://www.rabbitmq.com",
-   "skill": "redis-caching",
-   "keywords": [
-    "message broker",
-    "queue"
-   ]
-  },
-  {
-   "name": "MLflow",
-   "description": "Open platform for the machine learning lifecycle.",
-   "category": "ai",
-   "license": "Apache-2.0",
-   "url": "https://mlflow.org",
-   "skill": "ml-model-monitoring",
-   "keywords": [
-    "ml",
-    "experiments",
-    "registry"
-   ]
-  },
-  {
-   "name": "DVC",
-   "description": "Data version control for ML projects.",
-   "category": "ai",
-   "license": "Apache-2.0",
-   "url": "https://dvc.org",
-   "skill": "ml-data-pipeline",
-   "keywords": [
-    "data versioning",
-    "ml"
-   ]
-  },
-  {
-   "name": "PyTorch",
-   "description": "Open-source ML framework with GPU acceleration.",
-   "category": "ai",
-   "license": "BSD-3-Clause",
-   "url": "https://pytorch.org",
-   "skill": "ml-model-development",
-   "keywords": [
-    "deep learning",
-    "tensors"
-   ]
-  },
-  {
-   "name": "NumPy",
-   "description": "Fundamental package for scientific computing in Python.",
-   "category": "data",
-   "license": "BSD-3-Clause",
-   "url": "https://numpy.org",
-   "skill": "ml-model-development",
-   "keywords": [
-    "arrays",
-    "numerical"
-   ]
-  },
-  {
-   "name": "Pandas",
-   "description": "Data analysis and manipulation toolkit for Python.",
-   "category": "data",
-   "license": "BSD-3-Clause",
-   "url": "https://pandas.pydata.org",
-   "skill": "ml-data-pipeline",
-   "keywords": [
-    "dataframes",
-    "analysis"
-   ]
-  },
-  {
-   "name": "scikit-learn",
-   "description": "Simple ML library for classic machine learning.",
-   "category": "ai",
-   "license": "BSD-3-Clause",
-   "url": "https://scikit-learn.org",
-   "skill": "ml-model-development",
-   "keywords": [
-    "ml",
-    "classification",
-    "regression"
-   ]
-  },
-  {
-   "name": "LangChain",
-   "description": "Framework for developing LLM applications.",
-   "category": "ai",
-   "license": "MIT",
-   "url": "https://www.langchain.com",
-   "skill": "ml-fine-tuning",
-   "keywords": [
-    "llm",
-    "rag",
-    "agents"
-   ]
-  },
-  {
-   "name": "Neovim",
-   "description": "Hyperextensible Vim-based text editor.",
-   "category": "frontend",
-   "license": "Apache-2.0",
-   "url": "https://neovim.io",
-   "skill": "coding-standards",
-   "keywords": [
-    "editor",
-    "vim"
-   ]
-  },
-  {
-   "name": "ripgrep",
-   "description": "Line-oriented search tool that recursively searches directories.",
-   "category": "frontend",
-   "license": "MIT",
-   "url": "https://github.com/BurntSushi/ripgrep",
-   "skill": "diagnosing-bugs",
-   "keywords": [
-    "search",
-    "regex",
-    "grep"
-   ]
-  },
-  {
-   "name": "jq",
-   "description": "Lightweight command-line JSON processor.",
-   "category": "devops",
-   "license": "MIT",
-   "url": "https://jqlang.github.io/jq",
-   "skill": "backend-patterns",
-   "keywords": [
-    "json",
-    "cli"
-   ]
-  },
-  {
-   "name": "httpie",
-   "description": "User-friendly command-line HTTP client.",
-   "category": "testing",
-   "license": "BSD-3-Clause",
-   "url": "https://httpie.io",
-   "skill": "api-design",
-   "keywords": [
-    "http",
-    "cli",
-    "rest"
-   ]
-  },
-  {
-   "name": "ImageMagick",
-   "description": "Create, edit, compose and convert digital images.",
-   "category": "media",
-   "license": "Apache-2.0",
-   "url": "https://imagemagick.org",
-   "skill": "ffmpeg",
-   "keywords": [
-    "images",
-    "convert"
-   ]
-  },
-  {
-   "name": "GIMP",
-   "description": "GNU Image Manipulation Program - free raster editor.",
-   "category": "design",
-   "license": "GPL-3.0",
-   "url": "https://www.gimp.org",
-   "skill": "claude-canvas-design",
-   "keywords": [
-    "image editor",
-    "raster"
-   ]
-  },
-  {
-   "name": "Blender",
-   "description": "Free and open-source 3D creation suite.",
-   "category": "design",
-   "license": "GPL-2.0",
-   "url": "https://www.blender.org",
-   "skill": "ai-video-gen",
-   "keywords": [
-    "3d",
-    "modeling",
-    "animation"
-   ]
-  },
-  {
-   "name": "Audacity",
-   "description": "Free, open-source cross-platform audio editor.",
-   "category": "media",
-   "license": "GPL-3.0",
-   "url": "https://www.audacityteam.org",
-   "skill": "elevenlabs",
-   "keywords": [
-    "audio",
-    "editor"
-   ]
-  },
-  {
-   "name": "OBS Studio",
-   "description": "Free and open-source software for recording and streaming.",
-   "category": "media",
-   "license": "GPL-2.0",
-   "url": "https://obsproject.com",
-   "skill": "ffmpeg",
-   "keywords": [
-    "streaming",
-    "recording"
-   ]
-  },
-  {
-   "name": "HandBrake",
-   "description": "Open-source video transcoder.",
-   "category": "media",
-   "license": "GPL-2.0",
-   "url": "https://handbrake.fr",
-   "skill": "ffmpeg",
-   "keywords": [
-    "video",
-    "transcode"
-   ]
-  },
-  {
-   "name": "kubectl",
-   "description": "Kubernetes command-line tool for cluster operations.",
-   "category": "devops",
-   "license": "Apache-2.0",
-   "url": "https://kubernetes.io/docs/reference/kubectl",
-   "skill": "ms-azure-kubernetes",
-   "keywords": [
-    "kubernetes",
-    "cli",
-    "k8s"
-   ]
-  },
-  {
-   "name": "Mermaid Live",
-   "description": "Online editor for Mermaid diagram definitions.",
-   "category": "diagrams",
-   "license": "MIT",
-   "url": "https://mermaid.live",
-   "skill": "diagram-mermaid",
-   "keywords": [
-    "mermaid",
-    "diagrams",
-    "flowchart"
-   ]
-  },
-  {
-   "name": "TensorFlow",
-   "description": "Open-source machine learning framework by Google.",
-   "category": "ai",
-   "license": "Apache-2.0",
-   "url": "https://www.tensorflow.org",
-   "skill": "ml-model-development",
-   "keywords": [
-    "ml",
-    "deep learning",
-    "tensorflow"
-   ]
-  },
-  {
-   "name": "LlamaIndex",
-   "description": "Data framework for RAG and LLM applications.",
-   "category": "ai",
-   "license": "MIT",
-   "url": "https://www.llamaindex.ai",
-   "skill": "ml-fine-tuning",
-   "keywords": [
-    "rag",
-    "llm",
-    "data framework"
-   ]
-  }
- ]
+  "tools": [
+    {
+      "name": "pygame",
+      "description": "Free and open-source Python library for 2D game development.",
+      "category": "gamedev",
+      "license": "LGPL-2.1",
+      "url": "https://www.pygame.org",
+      "skill": "pygame-game-development",
+      "keywords": [
+        "game",
+        "python",
+        "2d"
+      ]
+    },
+    {
+      "name": "Playwright",
+      "description": "Cross-browser automation and end-to-end testing framework.",
+      "category": "testing",
+      "license": "Apache-2.0",
+      "url": "https://playwright.dev",
+      "skill": "e2e-testing",
+      "keywords": [
+        "browser",
+        "e2e",
+        "testing"
+      ]
+    },
+    {
+      "name": "Terraform",
+      "description": "Infrastructure as code tool for building and versioning cloud infrastructure.",
+      "category": "devops",
+      "license": "BSL-1.1",
+      "url": "https://www.terraform.io",
+      "skill": "terraform-iac",
+      "keywords": [
+        "iac",
+        "infrastructure",
+        "cloud"
+      ]
+    },
+    {
+      "name": "Docker",
+      "description": "Containerization platform for building, shipping and running applications.",
+      "category": "devops",
+      "license": "Apache-2.0",
+      "url": "https://www.docker.com",
+      "skill": "docker-containerization",
+      "keywords": [
+        "container",
+        "deployment"
+      ]
+    },
+    {
+      "name": "Prometheus",
+      "description": "Open-source monitoring and alerting toolkit with a powerful query language.",
+      "category": "observability",
+      "license": "Apache-2.0",
+      "url": "https://prometheus.io",
+      "skill": "eng-observability-and-instrumentation",
+      "keywords": [
+        "monitoring",
+        "metrics",
+        "alerting"
+      ]
+    },
+    {
+      "name": "Grafana",
+      "description": "Open-source analytics and interactive visualization web application.",
+      "category": "observability",
+      "license": "AGPL-3.0",
+      "url": "https://grafana.com",
+      "skill": "eng-observability-and-instrumentation",
+      "keywords": [
+        "dashboards",
+        "visualization"
+      ]
+    },
+    {
+      "name": "FFmpeg",
+      "description": "Complete cross-platform solution to record, convert and stream audio and video.",
+      "category": "media",
+      "license": "LGPL-2.1",
+      "url": "https://ffmpeg.org",
+      "skill": "ffmpeg",
+      "keywords": [
+        "video",
+        "audio",
+        "convert"
+      ]
+    },
+    {
+      "name": "Ollama",
+      "description": "Run large language models locally with a simple API.",
+      "category": "ai",
+      "license": "MIT",
+      "url": "https://ollama.com",
+      "skill": "ml-model-development",
+      "keywords": [
+        "llm",
+        "local",
+        "inference"
+      ]
+    },
+    {
+      "name": "Jupyter",
+      "description": "Web-based interactive computing notebooks for data science and ML.",
+      "category": "data",
+      "license": "BSD-3-Clause",
+      "url": "https://jupyter.org",
+      "skill": "ml-data-pipeline",
+      "keywords": [
+        "notebook",
+        "data science"
+      ]
+    },
+    {
+      "name": "dbt",
+      "description": "Data build tool - analytics engineering with SQL models and tests.",
+      "category": "data",
+      "license": "Apache-2.0",
+      "url": "https://www.getdbt.com",
+      "skill": "ml-data-pipeline",
+      "keywords": [
+        "elt",
+        "sql",
+        "analytics"
+      ]
+    },
+    {
+      "name": "SonarQube",
+      "description": "Continuous code quality and security inspection platform.",
+      "category": "quality",
+      "license": "LGPL-3.0",
+      "url": "https://www.sonarsource.com/products/sonarqube",
+      "skill": "cf-code-review",
+      "keywords": [
+        "code quality",
+        "static analysis"
+      ]
+    },
+    {
+      "name": "ZAP",
+      "description": "OWASP Zed Attack Proxy - free web app security scanner.",
+      "category": "security",
+      "license": "Apache-2.0",
+      "url": "https://www.zaproxy.org",
+      "skill": "sec-owasp-testing",
+      "keywords": [
+        "pentest",
+        "scanner",
+        "owasp"
+      ]
+    },
+    {
+      "name": "Burp Suite Community",
+      "description": "Free web application security testing tool for manual pentesting.",
+      "category": "security",
+      "license": "Free (community)",
+      "url": "https://portswigger.net/burp",
+      "skill": "sec-web-assessment",
+      "keywords": [
+        "pentest",
+        "intercept",
+        "proxy"
+      ]
+    },
+    {
+      "name": "K6",
+      "description": "Open-source load testing tool for engineering teams.",
+      "category": "testing",
+      "license": "AGPL-3.0",
+      "url": "https://k6.io",
+      "skill": "web-performance-optimization",
+      "keywords": [
+        "load testing",
+        "perf"
+      ]
+    },
+    {
+      "name": "Storybook",
+      "description": "Frontend workshop for building UI components in isolation.",
+      "category": "frontend",
+      "license": "MIT",
+      "url": "https://storybook.js.org",
+      "skill": "web-ui-component-development",
+      "keywords": [
+        "components",
+        "ui"
+      ]
+    },
+    {
+      "name": "Vitest",
+      "description": "Blazing fast unit test framework powered by Vite.",
+      "category": "testing",
+      "license": "MIT",
+      "url": "https://vitest.dev",
+      "skill": "web-testing-strategy",
+      "keywords": [
+        "unit tests",
+        "vite"
+      ]
+    },
+    {
+      "name": "eslint",
+      "description": "Static code analysis tool for identifying problematic JavaScript patterns.",
+      "category": "frontend",
+      "license": "MIT",
+      "url": "https://eslint.org",
+      "skill": "coding-standards",
+      "keywords": [
+        "lint",
+        "javascript"
+      ]
+    },
+    {
+      "name": "Prettier",
+      "description": "Opinionated code formatter supporting many languages.",
+      "category": "frontend",
+      "license": "MIT",
+      "url": "https://prettier.io",
+      "skill": "coding-standards",
+      "keywords": [
+        "format",
+        "style"
+      ]
+    },
+    {
+      "name": "Redis",
+      "description": "In-memory data structure store used as cache, queue and database.",
+      "category": "databases",
+      "license": "RSALv2/SSPLv1",
+      "url": "https://redis.io",
+      "skill": "redis-caching",
+      "keywords": [
+        "cache",
+        "queue",
+        "nosql"
+      ]
+    },
+    {
+      "name": "MinIO",
+      "description": "High-performance, S3-compatible object storage - free and open source.",
+      "category": "storage",
+      "license": "AGPL-3.0",
+      "url": "https://min.io",
+      "skill": "docker-containerization",
+      "keywords": [
+        "s3",
+        "object storage"
+      ]
+    },
+    {
+      "name": "GitLab CI",
+      "description": "Built-in continuous integration and delivery for GitLab projects.",
+      "category": "devops",
+      "license": "MIT (core)",
+      "url": "https://docs.gitlab.com/ee/ci",
+      "skill": "eng-ci-cd-and-automation",
+      "keywords": [
+        "ci",
+        "cd",
+        "pipelines"
+      ]
+    },
+    {
+      "name": "Airflow",
+      "description": "Open-source workflow management platform for data pipelines.",
+      "category": "data",
+      "license": "Apache-2.0",
+      "url": "https://airflow.apache.org",
+      "skill": "cron-scheduler",
+      "keywords": [
+        "pipelines",
+        "scheduler"
+      ]
+    },
+    {
+      "name": "Excalidraw",
+      "description": "Virtual whiteboard for sketching hand-drawn style diagrams.",
+      "category": "diagrams",
+      "license": "MIT",
+      "url": "https://excalidraw.com",
+      "skill": "diagram-excalidraw",
+      "keywords": [
+        "whiteboard",
+        "sketch"
+      ]
+    },
+    {
+      "name": "Mermaid Live Editor",
+      "description": "Online editor to create and preview Mermaid diagrams.",
+      "category": "diagrams",
+      "license": "MIT",
+      "url": "https://mermaid.live",
+      "skill": "diagram-mermaid",
+      "keywords": [
+        "mermaid",
+        "flowchart"
+      ]
+    },
+    {
+      "name": "Draw.io",
+      "description": "Free diagramming application for flowcharts, UML and network diagrams.",
+      "category": "diagrams",
+      "license": "Apache-2.0",
+      "url": "https://www.drawio.com",
+      "skill": "diagram-architecture",
+      "keywords": [
+        "uml",
+        "flowchart"
+      ]
+    },
+    {
+      "name": "pytest",
+      "description": "Mature full-featured Python testing framework.",
+      "category": "testing",
+      "license": "MIT",
+      "url": "https://pytest.org",
+      "skill": "eng-test-driven-development",
+      "keywords": [
+        "python",
+        "unit tests"
+      ]
+    },
+    {
+      "name": "Jest",
+      "description": "Delightful JavaScript testing framework with zero config.",
+      "category": "testing",
+      "license": "MIT",
+      "url": "https://jestjs.io",
+      "skill": "web-testing-strategy",
+      "keywords": [
+        "javascript",
+        "unit tests"
+      ]
+    },
+    {
+      "name": "Cypress",
+      "description": "Fast, easy and reliable browser-based E2E testing.",
+      "category": "testing",
+      "license": "MIT",
+      "url": "https://www.cypress.io",
+      "skill": "e2e-testing",
+      "keywords": [
+        "e2e",
+        "browser",
+        "cypress"
+      ]
+    },
+    {
+      "name": "Selenium",
+      "description": "Automates browsers for web testing across many languages.",
+      "category": "testing",
+      "license": "Apache-2.0",
+      "url": "https://www.selenium.dev",
+      "skill": "e2e-testing",
+      "keywords": [
+        "browser",
+        "automation"
+      ]
+    },
+    {
+      "name": "Postman",
+      "description": "API platform for building, testing and documenting APIs.",
+      "category": "testing",
+      "license": "Free (commercial)",
+      "url": "https://www.postman.com",
+      "skill": "api-design",
+      "keywords": [
+        "api",
+        "testing",
+        "collections"
+      ]
+    },
+    {
+      "name": "Ansible",
+      "description": "IT automation: configuration management and provisioning.",
+      "category": "devops",
+      "license": "GPL-3.0",
+      "url": "https://www.ansible.com",
+      "skill": "terraform-iac",
+      "keywords": [
+        "provisioning",
+        "config management"
+      ]
+    },
+    {
+      "name": "Helm",
+      "description": "Kubernetes package manager for deploying charts.",
+      "category": "devops",
+      "license": "Apache-2.0",
+      "url": "https://helm.sh",
+      "skill": "google-gke-basics",
+      "keywords": [
+        "kubernetes",
+        "charts",
+        "deploy"
+      ]
+    },
+    {
+      "name": "K9s",
+      "description": "Terminal UI for managing Kubernetes clusters.",
+      "category": "devops",
+      "license": "Apache-2.0",
+      "url": "https://k9scli.io",
+      "skill": "ms-azure-kubernetes",
+      "keywords": [
+        "kubernetes",
+        "tui"
+      ]
+    },
+    {
+      "name": "ArgoCD",
+      "description": "Declarative GitOps continuous delivery for Kubernetes.",
+      "category": "devops",
+      "license": "Apache-2.0",
+      "url": "https://argoproj.github.io/cd",
+      "skill": "google-gke-app-onboarding",
+      "keywords": [
+        "gitops",
+        "cd",
+        "kubernetes"
+      ]
+    },
+    {
+      "name": "Loki",
+      "description": "Horizontally-scalable log aggregation from Grafana Labs.",
+      "category": "observability",
+      "license": "AGPL-3.0",
+      "url": "https://grafana.com/oss/loki",
+      "skill": "eng-observability-and-instrumentation",
+      "keywords": [
+        "logs",
+        "aggregation"
+      ]
+    },
+    {
+      "name": "Jaeger",
+      "description": "Open-source end-to-end distributed tracing.",
+      "category": "observability",
+      "license": "Apache-2.0",
+      "url": "https://www.jaegertracing.io",
+      "skill": "eng-observability-and-instrumentation",
+      "keywords": [
+        "tracing",
+        "distributed"
+      ]
+    },
+    {
+      "name": "DuckDB",
+      "description": "In-process analytical SQL database for data analysis.",
+      "category": "data",
+      "license": "MIT",
+      "url": "https://duckdb.org",
+      "skill": "sql-schema-design",
+      "keywords": [
+        "analytics",
+        "sql",
+        "embedded"
+      ]
+    },
+    {
+      "name": "ClickHouse",
+      "description": "Fast open-source column-oriented database for analytics.",
+      "category": "data",
+      "license": "Apache-2.0",
+      "url": "https://clickhouse.com",
+      "skill": "google-bigquery-basics",
+      "keywords": [
+        "analytics",
+        "columnar",
+        "sql"
+      ]
+    },
+    {
+      "name": "Kafka",
+      "description": "Distributed event streaming platform.",
+      "category": "data",
+      "license": "Apache-2.0",
+      "url": "https://kafka.apache.org",
+      "skill": "ms-azure-eventhub-py",
+      "keywords": [
+        "streaming",
+        "events",
+        "queue"
+      ]
+    },
+    {
+      "name": "RabbitMQ",
+      "description": "Open-source message broker supporting multiple protocols.",
+      "category": "data",
+      "license": "MPL-2.0",
+      "url": "https://www.rabbitmq.com",
+      "skill": "redis-caching",
+      "keywords": [
+        "message broker",
+        "queue"
+      ]
+    },
+    {
+      "name": "MLflow",
+      "description": "Open platform for the machine learning lifecycle.",
+      "category": "ai",
+      "license": "Apache-2.0",
+      "url": "https://mlflow.org",
+      "skill": "ml-model-monitoring",
+      "keywords": [
+        "ml",
+        "experiments",
+        "registry"
+      ]
+    },
+    {
+      "name": "DVC",
+      "description": "Data version control for ML projects.",
+      "category": "ai",
+      "license": "Apache-2.0",
+      "url": "https://dvc.org",
+      "skill": "ml-data-pipeline",
+      "keywords": [
+        "data versioning",
+        "ml"
+      ]
+    },
+    {
+      "name": "PyTorch",
+      "description": "Open-source ML framework with GPU acceleration.",
+      "category": "ai",
+      "license": "BSD-3-Clause",
+      "url": "https://pytorch.org",
+      "skill": "ml-model-development",
+      "keywords": [
+        "deep learning",
+        "tensors"
+      ]
+    },
+    {
+      "name": "NumPy",
+      "description": "Fundamental package for scientific computing in Python.",
+      "category": "data",
+      "license": "BSD-3-Clause",
+      "url": "https://numpy.org",
+      "skill": "ml-model-development",
+      "keywords": [
+        "arrays",
+        "numerical"
+      ]
+    },
+    {
+      "name": "Pandas",
+      "description": "Data analysis and manipulation toolkit for Python.",
+      "category": "data",
+      "license": "BSD-3-Clause",
+      "url": "https://pandas.pydata.org",
+      "skill": "ml-data-pipeline",
+      "keywords": [
+        "dataframes",
+        "analysis"
+      ]
+    },
+    {
+      "name": "scikit-learn",
+      "description": "Simple ML library for classic machine learning.",
+      "category": "ai",
+      "license": "BSD-3-Clause",
+      "url": "https://scikit-learn.org",
+      "skill": "ml-model-development",
+      "keywords": [
+        "ml",
+        "classification",
+        "regression"
+      ]
+    },
+    {
+      "name": "LangChain",
+      "description": "Framework for developing LLM applications.",
+      "category": "ai",
+      "license": "MIT",
+      "url": "https://www.langchain.com",
+      "skill": "ml-fine-tuning",
+      "keywords": [
+        "llm",
+        "rag",
+        "agents"
+      ]
+    },
+    {
+      "name": "Neovim",
+      "description": "Hyperextensible Vim-based text editor.",
+      "category": "frontend",
+      "license": "Apache-2.0",
+      "url": "https://neovim.io",
+      "skill": "coding-standards",
+      "keywords": [
+        "editor",
+        "vim"
+      ]
+    },
+    {
+      "name": "ripgrep",
+      "description": "Line-oriented search tool that recursively searches directories.",
+      "category": "frontend",
+      "license": "MIT",
+      "url": "https://github.com/BurntSushi/ripgrep",
+      "skill": "diagnosing-bugs",
+      "keywords": [
+        "search",
+        "regex",
+        "grep"
+      ]
+    },
+    {
+      "name": "jq",
+      "description": "Lightweight command-line JSON processor.",
+      "category": "devops",
+      "license": "MIT",
+      "url": "https://jqlang.github.io/jq",
+      "skill": "backend-patterns",
+      "keywords": [
+        "json",
+        "cli"
+      ]
+    },
+    {
+      "name": "httpie",
+      "description": "User-friendly command-line HTTP client.",
+      "category": "testing",
+      "license": "BSD-3-Clause",
+      "url": "https://httpie.io",
+      "skill": "api-design",
+      "keywords": [
+        "http",
+        "cli",
+        "rest"
+      ]
+    },
+    {
+      "name": "ImageMagick",
+      "description": "Create, edit, compose and convert digital images.",
+      "category": "media",
+      "license": "Apache-2.0",
+      "url": "https://imagemagick.org",
+      "skill": "ffmpeg",
+      "keywords": [
+        "images",
+        "convert"
+      ]
+    },
+    {
+      "name": "GIMP",
+      "description": "GNU Image Manipulation Program - free raster editor.",
+      "category": "design",
+      "license": "GPL-3.0",
+      "url": "https://www.gimp.org",
+      "skill": "claude-canvas-design",
+      "keywords": [
+        "image editor",
+        "raster"
+      ]
+    },
+    {
+      "name": "Blender",
+      "description": "Free and open-source 3D creation suite.",
+      "category": "design",
+      "license": "GPL-2.0",
+      "url": "https://www.blender.org",
+      "skill": "ai-video-gen",
+      "keywords": [
+        "3d",
+        "modeling",
+        "animation"
+      ]
+    },
+    {
+      "name": "Audacity",
+      "description": "Free, open-source cross-platform audio editor.",
+      "category": "media",
+      "license": "GPL-3.0",
+      "url": "https://www.audacityteam.org",
+      "skill": "elevenlabs",
+      "keywords": [
+        "audio",
+        "editor"
+      ]
+    },
+    {
+      "name": "OBS Studio",
+      "description": "Free and open-source software for recording and streaming.",
+      "category": "media",
+      "license": "GPL-2.0",
+      "url": "https://obsproject.com",
+      "skill": "ffmpeg",
+      "keywords": [
+        "streaming",
+        "recording"
+      ]
+    },
+    {
+      "name": "HandBrake",
+      "description": "Open-source video transcoder.",
+      "category": "media",
+      "license": "GPL-2.0",
+      "url": "https://handbrake.fr",
+      "skill": "ffmpeg",
+      "keywords": [
+        "video",
+        "transcode"
+      ]
+    },
+    {
+      "name": "kubectl",
+      "description": "Kubernetes command-line tool for cluster operations.",
+      "category": "devops",
+      "license": "Apache-2.0",
+      "url": "https://kubernetes.io/docs/reference/kubectl",
+      "skill": "ms-azure-kubernetes",
+      "keywords": [
+        "kubernetes",
+        "cli",
+        "k8s"
+      ]
+    },
+    {
+      "name": "Mermaid Live",
+      "description": "Online editor for Mermaid diagram definitions.",
+      "category": "diagrams",
+      "license": "MIT",
+      "url": "https://mermaid.live",
+      "skill": "diagram-mermaid",
+      "keywords": [
+        "mermaid",
+        "diagrams",
+        "flowchart"
+      ]
+    },
+    {
+      "name": "TensorFlow",
+      "description": "Open-source machine learning framework by Google.",
+      "category": "ai",
+      "license": "Apache-2.0",
+      "url": "https://www.tensorflow.org",
+      "skill": "ml-model-development",
+      "keywords": [
+        "ml",
+        "deep learning",
+        "tensorflow"
+      ]
+    },
+    {
+      "name": "LlamaIndex",
+      "description": "Data framework for RAG and LLM applications.",
+      "category": "ai",
+      "license": "MIT",
+      "url": "https://www.llamaindex.ai",
+      "skill": "ml-fine-tuning",
+      "keywords": [
+        "rag",
+        "llm",
+        "data framework"
+      ]
+    },
+    {
+      "name": "omniroute",
+      "category": "llm-gateway",
+      "license": "MIT",
+      "description": "Free AI gateway/router: one OpenAI-compatible endpoint over 352 providers + 1200 models with auto-fallback; CLI, Docker, Electron, MCP server.",
+      "source_url": "https://github.com/diegosouzapw/OmniRoute",
+      "install": "npm install -g omniroute",
+      "related_skill": ""
+    },
+    {
+      "name": "9router",
+      "category": "llm-gateway",
+      "license": "MIT",
+      "description": "Free AI router & token saver: 40+ providers, 3-tier auto-fallback, RTK compression; npm/Docker, OpenAI-compatible /v1 API + dashboard.",
+      "source_url": "https://github.com/decolua/9router",
+      "install": "npm install -g 9router",
+      "related_skill": ""
+    }
+  ]
 }

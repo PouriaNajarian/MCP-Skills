@@ -5185,6 +5185,26 @@
       "enabled": true,
       "last_checked": null,
       "skills_found": 0
+    },
+    {
+      "name": "diegosouzapw/OmniRoute",
+      "url": "https://github.com/diegosouzapw/OmniRoute",
+      "type": "github",
+      "purpose": "tools",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
+    },
+    {
+      "name": "decolua/9router",
+      "url": "https://github.com/decolua/9router",
+      "type": "github",
+      "purpose": "tools",
+      "enabled": true,
+      "last_checked": null,
+      "skills_found": 0,
+      "last_offset": 0
     }
   ]
 }

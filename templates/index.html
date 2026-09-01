@@ -1440,6 +1440,12 @@ function renderAdvice(container, r) {
       <div style="margin-top:5px;color:var(--muted);font-size:11px">agents can fetch the FULL cached reports with <code>get_advice_cache(task)</code> / <code>get_advice_cache(advice_id)</code> / <code>list_advice_cache()</code></div></div>`;
   }
   if (adv.summary) html += `<div style="margin-top:8px;padding:10px;border:1px solid rgba(110,231,183,.35);border-radius:8px;background:rgba(110,231,183,.06)"><b style="color:var(--accent2)">Advice:</b> ${esc(adv.summary)}</div>`;
+  if (adv.research_needed && adv.research) {
+    html += `<div style="margin-top:6px;padding:8px 10px;border:1px solid rgba(248,113,113,.4);border-radius:8px;background:rgba(248,113,113,.06);font-size:12px">
+      <b style="color:var(--warn)">⚠ weak catalog coverage (${esc((adv.research.weak_catalogs || []).join(", "))})</b> — the ranked hits may be irrelevant.
+      Run <code>${esc(adv.research.tool || "")}</code> and web-search official repos first, then re-run the advice.
+    </div>`;
+  }
   if (adv.how_to_read && Object.values(adv.how_to_read).some(v => v && v.length)) {
     const hints = Object.entries(adv.how_to_read).filter(([, v]) => v && v.length)
       .map(([k, v]) => `${k}: <code>${esc(v.join("</code>, <code>"))}</code>`).join("<br>");

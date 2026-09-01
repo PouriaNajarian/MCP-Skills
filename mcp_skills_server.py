@@ -3733,6 +3733,42 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
         "features": "get_features_combined(task)",
     }
     advice["report"] = _build_plan_report(requirement, categories, advice)
+    # coverage signal: when catalogs return weak/irrelevant hits, tell the
+    # agent to run live research FIRST instead of acting on bad matches
+    coverage: dict[str, float] = {}
+    weak: list[str] = []
+    for kind in ("skills", "workflows", "mcpservers", "agents", "docs", "tools"):
+        items = categories.get(kind) or []
+        top = max((float(i.get("relevance") or 0) for i in items[:3]), default=0.0)
+        coverage[kind] = round(top, 3)
+        if not items or top < 0.35:
+            weak.append(kind)
+    advice["coverage"] = coverage
+    if weak:
+        advice["research_needed"] = True
+        advice["research"] = {
+            "tool": f'discover_all("{requirement[:120]}")',
+            "also": [
+                'search_mcp_servers(query="<key tool>")',
+                'search_agents(query="<key tool>")',
+                "web search the official repos/docs for exact URLs and install commands",
+            ],
+            "weak_catalogs": weak,
+            "note": (
+                f"Catalog coverage is weak for this task ({', '.join(weak)}) - "
+                "the ranked hits may be irrelevant. Run live research first, "
+                "then re-run get_task_advice."
+            ),
+        }
+        steps = list(advice.get("steps") or [])
+        steps.append(
+            f"Live research first: catalog coverage is weak ({', '.join(weak)}). "
+            f"Run discover_all('{requirement[:100]}') and web-search the official "
+            "repos, then re-run get_task_advice."
+        )
+        advice["steps"] = steps[-6:]
+    else:
+        advice["research_needed"] = False
     emit_event(
         "task_advice", prompt=prompt[:80], requirement=requirement[:80],
         intent=intent_obj.get("intent", "")[:80],
