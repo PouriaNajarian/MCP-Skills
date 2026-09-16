@@ -216,6 +216,25 @@ _LLM_PROVIDERS: dict[str, dict[str, Any]] = {
         "key_env": "",
         "models": ["llama3.1", "qwen2.5:14b", "deepseek-r1:14b", "mistral"],
     },
+    "omniroute": {
+        "label": "OmniRoute (local)",
+        "base_url": "http://localhost:20128/v1/chat/completions",
+        "key_env": "OMNIROUTE_API_KEY",
+        "models": [
+            "auto",
+            "deepseek-v4-flash",
+            "gpt-4o-mini",
+            "claude-sonnet-4",
+            "glm-4.6",
+            "qwen3.7-max",
+        ],
+    },
+    "9router": {
+        "label": "9Router (local)",
+        "base_url": "http://localhost:20128/v1/chat/completions",
+        "key_env": "9ROUTER_API_KEY",
+        "models": ["auto", "gpt-4o-mini", "deepseek-v4-flash"],
+    },
     "custom": {
         "label": "Custom (OpenAI-compatible)",
         "base_url": "",
@@ -639,6 +658,8 @@ def _llm_health_check(force: bool = False) -> dict[str, Any]:
         "openrouter": ["deepseek/deepseek-chat-v3-0324:free"],
         "openai": ["gpt-4o-mini"],
         "ollama": ["llama3.1"],
+        "omniroute": ["deepseek-v4-flash"],
+        "9router": ["auto"],
     }
     providers: dict[str, dict[str, Any]] = {}
     for provider, models in matrix.items():

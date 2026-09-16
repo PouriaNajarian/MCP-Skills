@@ -1534,19 +1534,12 @@ function llmProviderHealth(name) {
 }
 function llmProviderOptions(current) {
   if (!llmData) return "";
-  const apiNames = new Set((llmData.providers || []).map(p => p.name));
-  let html = '<optgroup label="API providers">';
+  let html = '<optgroup label="API providers (direct connections)">';
   for (const p of llmData.providers) {
     const h = llmProviderHealth(p.name);
     const dead = h && !h.ok;
     const mark = h ? (h.ok ? "✔ " : "✖ ") : "";
     html += `<option value="${esc(p.name)}"${p.name === current ? " selected" : ""}>${mark}${esc(p.label)}${dead ? " (unavailable)" : ""}</option>`;
-  }
-  html += '</optgroup><optgroup label="Agent CLIs on this machine">';
-  for (const a of llmData.agents) {
-    // API providers win when a name collides (e.g. opencode Go vs opencode CLI)
-    const isAgentSel = a.name === current && !apiNames.has(a.name);
-    html += `<option value="agent:${esc(a.name)}"${isAgentSel ? " selected" : ""}>${esc(a.label)}${a.installed ? "" : " (not installed)"}</option>`;
   }
   html += "</optgroup>";
   return html;

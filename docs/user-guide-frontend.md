@@ -72,11 +72,12 @@ admin + playground UI for the MCP Skills server. This guide covers every tab.
 ## LLM
 
 - **LLM tab** — pick a provider + model for every LLM role used by the
-  system: API providers (DeepSeek, OpenCode Go, OpenCode Zen, OpenRouter,
-  OpenAI, Ollama, custom) plus the **agent CLIs detected on this machine**
-  (opencode, claude, codex, cursor, devin, gemini, aider, windsurf) with
-  their related models. Model lists (with **$ prices per 1M tokens**) come
-  from models.dev and refresh automatically when stale.
+  system from **direct API connections only** (the Agent-CLI section was
+  removed): DeepSeek, OpenCode Go, OpenCode Zen, OpenRouter, OpenAI,
+  Ollama (local), **OmniRoute (local)** and **9Router (local)** (both
+  OpenAI-compatible routers on `localhost:20128`), plus custom
+  OpenAI-compatible endpoints. Model lists (with **$ prices per 1M
+  tokens**) come from models.dev and refresh automatically when stale.
 - **Searchable models**: the model field is a type-to-filter input
   (datalist) - start typing to find a model.
 - **Test button** per role: runs a tiny completion with the selected

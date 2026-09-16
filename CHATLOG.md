@@ -465,3 +465,18 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   catalogs = all six, research tool discover_all(...), 'Live research first'
   step appended, 20 report sections + how_to_read + combined_ranking intact,
   3 past_advice matches, 60.8s elapsed. Mechanism verified end-to-end.
+
+### Session 24 highlights
+- LLM tab now uses direct API connections only - removed the Agent-CLI
+  optgroup from the provider dropdown. Added two local router providers:
+  'omniroute' (localhost:20128/v1, OMNIROUTE_API_KEY, models auto/
+  deepseek-v4-flash/gpt-4o-mini/claude-sonnet-4/glm-4.6/qwen3.7-max) and
+  '9router' (localhost:20128/v1, 9ROUTER_API_KEY). Health matrix extended.
+  Verified with playwright: 1 optgroup (no CLI), OmniRoute + 9Router in the
+  list, OmniRoute chip OK (4745ms, best provider), 0 page errors.
+- Connection tests on this machine: omniroute OK (deepseek-v4-flash 'ok'),
+  deepseek 402 (no balance), openrouter 401, zen 401, openai no key,
+  ollama down, opencode-go 400 transient. OmniRoute router itself is
+  running on :20128 and answers /v1/chat/completions with OMNIROUTE_API_KEY.
+- winremote MCP (8792) reachable (port up; streamable-HTTP handshake
+  required for tool calls).
