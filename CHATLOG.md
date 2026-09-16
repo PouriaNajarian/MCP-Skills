@@ -511,3 +511,13 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   (omniroute -> deepseek-v4-flash), and Test guards empty/'enter model id'/
   custom placeholders. Verified: omniroute test OK 3328ms via auto/best-free,
   custom reports 'no api key' gracefully, 0 errors.
+
+### Session 28 highlights
+- Both direct providers confirmed working: opencode-zen (direct
+  https://opencode.ai/zen/v1, verified models deepseek-v4-pro/flash +
+  glm-5.x, live 71 models) and omniroute (localhost:20128). Fixed provider
+  switch defaulting to OmniRoute's image model (aihorde/2DN) when the
+  verified model wasn't in the live prefixed list - fallback now prefers
+  the provider's static chat model (deepseek-v4-flash). Verified: zen ->
+  deepseek-v4-pro, omniroute -> deepseek-v4-flash, zen direct probes OK
+  (deepseek-v4-pro 2.2s, glm-5.3 1.4s), 0 page errors.

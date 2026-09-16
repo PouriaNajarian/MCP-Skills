@@ -1691,7 +1691,8 @@ function llmProvChanged(roleId) {
   const combo = document.querySelector(`#lc-${roleId}`).closest(".llm-combo");
   const value = llmValues[roleId] || "";
   const verified = (LLM_VERIFIED[p] || []).find(v => entries.some(e => e.id === v));
-  const fallback = verified || (entries[0] ? entries[0].id : "");
+  const staticBase = (llmData.providers.find(x => x.name === p) || {}).model_entries || [];
+  const fallback = verified || (staticBase[0] ? staticBase[0].id : "") || (entries[0] ? entries[0].id : "");
   combo.outerHTML = llmComboHtml(roleId, entries.some(e => e.id === value) ? value : fallback, entries);
   llmValues[roleId] = $("lc-" + roleId).value;
   $("llmTest-" + roleId).innerHTML = "";
