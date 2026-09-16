@@ -185,12 +185,12 @@ _LLM_PROVIDERS: dict[str, dict[str, Any]] = {
         "key_env": "OPENCODE_API_KEY",
         "auth_id": "opencode",
         "models": [
-            "gemini-3-pro",
-            "claude-opus-4-7",
-            "glm-4.6",
-            "ling-3.0-flash-free",
-            "laguna-s-2.1-free",
-            "nemotron-3.5-lightning-free",
+            "deepseek-v4-pro",
+            "deepseek-v4-flash",
+            "glm-5.3",
+            "glm-5.2",
+            "glm-5.1",
+            "glm-5",
         ],
     },
     "openrouter": {
@@ -364,7 +364,8 @@ def _load_llm_models_catalog() -> dict[str, Any]:
 def _register_gateway_models() -> None:
     """Populate the opencode go/zen providers with the full model catalogs
     (plus the requested gpt/opus extras on the go gateway - the automatic
-    fallback chain covers models a gateway rejects)."""
+    fallback chain covers models a gateway rejects). The verified defaults
+    stay first so probes/dropdowns default to models the account can use."""
     cat = _load_llm_models_catalog()
     go_models = cat.get("opencode-go", {}).get("models") or {}
     zen_models = cat.get("opencode", {}).get("models") or {}
@@ -374,6 +375,10 @@ def _register_gateway_models() -> None:
     for extra in extras:
         if extra not in go:
             go = go + [extra]
+    _ZEN_VERIFIED = ["deepseek-v4-pro", "deepseek-v4-flash", "glm-5.3", "glm-5.2", "glm-5.1", "glm-5"]
+    _GO_VERIFIED = ["deepseek-v4-pro", "deepseek-v4-flash"]
+    zen = _ZEN_VERIFIED + [m for m in zen if m not in _ZEN_VERIFIED]
+    go = _GO_VERIFIED + [m for m in go if m not in _GO_VERIFIED]
     _LLM_PROVIDERS["opencode"]["models"] = go
     _LLM_PROVIDERS["opencode-zen"]["models"] = zen
 
@@ -729,7 +734,7 @@ def _llm_health_check(force: bool = False) -> dict[str, Any]:
         return _llm_health_cache["data"]
     matrix = {
         "opencode": ["deepseek-v4-flash", "deepseek-v4-pro"],
-        "opencode-zen": ["ling-3.0-flash-free", "gemini-3-pro"],
+        "opencode-zen": ["deepseek-v4-flash", "deepseek-v4-pro", "glm-5.3"],
         "deepseek": ["deepseek-v4-flash"],
         "openrouter": ["deepseek/deepseek-chat-v3-0324:free"],
         "openai": ["gpt-4o-mini"],

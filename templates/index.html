@@ -1515,6 +1515,10 @@ async function runAdvicePolling(container, task, limit) {
 /* ---------- LLM tab (per-role provider/model routing) ---------- */
 let llmData = null, llmHealth = null, llmLiveModels = {};
 const llmValues = {};
+const LLM_VERIFIED = {
+  "opencode-zen": ["deepseek-v4-pro", "deepseek-v4-flash", "glm-5.3", "glm-5.2", "glm-5.1", "glm-5"],
+  "opencode": ["deepseek-v4-pro", "deepseek-v4-flash"],
+};
 function llmEntriesFor(provider) {
   let base = [];
   if (llmData) {
@@ -1530,9 +1534,11 @@ function llmEntriesFor(provider) {
   if (live && live.length) {
     const sm = {};
     base.forEach(e => sm[e.id] = e);
-    return live.slice(0, 250).map(id => ({ id, price_in: sm[id] ? sm[id].price_in : null, price_out: sm[id] ? sm[id].price_out : null }));
+    const verified = LLM_VERIFIED[provider] || [];
+    const entries = live.slice(0, 250).map(id => ({ id, price_in: sm[id] ? sm[id].price_in : null, price_out: sm[id] ? sm[id].price_out : null, verified: verified.includes(id) }));
+    return entries.sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0));
   }
-  return base;
+  return base.map(e => ({ ...e, verified: (LLM_VERIFIED[provider] || []).includes(e.id) }));
 }
 async function loadLlmLiveModels() {
   const statusEl = $("llmLiveStatus");
@@ -1582,7 +1588,7 @@ function llmProviderOptions(current) {
 }
 function llmComboHtml(roleId, value, entries) {
   const opts = entries.map(e =>
-    `<div class="llm-item" data-v="${esc(e.id)}" onclick="pickLlmModel('${esc(roleId)}','${esc(e.id).replace(/'/g, "&#39;")}')"><span>${esc(e.id)}</span><span class="llm-price">${esc(llmPrice(e))}</span></div>`).join("");
+    `<div class="llm-item" data-v="${esc(e.id)}" onclick="pickLlmModel('${esc(roleId)}','${esc(e.id).replace(/'/g, "&#39;")}')"><span>${e.verified ? '<span style="color:var(--accent2)">✔</span> ' : ""}${esc(e.id)}</span><span class="llm-price">${esc(llmPrice(e))}</span></div>`).join("");
   return `<div class="llm-combo">
     <div class="box">
       <input id="lc-${esc(roleId)}" autocomplete="off" spellcheck="false" value="${esc(value)}" placeholder="type to search models..."
@@ -1671,6 +1677,11 @@ function llmProvChanged(roleId) {
   let p = $("llmProv-" + roleId).value;
   if (p.startsWith("agent:")) p = p.slice(6);
   const entries = llmEntriesFor(p);
+  const badge = $("llmLiveBadge-" + roleId);
+  if (badge) {
+    const n = llmLiveModels[p] ? llmLiveModels[p].length : 0;
+    badge.textContent = n ? `· live ${n} models` : "";
+  }
   const combo = document.querySelector(`#lc-${roleId}`).closest(".llm-combo");
   const value = llmValues[roleId] || "";
   combo.outerHTML = llmComboHtml(roleId, entries.some(e => e.id === value) ? value : (entries[0] ? entries[0].id : ""), entries);

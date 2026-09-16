@@ -491,3 +491,13 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   models loaded for 5 providers, omniroute combo shows 250 live options
   (its /models returns 903), default badge 'live 903 models', 0 errors.
   live counts: omniroute 903, openrouter 444, 9router 0 (no key).
+
+### Session 26 highlights
+- OpenCode Zen now loads its models dynamically on LLM tab open (live
+  /models endpoint works with the account key: 71 models). Verified zen
+  models (deepseek-v4-pro/flash + glm-5.x) sorted first and marked with a
+  green check in every dropdown; badge shows 'live 71 models' and updates
+  when the provider changes. Root cause of earlier 401s: probing
+  tier-restricted models (glm-4.6/gemini); the account's zen tier allows
+  glm-5.x + deepseek-v4 family. Health matrix for zen now probes
+  deepseek-v4-flash (OK) - zen reports green and is best-available.

@@ -1,32 +1,32 @@
 {
   "default": {
     "provider": "omniroute",
-    "model": "deepseek-v4-flash"
+    "model": "auto/best-free"
   },
   "roles": {
     "rank": {
       "provider": "omniroute",
-      "model": "deepseek-v4-flash"
+      "model": "aihorde/2DN"
     },
     "advice": {
       "provider": "omniroute",
-      "model": "deepseek-v4-flash"
+      "model": "aihorde/2DN"
     },
     "research": {
       "provider": "omniroute",
-      "model": "deepseek-v4-flash"
+      "model": "aihorde/2DN"
     },
     "workflow": {
       "provider": "omniroute",
-      "model": "deepseek-v4-flash"
+      "model": "aihorde/2DN"
     },
     "reviewer": {
       "provider": "omniroute",
-      "model": "deepseek-v4-flash"
+      "model": "aihorde/2DN"
     },
     "incident": {
       "provider": "omniroute",
-      "model": "deepseek-v4-flash"
+      "model": "aihorde/2DN"
     }
   },
   "embedding": {
