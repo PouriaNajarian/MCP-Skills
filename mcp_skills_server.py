@@ -314,6 +314,44 @@ _AGENT_CLIS: dict[str, dict[str, Any]] = {
 }
 
 
+# Where to set up each provider / get an API key (shown when a provider is
+# unreachable so the user knows what to do).
+_LLM_PROVIDER_SETUP: dict[str, dict[str, str]] = {
+    "deepseek": {
+        "homepage": "https://platform.deepseek.com",
+        "hint": "Create an account, open API Keys, copy DEEPSEEK_API_KEY.",
+    },
+    "opencode": {
+        "homepage": "https://opencode.ai/docs/zen",
+        "hint": "Login with `opencode auth login` (opencode go) - the key is stored in opencode auth.",
+    },
+    "opencode-zen": {
+        "homepage": "https://opencode.ai/docs/zen",
+        "hint": "Login with `opencode auth login` (zen provider) or paste a zen API key into OPENCODE_API_KEY.",
+    },
+    "openrouter": {
+        "homepage": "https://openrouter.ai/keys",
+        "hint": "Create an API key on openrouter.ai/keys, set OPENROUTER_API_KEY.",
+    },
+    "openai": {
+        "homepage": "https://platform.openai.com/api-keys",
+        "hint": "Create an API key on platform.openai.com, set OPENAI_API_KEY.",
+    },
+    "ollama": {
+        "homepage": "https://ollama.com",
+        "hint": "Install Ollama and pull a model (ollama pull llama3.1) - no key needed.",
+    },
+    "omniroute": {
+        "homepage": "https://omniroute.online",
+        "hint": "Install + run locally (npm install -g omniroute), dashboard localhost:20128, connect providers; set OMNIROUTE_API_KEY.",
+    },
+    "9router": {
+        "homepage": "https://9router.com",
+        "hint": "Install + run locally (npm install -g 9router), dashboard localhost:20128/dashboard; set 9ROUTER_API_KEY.",
+    },
+}
+
+
 def _detect_installed_agents() -> list[dict[str, Any]]:
     """Find AI agent CLIs installed on this machine (PATH scan + known config
     locations). Returns provider-style entries for the LLM tab."""
@@ -751,6 +789,7 @@ def _llm_health_check(force: bool = False) -> dict[str, Any]:
                 "model": model,
                 "error": r.get("error", ""),
                 "latency_ms": r.get("latency_ms", 0),
+                "setup": _LLM_PROVIDER_SETUP.get(provider) or {},
             }
             if r["ok"]:
                 break

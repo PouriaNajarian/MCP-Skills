@@ -806,6 +806,7 @@ def llm_providers_get():
             c.get("name") == prov["name"]
             for c in (cfg.get("custom_providers") or [])
         )
+        prov["setup"] = srv._LLM_PROVIDER_SETUP.get(prov["name"]) or {}
     return jsonify({"providers": providers, "os": platform.system().lower()})
 
 

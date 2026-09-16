@@ -521,3 +521,14 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   the provider's static chat model (deepseek-v4-flash). Verified: zen ->
   deepseek-v4-pro, omniroute -> deepseek-v4-flash, zen direct probes OK
   (deepseek-v4-pro 2.2s, glm-5.3 1.4s), 0 page errors.
+
+### Session 29 highlights
+- Unreachable providers now show a 'setup ↗' link to the provider's
+  homepage (with setup/API-key hints in the tooltip): availability chips
+  link for every failed provider (DeepSeek -> platform.deepseek.com,
+  OpenRouter -> openrouter.ai/keys, OpenAI -> platform.openai.com/api-keys,
+  Ollama -> ollama.com, opencode -> opencode.ai/docs/zen, OmniRoute ->
+  omniroute.online, 9Router -> 9router.com). Keys panel rows without a key
+  also show 'how to set up / get an API key' + hint. Backend:
+  _LLM_PROVIDER_SETUP dict exposed in /api/llm-providers + /api/llm-health.
+  Verified via playwright: 6 chips with setup links, 0 errors.

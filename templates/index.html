@@ -1732,7 +1732,13 @@ async function loadLlmKeys() {
       const keyInput = `<input type="password" id="kp-${esc(p.name)}" placeholder="paste secret for ${esc(p.key_env || "key")}" style="width:220px" autocomplete="off">`;
       const btns = `<button class="btn ghost sm" onclick="saveKey('${esc(p.name)}','${osTarget}')">Save (${osName})</button>
            <button class="btn ghost sm" onclick="saveKey('${esc(p.name)}','dotenv')">Save (.env)</button>`;
-      return `<div class="llm-row" style="margin-top:6px;align-items:center">
+      const setup = p.setup || {};
+      const setupHint = (p.key_env && !p.key_set)
+        ? `<div style="grid-column:1/-1;margin-top:4px;font-size:10.5px;color:var(--muted)">
+             ${setup.homepage ? `<a href="${esc(setup.homepage)}" target="_blank" rel="noopener" style="color:var(--accent)">how to set up / get an API key ↗</a>` : ""}
+             ${setup.hint ? ` — ${esc(setup.hint)}` : ""}
+           </div>` : "";
+      return `<div class="llm-row" style="margin-top:6px;align-items:center">${""}
         <div class="llm-role" style="min-width:150px"><b>${esc(p.label)}</b><code>${esc(p.name)} · ${esc(keyField)}</code>${stat}</div>
         <div style="display:flex;flex-direction:column;gap:3px">
           <label style="font-size:10px;color:var(--muted)">use existing ${esc(osName)}/Linux/Mac env var</label>
@@ -1750,6 +1756,7 @@ async function loadLlmKeys() {
           <button class="btn ghost sm" onclick="testProvider('${esc(p.name)}')">Test connection</button>
         </div>
         <span class="llm-test" id="llmKeysTest-${esc(p.name)}"></span>
+        ${setupHint}
       </div>`;
     }).join("");
     $("llmKeys").innerHTML = `
@@ -1849,9 +1856,13 @@ function renderLlmAvail() {
     const label = llmData ? ((llmData.providers.find(p => p.name === n) || {}).label || n) : n;
     const best = llmHealth.best && llmHealth.best.provider === n;
     const err = (h.error || "").replace(/\s+/g, " ").slice(0, 40);
-    return `<span class="llm-chip${best ? " best" : ""}" onclick="applyChip('${esc(n)}','${esc(h.model)}')" title="${esc(h.ok ? "click to use " + n + "/" + h.model : h.error || "")}">
+    const setup = h.setup || {};
+    const setupLink = (!h.ok && setup.homepage)
+      ? ` <a href="${esc(setup.homepage)}" target="_blank" rel="noopener" title="${esc(setup.hint || "how to set up")}" style="color:var(--accent);text-decoration:underline dotted">setup ↗</a>`
+      : "";
+    return `<span class="llm-chip${best ? " best" : ""}" onclick="applyChip('${esc(n)}','${esc(h.model)}')" title="${esc(h.ok ? "click to use " + n + "/" + h.model : (h.error || "") + (setup.hint ? " | " + setup.hint : ""))}">
       <span class="llm-dot" style="background:${h.ok ? "var(--accent2)" : "var(--danger)"}"></span>
-      ${esc(label)} ${h.ok ? `· ${esc(h.model)} · ${h.latency_ms}ms` : `· ${esc(err)}`}
+      ${esc(label)} ${h.ok ? `· ${esc(h.model)} · ${h.latency_ms}ms` : `· ${esc(err)}`}${setupLink}
     </span>`;
   }).join("");
   // warn when the saved default provider is unavailable
