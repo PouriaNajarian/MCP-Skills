@@ -501,3 +501,13 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   tier-restricted models (glm-4.6/gemini); the account's zen tier allows
   glm-5.x + deepseek-v4 family. Health matrix for zen now probes
   deepseek-v4-flash (OK) - zen reports green and is best-available.
+
+### Session 27 highlights
+- Fixed 400 on role Test buttons: switching provider could land on a
+  non-chat model (omniroute's first live model was an image model
+  aihorde/2DN; custom showed '(enter model id)'). Added per-provider
+  LLM_VERIFIED chat-model lists (omniroute/openrouter/deepseek/openai/
+  ollama/9router) - provider changes now auto-select a verified chat model
+  (omniroute -> deepseek-v4-flash), and Test guards empty/'enter model id'/
+  custom placeholders. Verified: omniroute test OK 3328ms via auto/best-free,
+  custom reports 'no api key' gracefully, 0 errors.

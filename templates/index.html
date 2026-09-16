@@ -1518,6 +1518,12 @@ const llmValues = {};
 const LLM_VERIFIED = {
   "opencode-zen": ["deepseek-v4-pro", "deepseek-v4-flash", "glm-5.3", "glm-5.2", "glm-5.1", "glm-5"],
   "opencode": ["deepseek-v4-pro", "deepseek-v4-flash"],
+  "deepseek": ["deepseek-v4-flash", "deepseek-v4-pro"],
+  "omniroute": ["deepseek-v4-flash", "gpt-4o-mini", "claude-sonnet-4", "glm-4.6", "auto"],
+  "openrouter": ["openai/gpt-4o-mini", "anthropic/claude-3.5-sonnet", "deepseek/deepseek-chat-v3-0324:free"],
+  "openai": ["gpt-4o-mini", "gpt-4o"],
+  "ollama": ["llama3.1"],
+  "9router": ["auto"],
 };
 function llmEntriesFor(provider) {
   let base = [];
@@ -1684,7 +1690,9 @@ function llmProvChanged(roleId) {
   }
   const combo = document.querySelector(`#lc-${roleId}`).closest(".llm-combo");
   const value = llmValues[roleId] || "";
-  combo.outerHTML = llmComboHtml(roleId, entries.some(e => e.id === value) ? value : (entries[0] ? entries[0].id : ""), entries);
+  const verified = (LLM_VERIFIED[p] || []).find(v => entries.some(e => e.id === v));
+  const fallback = verified || (entries[0] ? entries[0].id : "");
+  combo.outerHTML = llmComboHtml(roleId, entries.some(e => e.id === value) ? value : fallback, entries);
   llmValues[roleId] = $("lc-" + roleId).value;
   $("llmTest-" + roleId).innerHTML = "";
   $("llmCustom").style.display = p === "custom" ? "block" : "none";
@@ -1693,7 +1701,7 @@ async function testLlm(roleId) {
   const p = $("llmProv-" + roleId).value;
   const m = (($("lc-" + roleId) || {}).value || "").trim();
   const out = $("llmTest-" + roleId);
-  if (!m) { out.innerHTML = '<span style="color:var(--warn)">select a model first</span>'; return; }
+  if (!m || m.includes("enter model id")) { out.innerHTML = '<span style="color:var(--warn)">select a model first</span>'; return; }
   out.innerHTML = '<span class="spin"></span> testing...';
   try {
     const r = await api("/api/llm-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: p, model: m }) });
