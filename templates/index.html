@@ -788,7 +788,9 @@
         <button class="btn" onclick="saveLlmConfig()">Save Config</button>
         <button class="btn ghost" onclick="loadLlmConfig()">Reload</button>
         <button class="btn ghost" onclick="loadLlmHealth()">Check availability</button>
+        <button class="btn ghost" onclick="loadLlmLiveModels()">Reload models</button>
         <button class="btn ghost" onclick="useBestAvailable()">Use best available</button>
+        <span id="llmLiveStatus" style="color:var(--muted);font-size:12px"></span>
         <span id="llmStatus" style="color:var(--muted);font-size:12px"></span>
       </div>
     </div>
@@ -1511,16 +1513,50 @@ async function runAdvicePolling(container, task, limit) {
 }
 
 /* ---------- LLM tab (per-role provider/model routing) ---------- */
-let llmData = null, llmHealth = null;
+let llmData = null, llmHealth = null, llmLiveModels = {};
 const llmValues = {};
 function llmEntriesFor(provider) {
+  let base = [];
   if (llmData) {
     const p = llmData.providers.find(x => x.name === provider);
-    if (p && p.model_entries && p.model_entries.length) return p.model_entries.slice();
-    const a = llmData.agents.find(x => x.name === provider);
-    if (a && a.model_entries && a.model_entries.length) return a.model_entries.slice();
+    if (p && p.model_entries && p.model_entries.length) base = p.model_entries.slice();
+    else {
+      const a = llmData.agents.find(x => x.name === provider);
+      if (a && a.model_entries && a.model_entries.length) base = a.model_entries.slice();
+    }
   }
-  return [{ id: "deepseek-v4-pro" }, { id: "deepseek-v4-flash" }];
+  if (base.length === 0) base = [{ id: "deepseek-v4-pro" }, { id: "deepseek-v4-flash" }];
+  const live = llmLiveModels[provider];
+  if (live && live.length) {
+    const sm = {};
+    base.forEach(e => sm[e.id] = e);
+    return live.slice(0, 250).map(id => ({ id, price_in: sm[id] ? sm[id].price_in : null, price_out: sm[id] ? sm[id].price_out : null }));
+  }
+  return base;
+}
+async function loadLlmLiveModels() {
+  const statusEl = $("llmLiveStatus");
+  if (statusEl) statusEl.innerHTML = '<span class="spin"></span> loading live models...';
+  try {
+    const r = await api("/api/llm-models", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const provs = r.providers || {};
+    llmLiveModels = {};
+    for (const [name, v] of Object.entries(provs)) {
+      if (v && v.models && v.models.length) llmLiveModels[name] = v.models;
+    }
+    for (const roleId of ["default", "rank", "advice", "research", "workflow", "reviewer", "incident"]) {
+      if ($("llmProv-" + roleId)) llmProvChanged(roleId);
+      const badge = $("llmLiveBadge-" + roleId);
+      if (badge) {
+        const prov = $("llmProv-" + roleId) ? $("llmProv-" + roleId).value : "";
+        const n = llmLiveModels[prov] ? llmLiveModels[prov].length : 0;
+        badge.textContent = n ? `· live ${n} models` : "";
+      }
+    }
+    if (statusEl) statusEl.textContent = "live models loaded for " + Object.keys(llmLiveModels).length + " providers";
+  } catch (e) {
+    if (statusEl) statusEl.textContent = "live models unavailable: " + e.message;
+  }
 }
 function llmPrice(e) {
   if (e && (e.price_in != null || e.price_out != null)) {
@@ -1624,7 +1660,7 @@ function llmRow(roleId, label, sel) {
   const h = llmProviderHealth(sel.provider);
   const dot = h ? `<span class="llm-dot" style="background:${h.ok ? "var(--accent2)" : "var(--danger)"}" title="${esc(h.ok ? "provider OK (" + h.model + ")" : h.error || "")}"></span>` : "";
   return `<div class="llm-row">
-    <div class="llm-role"><b>${dot}${esc(label)}</b><code>${esc(roleId)}</code></div>
+    <div class="llm-role"><b>${dot}${esc(label)} <span id="llmLiveBadge-${esc(roleId)}" style="color:var(--muted);font-weight:400;font-size:10px"></span></b><code>${esc(roleId)}</code></div>
     <select class="llm-prov" id="llmProv-${esc(roleId)}" onchange="llmProvChanged('${esc(roleId)}')">${llmProviderOptions(sel.provider)}</select>
     ${llmComboHtml(roleId, sel.model, entries)}
     <button class="btn ghost sm" onclick="testLlm('${esc(roleId)}')">Test</button>
@@ -1871,6 +1907,7 @@ async function loadLlmConfig() {
       window._llmHealthChecked = true;
       setTimeout(loadLlmHealth, 500);
     }
+    loadLlmLiveModels();
     if (llmHealth && llmHealth.providers && Object.values(llmHealth.providers).some(h => !h.ok)) {
       const kb = $("llmKeysBox"); if (kb) kb.open = true;
     }

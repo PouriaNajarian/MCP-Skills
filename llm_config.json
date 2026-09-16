@@ -1,31 +1,31 @@
 {
   "default": {
-    "provider": "opencode",
+    "provider": "omniroute",
     "model": "deepseek-v4-flash"
   },
   "roles": {
     "rank": {
-      "provider": "opencode",
+      "provider": "omniroute",
       "model": "deepseek-v4-flash"
     },
     "advice": {
-      "provider": "opencode",
+      "provider": "omniroute",
       "model": "deepseek-v4-flash"
     },
     "research": {
-      "provider": "opencode",
+      "provider": "omniroute",
       "model": "deepseek-v4-flash"
     },
     "workflow": {
-      "provider": "opencode",
+      "provider": "omniroute",
       "model": "deepseek-v4-flash"
     },
     "reviewer": {
-      "provider": "opencode",
-      "model": "deepseek-v4-pro"
+      "provider": "omniroute",
+      "model": "deepseek-v4-flash"
     },
     "incident": {
-      "provider": "opencode",
+      "provider": "omniroute",
       "model": "deepseek-v4-flash"
     }
   },

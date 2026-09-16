@@ -426,6 +426,82 @@ def _llm_model_prices(provider: str) -> dict[str, dict[str, Any]]:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Live model discovery: fetch each provider's /models endpoint on page load
+# so the LLM tab always offers the models that actually exist right now.
+# ---------------------------------------------------------------------------
+
+_llm_live_cache: dict[str, tuple[float, list[str]]] = {}
+_llm_live_lock = threading.Lock()
+_LLM_LIVE_TTL = 600.0  # 10 min
+
+
+def _llm_models_url(provider: str) -> str:
+    base = (_LLM_PROVIDERS.get(provider) or {}).get("base_url", "")
+    if not base:
+        return ""
+    if base.endswith("/chat/completions"):
+        return base[: -len("/chat/completions")] + "/models"
+    return base.rstrip("/") + "/models"
+
+
+def _llm_live_models(provider: str) -> list[str]:
+    """Live model ids from the provider's OpenAI-compatible /models endpoint
+    (cached 10 min). Returns [] when the provider has no key / is down."""
+    with _llm_live_lock:
+        cached = _llm_live_cache.get(provider)
+        if cached and time.time() - cached[0] < _LLM_LIVE_TTL:
+            return cached[1]
+    p = _LLM_PROVIDERS.get(provider)
+    if p is None or provider in ("custom", "offline"):
+        return []
+    url = _llm_models_url(provider)
+    if not url:
+        return []
+    try:
+        _, key, _ = _llm_resolve(provider, (p.get("models") or ["auto"])[0])
+        if not key:
+            return []
+        req = urllib.request.Request(
+            url,
+            headers={"Authorization": f"Bearer {key}", "User-Agent": "opencode/1"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+        ids: list[str] = []
+        for m in data.get("data") or []:
+            mid = m.get("id")
+            if mid and isinstance(mid, str) and mid.strip():
+                ids.append(mid.strip())
+        ids = sorted(set(ids))
+        with _llm_live_lock:
+            _llm_live_cache[provider] = (time.time(), ids)
+        return ids
+    except Exception as exc:  # noqa: BLE001
+        print(f"live models fetch failed for {provider} ({exc})", file=sys.stderr)
+        return []
+
+
+def _llm_live_models_all() -> dict[str, dict[str, Any]]:
+    """Live models for every provider (parallel, best-effort)."""
+    import concurrent.futures
+
+    names = [n for n in _LLM_PROVIDERS if n not in ("custom", "offline")]
+    out: dict[str, dict[str, Any]] = {}
+
+    def one(name: str):
+        models = _llm_live_models(name)
+        out[name] = {
+            "models": models,
+            "count": len(models),
+            "static": list(_LLM_PROVIDERS.get(name, {}).get("models", []))[:12],
+        }
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(one, names))
+    return out
+
+
 _register_gateway_models()
 _refresh_gateway_models_async()
 

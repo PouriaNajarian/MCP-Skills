@@ -757,6 +757,25 @@ def llm_test():
     return jsonify(srv._probe_llm(provider, model, timeout=30))
 
 
+@app.post("/api/llm-models")
+def llm_models_post():
+    """Live model list per provider (fetched from each provider's /models
+    endpoint, cached 10 min). provider='all' returns every provider."""
+    data = request.get_json(force=True) or {}
+    provider = str(data.get("provider") or "all").strip()
+    if provider == "all":
+        return jsonify({"providers": srv._llm_live_models_all()})
+    if provider not in srv._LLM_PROVIDERS:
+        return jsonify({"error": f"unknown provider '{provider}'"}), 400
+    return jsonify(
+        {
+            "provider": provider,
+            "models": srv._llm_live_models(provider),
+            "static": list(srv._LLM_PROVIDERS[provider].get("models", []))[:12],
+        }
+    )
+
+
 @app.get("/api/llm-providers")
 def llm_providers_get():
     """Provider registry + key status (values never returned)."""

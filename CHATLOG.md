@@ -480,3 +480,14 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   running on :20128 and answers /v1/chat/completions with OMNIROUTE_API_KEY.
 - winremote MCP (8792) reachable (port up; streamable-HTTP handshake
   required for tool calls).
+
+### Session 25 highlights
+- Live model auto-load on LLM page: POST /api/llm-models fetches each
+  provider's OpenAI-compatible /models endpoint (parallel, 12s timeout,
+  10-min cache) and populates every role combobox with models that actually
+  exist right now (live list preferred, capped at 250 suggestions; static
+  models.dev entries kept as fallback). Per-row 'live N models' badges +
+  'Reload models' button + status line. Verified with playwright: live
+  models loaded for 5 providers, omniroute combo shows 250 live options
+  (its /models returns 903), default badge 'live 903 models', 0 errors.
+  live counts: omniroute 903, openrouter 444, 9router 0 (no key).
