@@ -532,3 +532,18 @@ activity analysis with DeepSeek remediation + workaround suggestions).
   also show 'how to set up / get an API key' + hint. Backend:
   _LLM_PROVIDER_SETUP dict exposed in /api/llm-providers + /api/llm-health.
   Verified via playwright: 6 chips with setup links, 0 errors.
+
+### Session 30 highlights
+- Project knowledge persistence in the final advice: get_task_advice now
+  appends two mandatory steps - PERSIST (save every loaded skill/workflow/
+  MCP/agent/docs into the working project under .mcp-skills/ in separate
+  folders + this full advice under .mcp-skills/advice/, and write/update
+  AGENTS.md at the project root with the manifest + plan) and REPORT BACK
+  (call get_task_advice again with updated status after each step, persist
+  refreshed advice, continue). The report gained a 21st section 'Project
+  Knowledge Persistence & Re-Advice Loop' (functions: get_skill ->
+  .mcp-skills/skills/<name>/SKILL.md, get_workflow -> workflows/, get_mcp_
+  server -> mcpservers/, get_agent -> agents/, advice report -> advice/,
+  AGENTS.md manifest, re-advise per step). Usage guide, skill-discovery
+  prompt and dashboard agent_flow (9 steps incl. PERSIST + REPORT BACK)
+  updated. Verified: section emitted with 7 functions.

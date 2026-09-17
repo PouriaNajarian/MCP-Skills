@@ -3350,6 +3350,7 @@ _SECTION_SPECS: list[tuple[str, str, list[str]]] = [
     ("agent_model", "Agent-MCP Operating Model", ["agents", "mcpservers"]),
     ("system_mcp", "System MCP Discovery (agent-mcp-orchestrator)", []),
     ("knowledge", "Knowledge / Memory Model", ["tools", "skills"]),
+    ("project_knowledge", "Project Knowledge Persistence & Re-Advice Loop", []),
     ("lifecycle", "Full Development Lifecycle", ["workflows"]),
     ("testing", "Testing Strategy", ["skills", "tools"]),
     ("deployment", "Deployment & Environments", ["skills", "mcpservers"]),
@@ -3650,6 +3651,20 @@ def _build_plan_report(
             "known problems."
         ),
         "knowledge": _fallback_content(["tools", "skills"]),
+        "project_knowledge": (
+            "Persist EVERYTHING this advice produced into the working project "
+            "so later sessions can use it without re-asking: save every skill "
+            "you load (get_skill) under .mcp-skills/skills/<name>/SKILL.md, "
+            "workflows under .mcp-skills/workflows/<name>.md, MCP server and "
+            "agent details under .mcp-skills/mcpservers/ and "
+            ".mcp-skills/agents/, docs under .mcp-skills/docs/, and this full "
+            "advice (report + categories + how_to_read) under "
+            ".mcp-skills/advice/<date>-<slug>.json. Write/update AGENTS.md at "
+            "the project root with a manifest of every saved item plus the "
+            "execution plan. After EACH step completes, report back to the "
+            "mcp-skills server (get_task_advice with the updated status) and "
+            "apply the refreshed advice before continuing."
+        ),
         "lifecycle": step_text or _fallback_content(["workflows"]),
         "testing": _fallback_content(["skills", "tools"]),
         "deployment": _fallback_content(["skills", "mcpservers"]),
@@ -3678,6 +3693,25 @@ def _build_plan_report(
                         "get_open_incidents()",
                     ],
                     "hits": [{"catalog": "system", "name": "agent-mcp-orchestrator"}],
+                }
+            )
+            continue
+        if sid == "project_knowledge":
+            report.append(
+                {
+                    "id": sid,
+                    "title": title,
+                    "content": sections.get(sid) or defaults["project_knowledge"],
+                    "functions": [
+                        "get_skill(name) -> save to .mcp-skills/skills/<name>/SKILL.md",
+                        "get_workflow(name) -> save to .mcp-skills/workflows/<name>.md",
+                        "get_mcp_server(name) -> save to .mcp-skills/mcpservers/<name>.json",
+                        "get_agent(name) -> save to .mcp-skills/agents/<name>.json",
+                        "save advice.report + categories + how_to_read -> .mcp-skills/advice/<date>-<slug>.json",
+                        "write/update AGENTS.md (project root) with the manifest + plan",
+                        "after each step: get_task_advice(updated status) -> apply refreshed advice",
+                    ],
+                    "hits": [{"catalog": "project", "name": "AGENTS.md"}],
                 }
             )
             continue
@@ -3910,6 +3944,21 @@ def get_task_advice(prompt: str, *, limit: int = 3, progress_cb: Any = None) -> 
         advice["steps"] = steps[-6:]
     else:
         advice["research_needed"] = False
+    # persistence + re-advice loop: agents must save what they loaded into
+    # the working project and report back after every step
+    steps = list(advice.get("steps") or [])
+    steps.append(
+        "PERSIST everything into the working project: save every skill/workflow/MCP/agent/docs "
+        "you load under .mcp-skills/ (skills/, workflows/, mcpservers/, agents/, docs/) plus this "
+        "full advice under .mcp-skills/advice/, and write/update AGENTS.md at the project root "
+        "with the manifest + this plan so later sessions can develop without re-asking."
+    )
+    steps.append(
+        "REPORT BACK after each step: call get_task_advice with the updated status (what you did, "
+        "what changed), save the refreshed advice into .mcp-skills/advice/, then continue - never "
+        "run multiple steps without re-checking."
+    )
+    advice["steps"] = steps[-6:]
     emit_event(
         "task_advice", prompt=prompt[:80], requirement=requirement[:80],
         intent=intent_obj.get("intent", "")[:80],
@@ -4090,6 +4139,21 @@ get_task_advice(prompt, limit=3) - ONE call for any new task:
    best default per catalog.
 6. Make it reusable: create_workflow(task) saves the plan; reuse it later
    with get_workflows_for_task(task).
+7. PERSIST into the working project: save every loaded skill/workflow/MCP/
+   agent/docs under .mcp-skills/ (skills/, workflows/, mcpservers/, agents/,
+   docs/, advice/) and write/update AGENTS.md at the project root with the
+   manifest + plan. After EACH step, report back (get_task_advice with the
+   updated status) and apply the refreshed advice before continuing.
+
+## Project knowledge persistence & re-advice loop
+Every get_task_advice report includes a 'Project Knowledge Persistence &
+Re-Advice Loop' section and two mandatory steps:
+1. Save all retrieved knowledge into the working project in separate
+   folders (.mcp-skills/skills|workflows|mcpservers|agents|docs|advice) and
+   keep an AGENTS.md at the project root as the manifest.
+2. After completing each step, call get_task_advice again with the updated
+   status, persist the refreshed advice, and continue. This keeps the plan
+   fresh and grows the project's local knowledge with every session.
 
 ## System MCP discovery (companion MCP)
 A separate agent-mcp-orchestrator MCP runs locally on this machine. Use its
@@ -4231,6 +4295,11 @@ def skill_discovery_prompt() -> str:
         "list_mcp_servers(filter) / get_server_info(name) - and connect the "
         "ones the task needs.\n"
         "4. Apply the instructions to the task, then verify before completion.\n"
+        "5. PERSIST: save every skill/workflow/MCP/agent/docs you loaded into "
+        "the working project under .mcp-skills/ and write/update AGENTS.md at "
+        "the project root. After each step, report back to this server "
+        "(get_task_advice with updated status) and apply the refreshed advice "
+        "before continuing.\n"
         "Single catalog only? Use get_skills_combined(task) (or "
         "get_workflows_combined / get_mcpservers_combined / get_agents_combined). "
         "Unsure how to use the server? Call get_help()."

@@ -1,5 +1,5 @@
 {
- "refreshed_at": 1789579901.7999172,
+ "refreshed_at": 1789623008.2235553,
  "opencode-go": {
   "name": "OpenCode Go",
   "api": "https://opencode.ai/zen/go/v1",
@@ -1920,15 +1920,15 @@
    "~deepseek/deepseek-v4-flash-latest": {
     "name": "DeepSeek V4 Flash Latest",
     "cost": {
-     "input": 0.04,
-     "output": 0.1
+     "input": 0.03,
+     "output": 0.13
     }
    },
    "~deepseek/deepseek-pro-latest": {
     "name": "DeepSeek Pro Latest",
     "cost": {
-     "input": 0.57948,
-     "output": 1.73844
+     "input": 0.66,
+     "output": 1.98
     }
    },
    "~deepseek/deepseek-flash-latest": {
@@ -2284,8 +2284,8 @@
    "nvidia/nemotron-3-nano-30b-a3b": {
     "name": "Nemotron 3 Nano 30B A3B",
     "cost": {
-     "input": 0.05,
-     "output": 0.2
+     "input": 0.06,
+     "output": 0.24
     }
    },
    "anthropic/claude-opus-4.8": {
@@ -2865,8 +2865,8 @@
    "~moonshotai/kimi-latest": {
     "name": "Kimi Latest",
     "cost": {
-     "input": 2.1,
-     "output": 10.95
+     "input": 2,
+     "output": 11.2
     }
    },
    "ibm-granite/granite-4.2-8b": {
@@ -2900,8 +2900,8 @@
    "deepseek/deepseek-v4-pro-0813": {
     "name": "DeepSeek V4 Pro 0813",
     "cost": {
-     "input": 0.57948,
-     "output": 1.73844
+     "input": 0.66,
+     "output": 1.98
     }
    },
    "deepseek/deepseek-v4-flash-0731": {
@@ -2914,8 +2914,8 @@
    "deepseek/deepseek-v4-flash": {
     "name": "DeepSeek V4 Flash",
     "cost": {
-     "input": 0.08554,
-     "output": 0.17108
+     "input": 0.088606,
+     "output": 0.177212
     }
    },
    "deepseek/deepseek-v4.1-flash": {
@@ -3747,8 +3747,8 @@
    "moonshotai/kimi-k3": {
     "name": "Kimi K3",
     "cost": {
-     "input": 2.648138,
-     "output": 13.282724
+     "input": 3,
+     "output": 15
     }
    },
    "moonshotai/kimi-k2": {
@@ -3838,8 +3838,8 @@
    "tencent/hy3": {
     "name": "Hy3",
     "cost": {
-     "input": 0.0825,
-     "output": 0.33
+     "input": 0.132,
+     "output": 0.528
     }
    },
    "tencent/hy4-preview": {
